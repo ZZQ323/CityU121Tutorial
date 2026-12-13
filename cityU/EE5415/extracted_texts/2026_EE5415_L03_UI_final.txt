@@ -1,0 +1,914 @@
+User Interface Design
+EE5145 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+
+Department of Electrical Engineering
+City University of Hong Kong
+
+Deadline for Group Project Member List Submission
+• We would like to kindly remind our EE5415 students that a group
+project member list of 6-8 members must be fixed by 11pm on Week 3
+lecture day.
+• If you are having trouble finding your teammates, please send email
+to us (xing.tian@cityu.edu.hk). We will assist in arranging teams.
+
+Project Proposal Oral Presentation Requirements
+• Please discuss and brainstorm with your teammates to prepare
+your group project proposal and oral presentation. Do not leave
+this work until the final week before your presentation.
+• At least TWO team members should deliver the oral
+presentation. All other members must also attend and remain in
+the front row, ready to participate in the Q&A.
+• Presentations must be in Power Point PPT and last approximately 5
+minutes, followed by a 2-minute Q&A session
+3
+
+Proposal Submission Requirements
+• This is a group submission, so each project team needs to assign one
+representative to submit the proposal to CANVAS.
+• Only the team representative needs to make the submission.
+
+4
+
+Review of Lecture 2
+
+22
+
+Kotlin NULL safety
+• Null cannot be a value of a non-nullable variable
+
+This is not allowed in Kotlin.
+
+val name: String = null
+
+• Null safety
+
+val name: String? = null
+nullable variable is declared by the `<type>?`
+name!!.length
+!! is the non-null assertion operator.
+error
+
+name?.length
+null
+
+val name: String? = “Peter”
+name?.length
+5
+
+val strlength = name?.length ?:0
+
+?: is the Elvis operator, usually used together with ?.
+
+https://www.youtube.com/watch?v=80C7e9SHsK0
+
+Java vs Kotlin by Code Conversion in Android Studio
+
+Nullable
+variable
+
+Java
+
+Kotlin
+
+BMI Projects in Java vs Kotlin using lateinit
+Java
+
+Kotlin
+
+Java or Kotlin
+If you have other courses that require you to use Java, or if you
+aspire to be a developer in various fields (e.g., Full-stack /
+Backend developer), you may stick to Java in this course to
+reduce your learning burden.
+In this LLM era, programming language is just another form to
+express your ideas. AI can help translate.
+Learn the design concepts of the language, but no need focus
+too much on the syntax details. (ask AI anytime anywhere)
+Just make sure you can understand the code and keep in control
+
+Procedural vs. Event-Driven
+• Procedural programming – a list of procedures is executed in the order as they are
+listed. (Predefined execution workflow)
+• In event-driven programming, code is executed upon activation of events. (E.g., user
+rotate their phone, user click )
+
+Procedural programming
+
+Event-driven programming
+
+Common Android Execution Pattern: Event → Listener / Callback → Your Code
+onCreate(), onStart(), etc. are Android system lifecycle callbacks
+
+Activity Life Cycle (2)
+(Running)
+
+(Non-existent)
+https://www.youtube.com/watch?time_continue=388&v=Lhk8WSUSw8g&feature=emb_logo
+
+Activity State
+
+& Created
+
+& Started
+
+lose focus
+
+Activity lifecycle examples
+• Start for the first time => Resumed aka Runing state
+■ onCreate() => onStart() => onResume()
+
+• Open another activity and then press the Back button => Resumed state
+■ onPause() => onStop() => onRestart() => onStart()=> onResume()
+
+• Rotate the Screen => Resumed state
+■ onPause() => onStop() => onDestroy() => onCreate() => onStart() => onResume()
+
+• Press the Home button => Stopped state
+■ onPause() => onStop()
+
+Android Project Structure
+• App
+■ manifest
+• AndroidManifest.xml (App Configuration)
+■ java
+• pkg name >> MainActivity.java or MainActivity.kt
+■ res
+• drawable >> *.png (graphic images)
+• layout >> activity_main.xml (UI XML)
+• mipmap >> app icon
+• values >> string.xml, styles.xml, dimensions.xml, etc
+• menu >> menu.xml
+• raw >> *.mp3, *.mp4
+■ build>>generate>>source>pkg name>r>debug>R.java
+(Providing references for Java programs to access the resources in res)
+■ build>>outputs>>apk>>*.apk
+(apk is termed as Android Application Package. It is the installation file in Android platform, which include
+.dex, res, assets, lib, AndriodManifest.xml)
+
+• Gradle (A build tool for Android application)
+■ local.properties (locations of SDK, NDK, etc)
+■ build.gradle (Project) : buildscript, repositories and dependencies path
+■ build.gradle (Module) : buildToolsversion, minSdkVersion, targetSdkVersion, versioncode,
+versionName, dependencies etc.
+
+Today’s Content
+• User Interface Design for Mobile Devices
+• Android Layouts and UI Elements
+• Lab03: Layouts and Widgets
+■ Try LinearLayout, TableLayout, and ConstraintLayout
+■ Try different widgets:
+• Image button, Edit Text, Check Box, Radio Button, Toggle Button,
+Rating Bar
+■ Enhancement of BMI App
+• Support Landscape Display Mode
+• Add a button for “About BMI”
+
+User Interface Design for Mobile Devices
+
+Mobile App Design Process
+1. To define the Vision of the app
+2. To define the functions, features and user interfaces to achieve the
+goals of your app
+3. To define the app architecture (activities, services, broadcast
+receiver, etc.)
+4. Implement the app by the Android Studio
+5. Test the app on virtual device and then real devices
+6. User evaluation and may be go back to one of the previous steps.
+7. Release to the market
+
+Don’t wait for the entire function ready — start testing as early as possible!
+
+Why Humans Dominate the Earth?
+• Sapiens : A Brief History of Humankind 人類簡史
+■ A bestselling book by Dr. Yuval Harari,
+
+• In this book, Dr. Harari explained why humans dominate the earth
+■ The Sapiens secret of success is large-scale flexible cooperation
+
+• Why human beings can cooperate on such a large scale because
+human can tell & believe stories, especially fiction.
+■ Many imaginative stories have emerged in human history.
+■ Tens of millions of human beings, because they believe in the same story, work
+together in countless situations to advance towards the same goal and
+complete various historical initiatives.
+■ Religion is the most obvious example.
+
+https://fs.blog/2016/01/why-humans-dominate-earth/
+
+Define the Vision of your App as a Story
+• BMI App
+■ Short Story: Provide user-friendly BMI calculation to let users know
+their health status
+
+• Feng Shui Compass App
+■ Short Story: Use the embedded electronic compass of the
+smartphone to measure and analyst the house’s Feng Shui as a real
+Feng Shui master
+
+Short Story (one or two sentences) => Full Story
+
+Key elements of the Full Story
+1. Target Users: Who are the users? What are their needs or
+pain points?
+2. Problem Background: What problems are users facing?
+What’s lacking in existing solutions?
+3. Solution: How does your app uniquely solve the problem?
+How does it improve users’ lives or work?
+4. Vision and Impact: What long-term goals does your app
+aim to achieve? How will it positively impact users,
+communities, or the market?
+
+Key elements of story
+
+Simply advertising or listing
+your functionalities / features
+is NOT a good story
+Explain WHY
+
+21
+
+Why you doing something is more important than How and What.
+The most popular TED talk: How great leader inspire action
+
+How to Start Your App Design
+• Create Your User Stories
+■ I want to be able to find all the open "happy hours" nearby so I
+can save money
+■ While I am shopping at a store, I want to be able to find out if I can
+get it cheaper online
+■ I want to be able to poll my friends for advice at any moment
+■ … etc
+
+• Then think about your app's functionalities based on your
+stories
+22
+
+Transform the functionality to UIs
+
+23
+
+Start by using very rough UIs to chain our functionalities
+into complete user stories.
+
+Iterating with Paper
+
+24
+
+At some point, ink turns into pixels
+
+UI Design of the Feng Shui Compass App
+
+User Experience, Desires & Dreams
+• Think about the 60-second use cases …
+• And then think about the 60-minute use cases.
+• 60-second = quick reference, lookup or message
+■ Stocks, scores, weather, calculator, …
+
+• 60-minute = long, in-depth interaction while relaxing, wasting time or on a
+train or plane
+■ Game, news, reading, web browsing, music, video, ….
+
+User Interface for Mobile Devices
+• When developing software for the desktop computers, you only need to
+consider the mouse and the keyboard.
+• For mobile devices, you must consider all the possible input sources for
+mobile devices:
+• Keyboard (hard and soft)
+
+• Sound / Music
+
+• “Click” Tap
+
+• Wireless Network Coverage
+
+• Multitouch and Gestures
+
+• Environment Lighting
+
+• GPS or Network Location
+
+• Device Security
+
+• Accelerometer Motion
+
+• Orientation / Compass / Altitude
+
+• Vibration
+
+Android UI Guidelines
+• New Guides for App Designers!
+■ The Android UI team has put together a set of guidelines for the
+interaction and visual design of Android applications.
+■ The new collection provides an overview of Android styles,
+design patterns, building blocks for exceptional Android
+designs, and more.
+
+•
+•
+
+Mobile | UI Design | Android Developers
+移动设备 | 界面设计 | Mobile | Android Developers (In Chinese)
+
+UI Design Tools
+• Photoshop: Raster Graphics and expensive
+• GMIP : Raster Graphics and Free
+• Adobe Illustrator : Vector Graphic and quite expensive
+• Sketch 3 : Vector Graphic and not very expensive
+■ Support Mobile App UI Design
+
+Explore online resources to get UI ideas
+https://pageflows.com/android/
+
+Concert Scenario — One Experience, Different Needs
+Too Many Memories, Hard to Revisit
+• Hundreds of photos & video clips after one concert
+• Which song was this? Where was the highlight
+• Too precious to delete, too messy to organize
+
+More Than Photos — A Personal Journey
+• Ticket hunting → travelling → ticket stub → concert → selfies
+• Emotional moments and personal thoughts are scattered
+everywhere
+• How can I preserve the whole experience like a diary?
+
+For Fans, One Concert Is Not the End
+• Follow the artist’s upcoming concerts and schedule
+• Some fans attend multiple shows, cities, or tours
+• How can all these experiences become one continuous story?
+Same scenario ≠ same app.
+Different users and needs can lead to completely different products.
+No need solve everything in one app, focus on the story.
+Media Organizer · Concert Diary · Fan Journey · Tour Tracker · AI Highlight Finder ……
+
+Campus Cat Scenario — One Community, Different Needs
+Who is this cat?
+• Students meet the same cats around different places on campus
+• People give them names, take photos, and gradually know their
+personalities
+• Where does this cat usually appear? Have I met it before?
+
+Where did “Mochi” go ?
+• A familiar cat suddenly disappears for days or weeks
+• Students start wondering: Was it adopted? Is it sick? Was it
+taken to a vet?
+• Information is scattered across different students and social
+media groups
+
+A community caring for the same cat.
+• Some students feed them, some take photos, some help with
+rescue / adoption
+• Sightings and updates from different people could form a
+continuous story
+• Can the community understand and care for these cats
+together?
+
+Meet Mochi, our SIT Campus Cat!
+
+Cat Map · Cat Profile · Community Updates · Adoption & Rescue · Campus Cat Diary ……
+
+Proposal and Presentation (1)
+1. The proposed apps must be non-trivial, ideally incorporating multiple
+significant features of the Android platform. The proposed app should
+satisfy at least one or two of the following categories:
+•
+
+Humanitarian (i.e., it improves quality of life in some significant way)
+
+•
+
+Profitable (i.e., it could generate a profit)
+
+2. The proposal must include research to similar apps that are available
+in the Android Markets. Students are required to justify that their idea
+either adds a significant feature, or would be implemented in a way
+that is a significant improvement over the existing app.
+3. In the proposal, express the vision and scope of the proposed app.
+4. Competitive Analysis (who are competitors, how is your app different)
+33
+
+Proposal and Presentation (2)
+• Template of the project proposal report: App Name
+■ Team members’ names and student IDs, together with their respective roles.
+(This is only a preliminary work allocation and could be revised in the final report.)
+
+■ Summary of the project (about half page, including vision and scope)
+■ Preliminary list of functional requirements.
+■ Explain the major functions of the proposed app and the related theory.
+■ User Interface Design (Some draft screen layouts to get you thinking about
+layout. The layouts can be handwritten for this milestone.)
+■ Market Research with competitive Analysis (who are competitors, how is your
+idea different)
+■ There are no requirements for font size or any other formatting, but please
+organize the proposal chapters in the order specified above.
+
+Proposal and Presentation (3)
+• Your presentation could generally cover the following:
+• Scenario & Motivation
+•
+• What real-life scenario are you focusing on?
+• Why is it interesting or worth improving?
+• Target Users
+• Who will use your app?
+• Pain Points / User Needs
+• What problems do users currently face?
+•
+• Give concrete examples or situations.
+• Existing Solutions / Competitors
+• How do people solve the problem today?
+•
+• Are there similar apps/products?
+• What is still missing or inconvenient?
+• Your Product Idea
+• What is your app?
+• What is the core idea / value of your
+solution?
+
+Core User Stories
+• Show important user stories / usage
+flows.
+• Example: “As a student, I want to report
+where I saw a campus cat so that others
+know it is safe.”
+Key Features
+• Introduce the core features you plan to
+implement.
+UI / UX Sketch
+• Show initial wireframes, sketches, or
+mockups.
+
+Android Layouts and
+UI Elements
+
+28
+
+Some slides content are from Google Android official tutorials:
+Training | Get started | Android Developers
+
+Units of Measurement
+• Using Dimension Values
+■ Dimension values are set for visual components
+■ Set in XML-layout files or programmatically (Java/Kotlin)
+
+37
+
+Density-independent pixels (dp)
+• Device Screen Size
+■ iPhone 17 pro: 6.3 inches diagonally
+
+• Resolution
+■ Pixels numbers: 1920 X 1080
+
+• DPI / PPI
+■ Dots / Pixels per inch
+■ Density of pixels/dots
+■ Displaying quality
+■ iPhone4 (retina display, ppi: 326)
+
+Hello
+160dp
+
+● Density-independent pixels (dp) take
+
+screen density into account.
+
+● Android views are measured in
+
+density-independent pixels.
+
+80dp
+
+Density-independent pixels (dp)
+
+Common units : dp, sp, px, pt, mm, in
+• Device-Independent Pixels (dp)
+■ They are used to set position and size of containers and widgets
+■ On a 160 dpi screen, each dp is mapped to one physical pixel
+■ Ratio of dp-to-pixel changes with screen density
+
+ONE code work in
+devices of
+different dpi
+
+• Scale-Independent Pixels (sp)
+■ Similar to dp, but used to specify font size
+
+• Fixed Units of Measurement
+■ px (pixels): regardless of device resolution or density
+■ pt (points): 1/72 of an inch
+■ mm (millimeters): based on physical size of screen
+■ in (inch): based on physical size of screen
+
+Fixed units don’t
+adjust to different
+devices!
+
+DP example
+For a phone with a resolution of 1920x1080 and a diagonal
+screen size of 5 inches, you can calculate the DPI as follows:
+
+So, this screen would have a DPI of approximately 440.58.
+So, in this device, 1dp = 440.58/160 ≈ 2.75px
+
+Screen-density buckets
+Density qualifier
+
+Description
+
+DPI estimate
+
+ldpi (mostly unused)
+
+Low density
+
+>=120dpi
+
+mdpi (baseline density)
+
+Medium density
+
+>=160dpi
+
+hdpi
+
+High density
+
+>=240dpi
+
+xhdpi
+
+Extra-high density
+
+>=320dpi
+
+xxhdpi
+
+Extra-extra-high density
+
+>= 480dpi
+
+xxxhdpi
+
+Extra-extra-extra-high density
+
+>=640dpi
+
+●
+●
+●
+●
+●
+
+iPhone17 Series: ~460ppi
+Samsung S25ultra: ~498ppi ,
+Samsung A15: ~400ppi, Global best seller in 2024, ~1500hkd
+Xiaomi 15ultra: ~522ppi,
+Redmi 14C: ~260ppi, ~480hkd
+
+Android View rendering cycle
+Measure
+
+Layout
+
+Draw
+
+When Android draws information on the screen, three distinct passes happen in quick succession:
+●
+Measure pass - calculate the precise dimensions of each View.
+●
+Layout pass - align views based on the rules of the layout manager.
+●
+Draw - render the results based on the previous two steps.
+
+Android View rendering cycle
+
+What we see:
+
+How it's drawn:
+
+No matter the shape of a view widget, when it comes to drawing it onscreen, the draw calls are bounded by rectangles, which serve as an invisible
+border to the View.
+
+Android View rendering cycle
+View with margin
+
+View with margin and padding
+
+View
+
+View
+View
+
+• Padding:
+• Margin:
+
+The space between Content and Border within a View object
+The space between Borders of two View objects.
+
+Languages and Tools (slides from W1)
+• Programming Languages for Android Development
+■ Java
+■ Kotlin
+
+• Configuration files especially UI Layout file
+■ XML Markup Language
+■ Jetpack Compose : Android's recommended modern toolkit for building native UI.
+
+• Developer Tools
+■ Android Studio
+• Integrated development environment (IDE) based on IntelliJ IDEA
+• Free and can be downloaded from Google
+
+Jecpack Compose: Botton Click
+
+Layout and Logic in same file
+
+XML: Botton Click
+
+Layout and Logic in diff places
+
+What is XML?
+• XML is termed as Extensible Markup Language.
+■ You may know what is HTML (Hypertext Markup Language) for webpage
+
+• Markup Language:
+enclosing the data within tags is called as Markup Language. For
+example:
+<employees>
+<employee>
+<id>12345</id>
+<name>Peter Lee</name>
+<position>Android Developer</position>
+<dept>Mobile App</dept>
+</employee>
+</employees>
+
+Why XML?
+• XML is interoperable
+■ Platform independent and Technology independent
+■ For any platform (Android, iOS, Linux, MS-Windows) and technology (Java, Kotlin,
+PHP, C/C++, .net) can read the XML
+
+• XML is used to transfer the information between multiple technologies
+■ XML is used to as textual database
+• No database software is required
+■ XML is used as deployment descriptor (E.g., AndroidManifest.xml)
+■ XML is often used as configuration file
+
+Basic Rules for XML
+1. Every element must be properly nested
+■ <name>Peter Chan</name>
+
+2. Every XML file should have only one root element
+3. Should not contain spaces between the tag names
+■ <first name> is not allowed => <first_name>
+
+4. Should not start with a number and special characters
+■ <1name> is not allowed => <name1>
+■ <@name> is not allowed => <name@>
+
+Define Your Own Rules for XML
+• DTD and XSD are used to define your own rules for XML files.
+■ DTD : Document Type Definition => Old Approach
+■ XSD : XML Schema Definition
+
+• Android uses XSD to define the rules for the XML files such as
+AndroidManifest.xml and layout XML files
+
+XSD
+
+XML
+
+XML Layout Files
+• Files contain instructions for placing view objects on the screen.
+• They are built with XML and implemented in the background with Java
+• Each XML element describes an instance of a Java class.
+
+A Simple Layout File
+
+Name spaces:
+android => Core SDK
+app => External Libraries
+tools => Android Studio
+
+Dimension
+
+A Visual Control is a View
+
+Size of a View
+●
+
+wrap_content (use only as much space as needed to display
+the content ) (expensive operation)
+android:layout_width="wrap_content"
+
+●
+
+match_parent (to use the dimension of the parent)
+android:layout_width="match_parent"
+
+●
+
+Fixed value (use dp units, a fixed size for the View)
+android:layout_width="48dp"
+
+A ViewGroup is also a View
+A ViewGroup is a container that determines how views are displayed.
+FrameLayout
+
+LinearLayout
+
+TextView
+TextView
+
+TextView
+
+ConstraintLayout
+
+TextView
+
+TextView
+
+Button
+
+Button
+
+The ViewGroup is the parent and the views inside it are its children.
+Choose the ViewGroup that meets your needs without being overly complex
+• if you can get the job done with a LinearLayout, then there is no need to use
+a ConstraintLayout
+
+View hierarchy
+
+LinearLayout
+
+ImageView
+
+TextView
+
+ImageView
+
+LinearLayout
+
+Button
+
+Button
+
+TextView
+
+Button
+
+Button
+
+Traditional ViewGroup Components
+• FrameLayout : contains a single child view
+• LinearLayout : lays out horizontally or vertically
+• RelativeLayout : relative to container or other objects
+• GridView : a scrollable grid
+• ListView : a vertical list of scrollable items
+
+LinearLayout
+• LinearLayout is a view group that aligns all children in a single direction, vertically or
+horizontally. You can specify the layout direction with the android:orientation
+attribute.
+
+60
+
+https://developer.android.com/develop/ui/views/layout/linear
+
+LinearLayout Exmaple
+• Child views arranged in a single horizontal or vertical row
+
+61
+
+TableLayout
+• TableLayout is a ViewGroup that displays child View elements in rows
+and columns.
+
+62
+
+TableLayout Example
+• Child views arranged into rows & columns
+
+63
+
+RelativeLayout
+• RelativeLayout is a view group that displays child views in relative positions. The position of
+each view can be specified as relative to sibling elements or in positions relative to the
+parent RelativeLayout area.
+
+RelativeLayout Example
+• Child views are positioned relative to each other and to parent view
+
+65
+
+ConstraintLayout
+● Deeply nested ViewGroups require more computation
+● Views may be measured multiple times
+● Can cause UI slowdown and lack of responsiveness
+
+Use ConstraintLayout to avoid some of these issues!
+● Recommended default layout for Android
+● Solves costly issue of too many nested layouts, while allowing
+
+complex behaviour.
+● Position and size views within it using a set of constraints
+
+66
+
+Improve layout performance | Android Developers
+Build a responsive UI with ConstraintLayout | Android Developers
+
+What is a constraint
+A restriction or limitation on the properties
+of a View that the layout attempts to
+respect.
+
+67
+
+Relative positioning constraints
+Can set up a constraint relative to the parent container
+Format:
+
+layout_constraint<SourceConstraint>_to<TargetConstraint>Of
+
+Example attributes on a TextView:
+app:layout_constraintTop_toTopOf="parent"
+app:layout_constraintLeft_toLeftOf="parent"
+
+68
+
+Relative positioning constraints
+
+Top
+
+Hello!
+Bottom
+
+69
+
+Baseline
+
+Relative positioning constraints
+
+Hello!
+Start
+
+End
+
+(Left)
+
+(Right)
+
+70
+
+Simple ConstraintLayout example
+<androidx.constraintlayout.widget.ConstraintLayout
+android:layout_width="match_parent"
+android:layout_height="match_parent">
+<TextView
+...
+app:layout_constraintBottom_toBottomOf="parent"
+app:layout_constraintEnd_toEndOf="parent"
+app:layout_constraintStart_toStartOf="parent"
+app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+71
+
+Layout Editor in Android Studio
+
+72
+
+Constraint Widget in Layout Editor
+
+Fixed
+Wrap content
+Match constraints
+
+73
+
+Wrap content for width and height
+
+74
+
+Wrap content for width and height
+
+75
+
+Center a view horizontally
+
+76
+
+Adjust the constraint bias
+
+Use match_constraint (0dp)
+
+Adjust the constraint bias
+
+Other ViewGroup Components
+• RecyclerView : When you have a large number of items in your list
+• DrawerLayout : adds a pullout navigation bar
+• CoordinatorLayout : a super-powered FrameLayout
+• AppBarLayout : Support app scrolling design , work with CoordinatorLayout
+
+

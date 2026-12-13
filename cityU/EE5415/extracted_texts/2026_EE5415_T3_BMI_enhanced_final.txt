@@ -1,0 +1,325 @@
+Tutorial03: BMI enhanced
+EE5145 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+
+Department of Electrical Engineering
+City University of Hong Kong
+
+Lab03: Layouts and Widgets
+• LinearLayout, ConstraintLayout, and TableLayout
+• Common Andriod Widgets:
+■ Image button, Edit Text, Check Box, Radio Button, Toggle Button, Rating Bar
+
+• Enhancement of BMI App
+■ Support Landscape Display Mode
+■ Add a button for “About BMI” using Dialog Notification for displaying the
+message
+
+Common UI Elements
+• Button (Image Button)
+• EditText
+• Checkbox
+• Radio button
+• Toggle button
+• Rating Bar
+• … etc
+
+3
+
+UI Elements: Common Properties
+Layout Width
+
+FILL_PARENT, WRAP_CONTENT or specific size in units
+
+Layout Height
+
+FILL_PARENT, WRAP_CONTENT or specific size in units
+
+Layout Weight
+
+How greedy or generous a widget is. Value is 0 to 1.
+
+Layout Gravity
+
+How to align widget within parent
+
+Gravity
+
+How to align content of widget within itself
+
+Text
+
+Text for the content of the component,
+usually @string/mytext
+
+id
+
+Unique id of this widget, usually @+id/someUniqueID
+
+4
+
+Dimension Resources
+• Dimension resource files define reusable dimensions
+• Place in res/values folder
+• A simple dimens.xml file:
+
+Apply Dimension Resources
+
+Manage Multiple Screens
+• Alternative settings for different sizes and orientations
+• Override settings in directories with name qualifiers
+
+Android UI Example
+
+Button Events Handling in Java Code
+Java
+
+Button
+Event
+Handler
+
+XML
+
+Button Events Handling in Kotlin Code
+Kotlin
+
+Button
+Event
+Handler
+
+XML
+
+“onClick” attribute
+Java
+
+XML
+
+“onClick” attribute
+Kotlin
+
+XML
+
+Handling View Events
+• Numerous listener interfaces defined by the View class
+• View Listener Interfaces
+■ OnClickListener.onClick()
+• View has been clicked
+
+■ OnLongClickListener.onLongClick()
+• View has been pressed & held
+
+■ OnFocusChangeListener.onFocusChange()
+• View has received or lost focus
+
+■ OnKeyListener.onKey()
+• View about to receive a hardware key press
+
+57
+
+Single Checkbox
+• A 2-State Button
+• Checked/Not Checked
+
+Java
+Kotlin
+
+Multiple Checkboxs
+
+Java
+
+Kotlin
+59
+
+Toggle Button
+• Another kind of 2-state Button
+• Checked/Not Checked State
+• Light Indicator Showing State
+
+Java
+Kotlin
+60
+
+Radio Group and Button
+• Radio Group
+■ A ViewGroup containing a set of Radio Buttons (CheckBoxes)
+■ Only one button can be selected at any one instant
+
+• Radio button
+■ Mutually-exclusive radio buttons (enabling one disables the other)
+
+Radio Button
+
+18
+
+Events Handling of Radio button
+
+Java
+
+Kotlin
+19
+
+Rating Bar
+• A view comprising a row of stars
+• The user can click or drag the stars to highlight some number of them
+
+Java
+
+Kotlin
+20
+
+Android Notifications
+• Inform user of events that occur during application execution
+■ Long running behaviors
+• Toast Notification
+• Snackbar Notification
+■ Saving / deleting files
+• Dialog Notification
+
+21
+
+Android Toast Notifications
+• Toast is an Android UI component that is used to show
+message or notification that does not require any user
+action.
+• It is independent to the activity in which it is being shown
+and disappears automatically after the set duration.
+// When clicked, show a toast with the TextView text
+Toast.makeText(getApplicationContext(), ((TextView)
+view).getText(),
+Toast.LENGTH_SHORT).show();
+
+Toast
+
+22
+
+Android Snackbar Notifications
+• Snackbar is Android material design UI component. It is
+used to show popup message to user that requires some
+user action.
+• It can disappear automatically after set time or can be
+dismissed by user.
+// When clicked, show a toast with the TextView text
+Snackbar.make(findViewById(android.R.id.content),
+R.string.bmi_warning, Snackbar.LENGTH_SHORT).show()
+
+23
+
+Snackbar
+
+Android Dialog Notifications
+• Modal window
+■ User cannot continue until
+dialog dismissed
+
+• Window that popup in front
+of current activity
+
+After click
+On
+[About BMI]
+Button
+
+24
+
+BMI App in Landscape Mode
+• In the AVD, press “Ctl+F11” keys can switch the device to landscape display mode:
+
+• In the landscape mode, the button of “See BMI Report Now” cannot be displayed on the screen.
+• Similarly problem also appears on the Report Activity UI.
+• If the AVD cannot display the rotated view, you can enable Auto-rotate screen in Setting->Display of
+the AVD
+25
+
+Support Landscape Display Mode
+• Create two layout XML files in
+■ res->layout-land->activity_main.xml
+■ res->layout-land->activity_report.xml
+
+26
+
+Constriant Layout Approach
+• Just re-arrange the UI element positions in the activity_main.xml and
+activity_report.xml under the new folder of res/layout-land/ for
+supporting the landscape display mode.
+• res/layout-land/activity_main.xml based on Constriant Layout is
+provided in the lab sheet.
+• Students are required to create the activity_report.xml for the
+landscape display mode
+
+27
+
+Linear Layout Approach
+• You can use two Linear Layouts with orientation of horizontal and vertical to make
+ImageView positioned on the left side and all the TextViews, EditTexts and Button to
+posited on the right side.
+LinearLayout with horizontal orientation
+
+ImageView
+
+LinearLayout with
+vertical orientation
+
+28
+
+Android Dialog Notifications
+• Modal window
+■ User cannot continue until
+dialog dismissed
+
+• Window that popup in front
+of current activity
+
+After click
+On
+[About BMI]
+Button
+
+29
+
+Java : Dialog Notifications Example
+aboutButton.setOnClickListener(new View.OnClickListener() {
+@Override
+public void onClick(View v) {
+AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+builder.setTitle(R.string.about_button);
+builder.setMessage(R.string.about_msg);
+builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+@Override
+public void onClick(DialogInterface dialog, int which)
+{ }
+});
+builder.create();
+builder.show();
+}
+});
+30
+
+Kotlin : MaterialAlertDialogBuilder
+aboutBtn : Button = findViewById(R.id.aboutBtn)
+aboutBtn.setOnClickListener{
+about_BMI_Dialog()
+}
+
+fun about_BMI_Dialog() {
+MaterialAlertDialogBuilder(this)
+.setTitle(R.string.about_button)
+.setMessage(R.string.about_msg)
+.setPositiveButton("OK") {dialog, which ->
+Toast.makeText(this@MainActivity, "OK",
+Toast.LENGTH_SHORT).show()
+}
+.show()
+}
+
+After click
+on
+[About BMI]
+Button
+
+32
+
+Support Landscape Display Mode
+
+33
+
+

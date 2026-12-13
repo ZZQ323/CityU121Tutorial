@@ -1,0 +1,146 @@
+EE5415 Programming Test (26/27 Semester A)
+The Personal Library App
+Time: 3 hours
+Platform: Android (Java or Kotlin)
+Total: 100 marks + 10 bonus marks
+
+Instructions
+You must use Android Studio on the lab PC.
+You may download and refer to your own BMI Assignments submitted on Canvas and access the lecture slides.
+You may search the web for technical information and documentation.
+Any form of AI assistance, including AI features in IDEs, browsers and search engines (e.g., Google Gemini), is
+strictly prohibited.
+Prioritize functionality over UI appearance. You are free to design your own UI layouts.
+AI-assisted programming and remote control are considered serious academic misconduct and will result in an F
+grade without prior notice and may incur the risk of DISMISSAL.
+
+App Description
+You are going to develop a simple Personal Library app that helps users organize their books, record their reading
+progress, and track their yearly reading goals.
+Users can add books to their personal library, view their reading status, and monitor their overall reading progress.
+
+1. Main Activity – My Library (25 marks)
+The Main Activity serves as the home screen of the app, displaying the user's personal library and reading statistics.
+Requirements:
+1. Display the following information:
+Total number of books in the library.
+Number of completed books.
+Current reading goal in current year (default: 10 books).
+Yearly reading goal progress, e.g., 3 / 10 books completed.
+2. Display a list of all saved books, sorted by date (most recent first).
+Each list item should display:
+Book title
+Category
+Reading progress (percentage)
+Reading status
+Date added
+3. Provide an Add Book button to navigate to the Add Book Activity.
+
+4. Ensure that the displayed book list and statistics are updated when a new book is saved or the reading goal is
+changed.
+
+2. Add Book Activity (20 marks)
+Create a screen that allows users to enter book information.
+Requirements:
+1. Allow the user to input:
+Book Title
+Category: Fiction, Science & Technology, History, Biography, Others.
+Total Pages: a positive integer.
+Pages Read: a non-negative integer, with a default value of 0.
+Date Added: a date picker, with the default value set to today.
+2. Provide a Preview button:
+Validate all inputs. In particular, the number of pages read must not exceed the total number of pages.
+Use an Intent to navigate to the Book Summary Activity and pass the necessary data.
+
+3. Book Summary Activity (20 marks)
+Receive the data from the Add Book Activity and calculate the following values:
+Remaining Pages = Total Pages − Pages Read
+Reading Progress (%) = Pages Read / Total Pages × 100
+Determine the reading status based on the following conditions:
+Condition
+
+Reading Status
+
+Pages Read = 0
+
+Not Started
+
+0 < Pages Read < Total Pages
+
+Reading
+
+Pages Read = Total Pages
+
+Completed
+
+Requirements:
+1. Display the following information:
+Book title and category
+Date added
+Total pages
+Pages read
+Remaining pages
+Reading progress (%)
+Reading status
+2. Provide a Save Book button:
+Save the book record to the local database.
+Display a confirmation Toast.
+
+Return to the Main Activity.
+3. Provide a Back button to return to the Add Book Activity without saving the record.
+Example:
+Book Title: Animal Farm
+Category: Fiction
+Total Pages: 120
+Pages Read: 90
+Expected Summary:
+Remaining Pages: 30
+Reading Progress: 75%
+Reading Status: Reading
+
+4. Data Persistence (20 marks)
+Use SQLite to store and retrieve book records.
+Each record should contain at least:
+Book title
+Category
+Total pages
+Pages read
+Date added
+All book records must remain available after the app is closed and restarted. You are NOT required to implement editing
+or deletion of existing book records.
+Note: To simplify the implementation, each book record represents the reading progress at the time it is added. You
+are not required to support editing, updating reading progress, or deleting existing book records.
+
+5. Options Menu and Settings (15 marks)
+Implement an Options Menu in the Main Activity with a Settings option.
+Requirements:
+1. Allow the user to change the yearly reading goal, which represents the target number of books to complete.
+2. The reading goal must be a positive integer.
+3. Use SharedPreferences to save the reading goal.
+4. Update the yearly reading goal and its corresponding progress on the Main Activity after the setting is changed.
+5. The yearly reading goal must remain available after the app is closed and restarted.
+
+6. Bonus Task – Editing and Deleting Book Records (10 marks, Optional)
+Extend the app to support the modification and deletion of existing book records.
+Requirements:
+1. Edit Book (5 marks)
+
+Allow the user to select an existing book from the book list and edit its information.
+Display the existing book information as the default input values.
+Validate the updated inputs and update the corresponding record in the database instead of creating a new
+record.
+2. Delete Book (5 marks)
+Allow the user to delete an existing book from the book list.
+Display a confirmation dialog before deleting the record.
+Remove the corresponding record from the database.
+After editing or deleting a book, the book list, reading status, and overall reading statistics should be updated accordingly.
+All changes must remain effective after the app is closed and restarted.
+You are free to design your own UI and interaction mechanisms for these features.
+Note: For the main tasks of this programming test, you are only required to support adding and viewing book
+records. Editing and deleting existing records are optional features assessed separately in the bonus task.
+
+6. UI Illustration
+The UI shown blow just for your reference, your UI doesn’t need be the same.
+Prioritize functionality over UI appearance. You are free to design your own UI layouts.
+
+

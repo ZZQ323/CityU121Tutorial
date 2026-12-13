@@ -1,0 +1,614 @@
+Android App
+Architecture
+EE5415 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+Department of Electrical Engineering
+City University of Hong Kong
+
+Some slides content are from Google Android official tutorials:
+Training | Get started | Android Developers
+
+Review of Lecture 3
+
+22
+
+Mobile App Design Process
+1. To define the Vision of the app
+2. To define the functions, features and user interfaces to achieve the
+goals of your app
+3. To define the app architecture (activities, services, broadcast
+receiver, etc.)
+4. Implement the app by the Android Studio (Unit Testing)
+5. Test the app on virtual device and then real devices (System Testing)
+6. User evaluation and may be go back to one of the previous steps.
+7. Release to the market
+
+Don’t wait for the entire function ready — start testing as early as possible!
+
+Density-independent pixels (dp)
+• Device Screen Size
+■ iPhone 17 pro: 6.3 inches diagonally
+
+• Resolution
+■ Pixels numbers: 1920 X 1080
+
+• DPI / PPI
+■ Dots / Pixels per inch
+■ Density of pixels/dots
+■ Displaying quality
+■ iPhone4 (retina display, ppi: 326)
+
+● Density-independent pixels (dp) take
+
+screen density into account.
+
+● Android views are measured in
+
+density-independent pixels.
+
+Hello
+160dp
+
+80dp
+
+Android View rendering cycle
+
+Measure
+
+Layout
+
+Draw
+
+Constraint Layout
+● Deeply nested ViewGroups require more computation
+● Views may be measured multiple times
+● Can cause UI slowdown and lack of responsiveness
+
+Use ConstraintLayout to avoid some of these issues!
+● The recommended default layout for Android
+● Solves costly issue of too many nested layouts, while allowing
+
+complex behaviour.
+● Position and size views within it using a set of constraints
+
+6
+
+Improve layout performance | Android Developers
+Build a responsive UI with ConstraintLayout | Android Developers
+
+Agenda
+• Architecture Designs
+• MVP
+• MVVM
+• MVI
+
+Application Architecture
+Designs
+
+Why need Architecture Design
+To avoid short-term hacks / Ad-hoc fixes
+• External factors (e.g., tight deadlines), can lead to poor
+decisions about app design and structure
+• Technical debt: Decisions have consequences for future
+work (app can be harder to maintain long-term).
+• Need to balance on-time delivery and future
+maintenance burden
+
+4
+
+Bad Examples
+• Tailoring your app to a specific device
+• Blindly copying and pasting code into your files
+• Placing all business logic in activity file
+• Hardcoding user-facing strings in your code
+
+4
+
+Good App Arch Designs
+• Clearly defines where specific business logic belongs
+• Makes it easier for developers to collaborate
+• Makes your code easier to test
+• Let you benefit from already-solved problems
+• Saves time and reduces technical debt as you extend your app
+
+4
+
+Overall principles: Separation of Concerns
+
+• Displaying data
+• Capturing User interactions
+
+• Processing the data
+
+• Local Database
+• Webservice
+
+Smart Home App: Growing Requirements
+Initially only one light: tap to switch it on
+
+User
+Tap ON
+
+Smart Home
+App
+
+action
+
+command
+
+Living room
+Light
+
+The app shows the device’s confirmed status
+
+Then requirements grow…
+More rooms
+
+Automation
+
+Unreliable Wi-Fi
+
+Control several devices
+
+Turn lights off at 10 PM
+
+Retry when a device is offline
+
+Where should each responsibility belong?
+EE5415 · Android App Architecture
+
+1
+
+The Problem: A God Activity
+MainActivity: the Android component managing this screen
+
+MainActivity
+Draw buttons
+
+UI
+changes
+
+Apply schedules
+
+Mixed responsibilities
+
+Save settings
+
+New
+devices
+
+Send commands
+
+One component to edit. More changes to coordinate.
+
+Teammates collide in the same code
+EE5415 · Android App Architecture
+
+2
+
+Separation of Concerns
+Each part has a clear responsibility
+
+UI
+
+action
+
+Show status
+Capture taps
+
+Application Logic
+
+request
+
+Apply rules
+Coordinate actions
+state
+
+Teammate A
+
+Data / Device Access
+Talk to devices
+Read / save settings
+
+result
+
+Teammate B
+
+Teammate C
+
+Agreed interfaces support parallel work
+New device brand: add a device adapter
+Existing UI and rules can stay when device capabilities match
+EE5415 · Android App Architecture
+
+3
+
+Arch Design Patterns: M-V-P
+Model
+• Layer for data and business logic (webservice/ database etc.,).
+
+View
+• User Interface layer.
+• Displaying data in UI (Depends on Presenter for What to display)
+• Notify the Presenter of the User actions (btn click etc.,) (Depends on
+Presenter for How to respond to user actions)
+
+Presenter
+• Retrieves data from the Model to update View
+• Processing the user actions to update Model
+https://www.geeksforgeeks.org/mvp-model-view-presenter-architecture-pattern-in-android-with-example/
+
+Arch Design Patterns: MVP
+
+https://www.geeksforgeeks.org/mvp-model-view-presenter-architecture-pattern-in-android-with-example/
+
+MVP code example: Layout XML
+
+Name
+Email
+LoadUser
+Btn
+
+MVP code example: Model
+Java
+
+User entities can be stored
+in a local database
+or in remote cloud storage.
+Kotlin
+
+MVP code example: View Interface
+Java
+
+Kotlin
+
+Implementation of View Interface resides in Activity/Fragment files
+
+MVP code example: Presenter
+Presenter holds reference of
+View & Model
+Java
+
+Presenter contains the
+Data/UI processing
+logics
+Java
+
+Kotlin
+
+MVP code example: View Implementation (Java)
+
+In Activity/Fragment
+We…
+1. implement the View
+interface
+2. pass User Actions to
+Presenter to process.
+
+Listen for user clicks
+and pass to
+presenter to handle
+
+Java
+
+MVP code example: View Implementation (Kotlin)
+
+In Activity/Fragment
+We…
+1. implement the View
+interface
+2. pass User Actions to
+presenter to process.
+
+Listen for user clicks
+and pass to
+presenter to handle
+
+Kotlin
+
+MVP Key points
+v Decoupling between View and Model
+v Two-way communication between View and Presenter
+
+Advantages:
+
+• Suitable for small to medium-sized projects, with clear logic and
+improved testability
+• Ensures UI logic remains separate from business logic, simplifying
+maintenance.
+
+Disadvantages:
+• As complexity increases, the Presenter may become overloaded.
+• Developers must manually manage lifecycle events, increasing
+code complexity.
+
+Activity Life Cycle
+(a.k.a. Running)
+
+(Non-existent)
+
+Why need so many lifecycle states?
+Mobile interaction changes quickly. A screen can remain visible after losing focus, disappear
+temporarily, or require recreation. A good mobile app developer need balance a smooth user
+experience with efficient use of system resources.
+https://www.youtube.com/watch?time_continue=388&v=Lhk8WSUSw8g&feature=emb_logo
+
+Arch Design Patterns: M-V-VM (Reactive Programming)
+Model
+
+• Handles data storage and business logic (e.g., from network requests,
+databases).
+• Processes and exposes data to the `ViewModel`.
+
+View
+
+• Interacts with the user; Displays data from the ViewModel
+• Notifies the `ViewModel` of user actions (e.g., button clicks) actively.
+• Observes `ViewModel` changes to update the UI reactively.
+
+ViewModel
+
+• Holds UI-related data for the `View` and prepares it for display.
+• Processes user actions and communicates with the `Model` for data
+operations.
+• Exposes observable data streams to the `View`
+
+https://www.geeksforgeeks.org/mvvm-model-view-viewmodel-architecture-pattern-in-android/
+
+Reactive Approach
+reacts to changes in observable data.
+v.s •• UI
+Updates are triggered by data changes.
+Imperative Approach
+•
+•
+
+Explicitly instructs the UI when and how to update.
+Developer manually coordinates updates.
+
+Observer design pattern
+A subject maintains list of observers to notify when its
+state changes.
+§ Many Observers receive state changes from subject and
+execute appropriate code.
+§ Observers can be added or removed at any time.
+§
+
+Observer design pattern diagram
+Data
+
+Observable
+
+notify
+Observer
+UI /View
+
+observe()
+
+notify observe()
+Observer
+
+Make data observable: LiveData
+●
+
+A lifecycle-aware data holder that can be observed
+
+●
+
+Wrapper that can be used with any data including lists
+(for example, LiveData<Int> holds an Int)
+
+●
+
+Often used by ViewModels to hold individual data fields
+
+●
+
+Observers (activity or fragment) can be added or removed
+○
+○
+
+observe(owner: LifecycleOwner, observer: Observer)
+removeObserver(observer: Observer)
+
+LiveData versus MutableLiveData
+LiveData<T>
+
+MutableLiveData<T>
+
+● getValue()
+
+● getValue()
+● postValue(value: T)
+● setValue(value: T)
+
+T is the type of data that’s stored in LiveData or MutableLiveData.
+ViewModel:
+The observable
+MutableLiveData
+
+observe
+sync
+
+LiveData
+
+View:
+The observer
+
+Lifetime of a ViewModel
+
+E.g., Configuration change
+(Rotate screen etc.,)
+
+Survives UI recreation:
+A ViewModel retains
+UI-related state across
+configuration changes.
+
+Its lifetime is determined by its
+ViewModelStoreOwner.
+
+MVVM `GetUserInfo` example: ViewModel
+Java
+
+MutableLiveData
+as a private variable
+in the
+ViewModel
+
+Expose an immutable
+`LiveData`
+
+Kotlin
+
+MVVM code example: View
+
+Observe the changes
+
+Java
+
+MVVM code example: View
+
+Observe the changes
+
+Kotlin
+
+MVVM v.s MVP
+Key differences:
+• In MVP, the presenter update the View
+• In MVVM, the View proactively observes the ViewModels
+changes and update itself.
+
+Key commons:
+• Separation of Concerns
+Sperate View from business logic
+• Better testability
+The presenter and the ViewModel can be tested independently d
+c dwithout relying on Android-specific lib
+
+MVVM v.s MVP
+
+Arch Design Patterns: M-V-I
+Model
+• An unchangeable data structure or State Object updated via
+state transformations.
+• When the Model changes, a new state is created.
+
+View
+• Displays UI according to current state
+• Captures user interactions (e.g., click), transforms into Intents.
+• A passive observer observing State Updates and update UI itself
+accordingly.
+
+Intent
+• Reflects the user’s interactions within the application.
+• The Model responds to Intents to issue new State accordingly
+
+https://www.geeksforgeeks.org/model-view-intent-mvi-pattern-in-reactive-programming-a-comprehensive-overview/
+
+Arch Design Patterns: M-V-I
+Unidirectional Data Flow
+The data moves, in one direction;
+From View to Intent to Model and
+back to View.
+
+Advantages:
+• Predictability
+• Consistency
+• Ease of Testing
+
+MVI code example (Intent)
+Java
+
+Kotlin
+
+• Here we have one Intent `LoadUser`
+• We can have multiple Intents
+• Each represents specific user action
+
+MVI code example (Model)
+In MVI we need carefully design
+`State` as it serves as the
+
+Single Source of Truth
+
+in our App
+
+`State` is the
+‘UI perspective’ of the Model
+
+Java
+Kotlin
+
+MVI code example ( Model Java)
+
+LiveData here is for Observer
+Pattern
+
+We use `ViewModel`
+to implement the `State`
+
+New state issued after processing
+the intent
+
+Java
+
+MVI code example ( Model Kotlin)
+
+LiveData here is for Observer
+Pattern like in MVVM
+
+New state issued after processing
+the intent
+
+Kotlin
+
+MVI code example (View)
+
+Observe the new state and update
+accordingly
+
+Transform user actions into Intents
+
+Java
+
+MVI code example (View)
+
+Observe the new state and update accordingly
+
+Transform user actions into Intents
+
+Kotlin
+
+Comparison
+
+Comparison
+
+Summary
+MVP
+
+Focus: Separates UI from business logic, with the Presenter explicitly coordinating UI
+updates.
+
+Limitation: The Presenter may become overloaded as UI interactions and application
+complexity grow.
+
+MVVM
+
+Focus: Enables reactive UI updates through observable, while ViewModel decouples
+UI state from the Activity lifecycle, allowing state to survive configuration changes
+without being tied to a specific Activity instance.
+Limitation: Without well-designed state management, multiple independent
+observable data fields may lead to complex data flows and bloated ViewModels.
+
+MVI
+
+Focus: Emphasizes explicit UI states and Unidirectional Data Flow (UDF), making
+state transitions more predictable and traceable to ensure state consistency.
+Limitation: Managing immutable states and intents may introduce additional
+complexity
+
+Key Takeaway: There is no universally best architecture.
+Choose the approach that best manages your application's complexity and requirements.
+
+

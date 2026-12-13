@@ -1,0 +1,1436 @@
+RecylerView & Graphics
+EE5415 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+Department of Electrical Engineering
+City University of Hong Kong
+
+Some slides content are from Google Android official tutorials:
+Training | Get started | Android Developers
+
+Group Project Final Oral Presentation on Week 12
+• The group project final oral presentation will be held in Week 12 class
+• We ask that ALL Members of your team to participate in the oral presentation of
+the proposal.
+• The first slide must contain a ~1min demo video to indicate the highlighted
+features. (To give us an overall feelings on your product )
+• The last slide indicating the responsibility of each member.
+• One slide for the tech used, and the rest on the story (prob background /
+current pain points / your solutions)
+• Prepare an Android device with your App installed, so that our TAs can get
+hands-on experience of your app during the presentation.
+• Presentations must be in Power Point PPT and last approximately 8 minutes,
+followed by a 2-minute Q&A session
+
+Programming Test in Week 13 Class
+The duration of the programming exam is three hours in EE Lab .
+• Students are required to develop a simple Android application whose complexity is
+similar to our Tutorial assignments.
+• You can have hardcopy textbooks related to Android, as well as all course notes in
+hardcopy.
+• You can ONLY download your own assignment submissions in Canvas as your code
+reference.
+• The generative AI tools are strictly not allowed to use.
+• Online search for API references are allowed; Any form of using AI to generate
+code for you (including chatting with Gemini in Google search result) is prohibited.
+(Once caught you may directly get a F without prior notice)
+Integrity is the core value of modern society. Till now, all course failures have
+resulted from cheating in the Programming Test.
+
+Review of Last Lecture
+■ Preference
+• Internal storage: App-private, User-invisible
+• Key-value pairs, primitive data.
+• Not encrypted
+■ File storage
+• Internal storage
+• External storage
+■ Database (SQLite)
+• Internal storage: App-private, User-invisible
+• Structured data: use SQL to query/manipulate
+• ORM libraries(Object-Relational Mapping framework) : Room
+Invisible to user, App-private,
+No need extra permission
+
+Device ROM
+(e.g, 512GB)
+Visible to user
+(User could modify it)
+
+getFilesDir()/data/data/<package_name>/files/
+Internal Storage
+App-private
+No need extra permission
+
+External Storage
+Sharable to other Apps
+Require permission
+
+getExternalFilesDir()
+/storage/emulated/0/Android/data/<package_name>/files/
+
+Public Dirs: Downloads/Pictures/Documents
+Before Android 10
+Environment.getExternalStoragePublicDirectory()
+
+After Android 10+
+
+Go for: MediaStore API
+
+Review of Last Lecture
+■ Repository pattern
+
+UI Controller
+
+ViewModel
+
+Repository
+Cache system
+
+Remote data source
+
+Room
+
+Webservice backend
+
+Agenda
+• ViewBinding & DataBinding
+• RecylerView
+• Android Multimedia
+
+ViewBinding
+&
+DataBinding
+
+7
+
+Current approach: findViewById()
+Traverses the View hierarchy each time
+MainActivity
+
+activity_main.xml
+
+val name =
+findViewById(...)
+val age = findViewById(...)
+val loc = findViewById(...)
+
+findViewById
+
+name.text = …
+age.text = …
+loc.text = …
+
+findViewById
+
+• IDs are global to all layouts
+• End up with mess
+
+findViewById
+
+<ConstraintLayout … >
+<TextView
+android:id="@+id/name"/>
+<TextView
+android:id="@+id/age"/>
+<TextView
+android:id="@+id/loc"/>
+</ConstraintLayout>
+
+8
+
+Enable ViewBinding
+Modify build.gradle file
+android {
+...
+buildFeatures {
+viewBinding true
+}
+}
+After this, for layout file `activity_main.xml`, A class named `ActivityMainBinding`
+will be automatically generated for us. (similarly: `item_list.xml` à `ItemListBinding`)
+9
+
+Use ViewBinding
+Before ViewBinding
+setContentView(R.layout.activity_main)
+TextView bmiMsg = findViewById(R.id.bmiMsgTextView); //Need make sure the type is TextView
+Button btn = findViewById(R.id.submitButton); //Need make sure the type is Button
+EditText height = findViewById(R.id.heightInput); //Need make sure the type is Button
+if (bmiMsg != null){ // Need make sure the id does exist
+bmimsg.setText(“Your look great”);
+}
+
+After ViewBinding
+
+Auto-generated from: activity_main.xml
+
+ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
+setContentView(binding.getRoot());
+// There is no need to check null, if `textView1` not exists,
+//the compiler will raise an error to inform you at compile time.
+
+binding.bmiMsgTextView.setText(“Your look great”);
+binding.submitButton.setOnClickListener(v -> { /* click event */ });
+String userHeight = binding.heightInput.getText().toString();
+
+10
+
+ViewBinding
+After ViewBinding enabled
+ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
+setContentView(binding.getRoot());
+// There is no need to check null, if `textView1` not exists
+// There is no need to check type `TextView`/`Button`/`EditText`.
+// the compiler will detect bugs at compile time.
+
+binding.bmiMsgTextView.setText(“Your look great”);
+binding.submitButton.setOnClickListener(v -> { /* click event */ });
+String userHeight = binding.heightInput.getText().toString();
+
+For layout file `activity_main.xml`, A class named `ActivityMainBinding` will be
+automatically generate for us. (similarly: `item_list.xml` à `ItemListBinding`)
+
+• Type-safe; Null-safe
+• Lightweight and efficient
+• Need manually fetch/set UI value
+
+11
+
+Data binding
+Bind UI components in your layouts to data sources in your app.
+MainActivity.kt
+Val binding:ActivityMainBinding
+binding.name.text = …
+binding.age.text = …
+binding.loc.text = …
+
+activity_main.xml
+initialize binding
+
+<layout>
+<ConstraintLayout … >
+<TextView
+android:id="@+id/name"/>
+<TextView
+android:id="@+id/age"/>
+<TextView
+android:id="@+id/loc"/>
+</ConstraintLayout>
+</layout>
+
+DataBinding encompasses all ViewBinding functionalities while also supporting more
+advanced features. (Observer-pattern: Auto-sync, no need manually get & set)
+However, it can be slightly more laborious to use with certain performance overhead.
+
+12
+
+Enable DataBinding
+Step1. Modify build.gradle file
+android {
+...
+buildFeatures {
+dataBinding true
+}
+}
+
+13
+
+We can enable both dataBinding and viewBinding together.
+
+Enable Databinding
+Step2. Add `layout` tag to enclose a layout (ConstraintLayout, LinearLayour etc.)
+<layout>
+<androidx.constraintlayout.widget.ConstraintLayout>
+<TextView ... android:id="@+id/username" />
+<EditText ... android:id="@+id/password" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
+After step2, for layout file `activity_main.xml`, A class named `ActivityMainBinding`
+14
+will be automatically generate for us. (similarly: `item_list.xml` à `ItemListBinding`)
+
+Layout inflation with data binding
+Replace this
+setContentView(R.layout.activity_main)
+
+with this
+Java:
+ActivityMainBinding binding = DataBindingUtil.setContentView(this,
+R.layout.activity_main);
+Kotlin:
+val binding: ActivityMainBinding = DataBindingUtil.setContentView(
+this, R.layout.activity_main)
+
+15
+
+Data binding layout variables
+<layout>
+
+One-way binding: “@{}”
+
+(data changes will auto updated to UI)
+<data>
+<variable name="name" type="String"/>
+</data>
+<androidx.constraintlayout.widget.ConstraintLayout>
+<TextView
+android:id="@+id/textView"
+android:text="@{name}" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
+
+In MainActivity:
+binding.name = “John”
+16
+
+John will be automatically shown in UI
+
+Data binding layout variables
+<layout>
+<data>
+<variable name="viewModel" type=”UserViewModel"/>
+</data>
+<androidx.constraintlayout.widget.ConstraintLayout>
+<TextView
+android:id="@+id/textView"
+android:text="@={viewModel.name}" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
+
+Two-way binding: “@={}”
+(user input in UI will auto SYNCed to data)
+
+In MainActivity:
+binding.setViewModel(viewModel);
+binding.setLifecycleOwner(this);
+viewModel.name.setValue("John");
+
+≈
+
+17
+
+The two-way binding could possibly break the strict Unidirectional Data Flow (e.g., MVI)
+
+Data binding layout expressions
+<layout>
+<data>
+<variable name="name" type="String"/>
+</data>
+<androidx.constraintlayout.widget.ConstraintLayout>
+<TextView
+android:id="@+id/textView"
+android:text="@{name.toUpperCase()}" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
+
+18
+
+View binding V.S Data binding
+• View Binding is best for simpler projects where you only need a
+straightforward way to access views without findViewById, and
+don’t need automatic UI updates.
+lightweight, simple view access
+• Data Binding is ideal for more complex projects, particularly those
+using the MVVM architecture, where UI elements need to be
+automatically updated based on data changes.
+dynamic data handling, MVVM
+19
+
+RecyclerView
+(Basic Usage)
+
+RecyclerView
+● Widget for displaying lists of data
+● "Recycles" (reuses) item views to make scrolling more performant
+● Can specify a list item layout for each item in the dataset
+
+● Supports animations and transitions
+● To replace AdapterViews (not deprecated but no longer recommended)
+ByteDance: Infinite scroll + Personalized Algorithmic Recommendation
+redefined content discovery
+
+21
+
+RecyclerViewDemo app
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+…
+99
+100
+
+22
+
+RecyclerView.Adapter
+●
+
+Supplies data and layouts that the RecyclerView displays
+
+●
+
+A custom Adapter extends from RecyclerView.Adapter and overrides
+these three functions:
+● getItemCount
+● onCreateViewHolder
+● onBindViewHolder
+
+23
+
+Think of a Vending Machine
+`RecyclerView` is the machine
+`Adapter` is the person in charge of selling-product stocking
+`ViewHolder` is the slot in the machine
+
+View recycling in RecyclerView
+Boston, Massachusetts
+Chicago, Illinois
+
+If item is scrolled
+offscreen, it isn’t
+destroyed. Item is put in
+a pool to be recycled.
+
+Mountain View, California
+Miami, Florida
+Seattle, Washington
+Reno, Nevada
+Nashville, Tennessee
+
+Little Rock, Arkansas
+
+`onBindViewHolder`
+binds the view with the
+new values, and then the
+view gets re-inserted in
+the list.
+24
+
+onCreateViewHolder to create the
+onBindViewHolder to put value inside
+
+Some Value
+
+Add RecyclerView to your layout
+res/layout/activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical">
+<androidx.recyclerview.widget.RecyclerView
+android:id="@+id/rv"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:scrollbars="vertical" />
+</LinearLayout>
+
+25
+
+Define a ViewHolder
+public static class IntViewHolder extends RecyclerView.ViewHolder {
+public TextView textView;
+public IntViewHolder(View row) {
+super(row);
+textView = row.findViewById(R.id.number);
+}
+}
+
+The ViewHolder hold the ref to TextView in UI
+
+26
+
+Create a List-Item layout
+put View into
+
+res/layout/item_view.xml
+<FrameLayout
+android:layout_width="match_parent"
+
+Could be a simple TextView
+or a complex ProductCard.
+
+android:layout_height="wrap_content">
+<TextView
+android:id="@+id/number"
+android:layout_width="match_parent"
+android:layout_height="wrap_content" />
+</FrameLayout>
+27
+
+Define an Adapter
+public class IntAdapter extends RecyclerView.Adapter<IntViewHolder> {
+private final List<Integer> data;
+public IntAdapter(List<Integer> data) { this.data = data;}
+The Adapter holds the data to be displayed in UI
+@Override
+public IntViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+View layout = LayoutInflater.from(parent.getContext())
+.inflate(R.layout.item_view, parent, false);
+return new IntViewHolder(layout);
+The item layout UI attached to ViewHolder
+}
+
+The Adapter now holds the ref to ViewHolder
+
+Provide data to the ViewHolder to display
+@Override
+public void onBindViewHolder(IntViewHolder holder, int position) {
+holder.textView.setText(String.valueOf(data.get(position)));
+holder.textView.setOnClickListener( … ) // can also set Click Event Listener here
+}
+@Override
+public int getItemCount() { return data.size();}
+28
+
+…… // rest code
+}
+
+Kotlin: Define Adapter & ViewHolder
+class IntAdapter(val data: List<Int>) : RecyclerView.Adapter<IntAdapter.IntViewHolder>()
+class IntViewHolder(val row: View) : RecyclerView.ViewHolder(row) {
+val textView = row.findViewById<TextView>(R.id.number)
+}
+override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): IntViewHolder {
+val layout = LayoutInflater.from(parent.context).inflate(R.layout.item_view,
+parent, false)
+return IntViewHolder(layout)
+}
+override fun onBindViewHolder(holder: IntViewHolder, position: Int) {
+holder.textView.text = data.get(position).toString()
+}
+override fun getItemCount(): Int = data.size
+}
+29
+
+Set the adapter on the RecyclerView
+In MainActivity:
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+RecyclerView rv = findViewById(R.id.rv);
+rv.setLayoutManager(new LinearLayoutManager(this));
+List<Integer> dataList = new ArrayList<>();
+for (int i = 0; i <= 100; i++) {
+dataList.add(i);
+}
+rv.setAdapter(new IntAdapter(dataList));
+}
+
+Java
+
+override fun onCreate(savedInstanceState: Bundle?) {
+super.onCreate(savedInstanceState)
+setContentView(R.layout.activity_main)
+val rv: RecyclerView = findViewById(R.id.rv)
+rv.layoutManager = LinearLayoutManager(this)
+30
+
+rv.adapter = IntAdapter(IntRange(0, 100).toList())
+}
+
+Kotlin
+
+Summary: RecyclerView basic usage
+1. Declare RecyclerView in the layout XML file.
+2. Define an Adapter class to bind data to the views and override
+
+the necessary methods.
+3. Define a ViewHolder class to hold the views for each data item.
+4. In the Activity file, set up the RecyclerView and Adapter
+
+instances.
+
+31
+
+RecyclerView
+(Advanced Usage: ListAdapter)
+
+ListAdapter
+● RecyclerView.Adapter
+○ Disposes UI data on every update
+○ Can be costly and wasteful
+● ListAdapter
+○ Computes the difference between what is currently shown and
+
+what needs to be shown
+○ Changes are calculated on a background thread
+
+33
+
+Sort using RecyclerView.Adapter
+Starting state
+
+Ending state
+
+1
+
+1
+
+1
+
+5
+
+2
+
+2
+
+2
+
+3
+
+3
+
+6
+
+4
+
+4
+
+3
+
+5
+
+5
+
+7
+
+8 deletions
+
+8 insertions
+
+6
+
+4
+
+7
+
+8
+
+8
+
+16 actions:
+8 deletions
+8 insertions
+
+Any update to this list (here sort the list as an example) will result in 16 actions
+
+6
+7
+8
+34
+
+Sort using ListAdapter
+Starting state
+1
+5
+2
+6
+3
+7
+4
+8
+
+3 insertions
+3 deletions
+
+1
+5
+2
+6
+3
+7
+4
+5
+6
+7
+8
+
+Ending state
+1
+2
+3
+4
+
+6 actions:
+3 insertions
+3 deletions
+
+5
+6
+7
+8
+35
+
+`ListAdapter` example
+public class IntListAdapter extends ListAdapter<Integer, IntViewHolder> {
+public IntListAdapter() { super(new RowItemDiffCallback());}
+@Override
+public void onBindViewHolder(@NonNull IntViewHolder holder, int position) {…}
+static class IntViewHolder extends RecyclerView.ViewHolder {…}
+static class RowItemDiffCallback extends DiffUtil.ItemCallback<Integer> {
+@Override
+public boolean areItemsTheSame(…) {…}
+@Override
+public boolean areContentsTheSame(…) {…}
+}}
+class IntListAdapter: ListAdapter<Int,
+IntListAdapter.IntViewHolder>(RowItemDiffCallback()) {
+class IntViewHolder(val row: View):RecyclerView.ViewHolder(row) {
+val textView = row.findViewById<TextView>(R.id.number)
+}
+...
+}
+
+Kotlin
+
+DiffUtil.ItemCallback
+Determines the transformations needed to translate one list into another
+●
+
+areContentsTheSame(oldItem: T, newItem: T): Boolean
+
+●
+
+areItemsTheSame(oldItem: T, newItem: T): Boolean
+
+It is possible that two list item views visually appear the same to the user,
+but actually represent two different things in the source data.
+•
+•
+
+Same item but diff content -> refresh item
+Diff item -> refill the slot
+
+E.g., Xiaohongshu Follower list:
+Different user, but with same profile pic / nickname (momo)
+
+37
+
+DiffUtil.ItemCallback example
+class RowItemDiffCallback : DiffUtil.ItemCallback<Int>() {
+override fun areItemsTheSame(oldItem: Int, newItem: Int): Boolean {
+return oldItem.id == newItem.id
+}
+override fun areContentsTheSame(oldItem: Int, newItem: Int): Boolean {
+return oldItem.content == newItem.content
+}
+}
+
+38
+
+ListAdapter
+public class IntListAdapter extends ListAdapter<Integer, IntViewHolder> {
+public IntListAdapter() { super(DIFF_CALLBACK);}
+@Override
+public IntViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+View layout = LayoutInflater.from(parent.getContext())
+.inflate(R.layout.item_view, parent, false);
+return new IntViewHolder(layout);
+}
+@Override
+public void onBindViewHolder(IntViewHolder holder, int position) {
+Integer item = getItem(position);
+holder.textView.setText(String.valueOf(item));
+holder.textView.setOnClickListener();
+}
+private static final DiffUtil.ItemCallback<Integer> DIFF_CALLBACK =
+new DiffUtil.ItemCallback<Integer>() {
+@Override
+public boolean areItemsTheSame(Integer oldItem, Integer newItem) {
+return Objects.equals(oldItem, newItem);
+}
+@Override
+public boolean areContentsTheSame(Integer oldItem,Integer newItem) {
+return oldItem.equals(newItem);
+}
+Because our list is backed by a list of integers, here areItemsTheSame()
+};
+and areContentsTheSame() functions have the effects.
+}
+
+MainActivity
+public class MainActivity extends AppCompatActivity {
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+RecyclerView recyclerView = findViewById(R.id.rv);
+recyclerView.setLayoutManager(new LinearLayoutManager(this));
+IntListAdapter adapter = new IntListAdapter();
+recyclerView.setAdapter(adapter);
+List<Integer> data = new ArrayList<>();
+for (int i = 0; i < 100; i++) {
+data.add(i);
+}
+// use func `submitList()` to submit data efficiently
+adapter.submitList(data);
+}
+}
+
+RecyclerView
+(Advanced Usage: Databinding)
+
+41
+
+Updated RecyclerViewDemo app
+
+Each list item view contains an integer number and the corresponding
+binary representation to the right of it
+
+42
+
+item_view.xml
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<data>
+<variable
+name="number"
+type="java.lang.Integer" />
+</data>
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="horizontal">
+<TextView
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_weight="1"
+android:text="@{String.valueOf(number)}"/>
+<TextView
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_weight="1"
+android:text="@{Integer.toBinaryString(number)}"/>
+</LinearLayout>
+</layout>
+
+43
+
+Using the databing in ViewHolder
+public static class IntViewHolder extends RecyclerView.ViewHolder {
+private final ItemViewBinding binding;
+public IntViewHolder(ItemViewBinding binding) {
+super(binding.getRoot());
+this.binding = binding;
+}
+public void showNum(Integer number) {
+binding.setNumber(number);
+binding.executePendingBindings();
+}
+
+Auto generated from
+item_view.xml
+
+}
+By default, the data sync will occur in bulk later (recall the Main/UI thead’s MessageQueue),
+executePendingBindings will make sure it take effect immediately.
+Why need it? Think of it.
+
+Multiple item view types
+
+45
+
+One list various item type
+
+WeChat Moment List
+
+Regular posts mixed with Ads
+
+1. Create a new list item layout XML file.
+2. Modify underlying adapter to hold multiple item types.
+3. Override getItemViewType in adapter.
+4. Create a new ViewHolder class.
+5. Add conditional code in onCreateViewHolder and
+onBindViewHolder to handle the new type.
+
+46
+
+RecyclerMultiViewDemo app
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+
+Odd num à TextView
+Even num à ColorView
+
+47
+
+Declare text / color item layout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:gravity="center"
+android:padding="16dp">
+<TextView
+android:id="@+id/text_number"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:textSize="24sp"
+android:textColor="#000000" />
+</LinearLayout>
+Item_number.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:gravity="center"
+android:padding="16dp">
+<View
+android:id="@+id/color_block"
+android:layout_width="100dp"
+android:layout_height="100dp"
+android:background="#FF0000" /> <!– Blue for example-->
+</LinearLayout>
+Item_color.xml
+
+48
+
+New view type
+●
+
+Adapter should know about two item view types:
+○ Item that displays a number
+○ Item that displays a color
+
+Step1: Define an enum class
+
+• ITEM_VIEW_TYPE.NUMBER.ordinal = 0
+• ITEM_VIEW_TYPE.COLOR.ordinal = 1
+
+enum class ITEM_VIEW_TYPE { NUMBER, COLOR }
+
+Step2: Override the func getItemViewType()to return the ordinal of
+appropriate enum type (as Int): (in our defined enum, 0 is NUMBER, 1 is COLOR)
+override fun getItemViewType(position: Int): Int
+
+Step3: Define the Adapter, override 1.onCreateViewHolder and 2.onBindViewHolder
+3.getItemCount
+
+Step4: Define the number / color ViewHolder
+
+49
+
+Override getItemViewType
+In IntListAdapter:
+public enum ITEM_VIEW_TYPE {
+NUMBER,
+COLOR
+}
+@Override
+public int getItemViewType(int position) {
+return (position % 2 == 0) ? VIEW_TYPE_COLOR : VIEW_TYPE_NUMBER;
+}
+Java
+override fun getItemViewType(position: Int): Int {
+return if (position % 2 == 0) VIEW_TYPE_COLOR else VIEW_TYPE_NUMBER
+}
+Kotlin
+
+Update onCreateViewHolder()
+@Override
+public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+if (viewType == VIEW_TYPE_NUMBER) {
+View view = inflater.inflate(R.layout.item_number, parent, false);
+return new NumberViewHolder(view);
+} else {
+View view = inflater.inflate(R.layout.item_color, parent, false);
+return new ColorViewHolder(view);
+}
+Java
+}
+override fun onCreateViewHolder(parent: ViewGroup, viewType: Int):
+RecyclerView.ViewHolder {
+val inflater = LayoutInflater.from(parent.context)
+return if (viewType == VIEW_TYPE_NUMBER) {
+val view = inflater.inflate(R.layout.item_number, parent, false)
+NumberViewHolder(view)
+} else {
+val view = inflater.inflate(R.layout.item_color, parent, false)
+ColorViewHolder(view)
+}
+}
+
+51
+
+Kotlin
+
+@Override
+public int getItemCount() { return data.size();}
+
+Update onBindViewHolder()
+@Override
+public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+if (holder instanceof NumberViewHolder) {
+((NumberViewHolder) holder).bind(numberList.get(position));
+} else if (holder instanceof ColorViewHolder) {
+((ColorViewHolder) holder).bind();
+}
+Java
+}
+
+override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+if (holder is NumberViewHolder) {
+holder.bind(numberList[position])
+} else if (holder is ColorViewHolder) {
+holder.bind()
+}
+Kotlin
+}
+
+52
+
+Define the Color ViewHolder
+public static class ColorViewHolder extends RecyclerView.ViewHolder {
+private final View colorBlockView;
+public ColorViewHolder(@NonNull View itemView) {
+super(itemView);
+colorBlockView = itemView.findViewById(R.id.color_block);
+}
+public void bind() {
+colorBlockView.setBackgroundColor(Color.BLUE);
+}
+}
+
+Java
+
+class ColorViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+private val colorBlockView: View = itemView.findViewById(R.id.color_block)
+fun bind() {
+colorBlockView.setBackgroundColor(Color.BLUE)
+}
+}
+Kotlin
+
+53
+
+The Number View Holder is the same as in prev slides
+
+Multiple Item View Types
+A use case: Headers
+
+54
+
+Headers Example
+● 2 item view types:
+
+Entrees
+Burger
+
+$5.00
+
+Salad
+
+$3.00
+
+Sandwich
+
+$4.00
+
+Drinks
+Coffee
+
+$2.00
+
+Soda
+
+$1.00
+
+○ header item
+Drinks
+
+○ food menu item
+Coffee
+
+$2.00
+
+55
+
+Grid layout
+
+56
+
+List versus grid
+
+57
+
+Specifying a LayoutManager
+In MainActivity onCreate(), once you have a reference to the RecyclerView
+●
+
+Display a list with LinearLayoutManager:
+recyclerView.layoutManager = LinearLayoutManager(this)
+
+●
+
+Display a grid with GridLayoutManager:
+recyclerView.layoutManager = GridLayoutManager(this, 2)
+
+●
+
+Use a different layout manager (or create your own)
+
+58
+
+GridLayoutManager
+● Arranges items in a grid as a table of rows and columns.
+● Orientation can be vertically or horizontally scrollable.
+● By default, each item occupies 1 span.
+● You can vary the number of spans an item takes up (span size).
+
+59
+
+Set span size for an item
+Create SpanSizeLookup instance and override getSpanSize(position):
+val manager = GridLayoutManager(this, 2)
+manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+override fun getSpanSize(position: Int): Int {
+return when (position) {
+0,1,2 -> 2
+else -> 1
+}
+}
+}
+60
+
+Android Multimedia
+Audio / Video / Camera
+will not covered in final exam
+
+MediaPlayer (Audio / Video)
+https://developer.android.com/media/platform/mediaplayer
+
+Camera
+https://developer.android.com/media/camera/get-started-with-camera
+
+Camera APIs:
+• Camera1: Deprecated
+• Camera2: fundamental APIs, powerful and give you maximal flexibility
+• CameraX: based on Camera2 APIs, well-packaged, easier to use
+
+Android Graphics
+will not covered in final exam
+
+64
+
+Content
+• Graphics and Animations
+■ 2D Graphics : ImageView and Canvas
+■ Animations : TransitationDrawable, AnimationDrawable and Animation
+
+Introduction to Android Graphics
+• Android provides a large set of 2D Drawing APIs for creating graphics
+• Android features visually appealing graphics and exciting animations.
+• The Android framework provides a powerful set of APIs for applying
+animation to UI elements and graphics, and for drawing custom 2D and
+3D graphics.
+
+Drawing 2D Graphics
+In Android, 2D graphics can
+• Draw to a View
+■ Simple graphics, little or no updating
+• Draw to a Canvas
+■ More complex graphics, with regular updates
+
+67
+
+Drawable
+• Something that can be drawn, such as a bitmap, color, shape,
+etc.
+• Examples:
+■ BitmapDrawable
+■ ShapeDrawable
+■ ColorDrawable
+
+68
+
+Drawing to Views
+• Can set Drawable objects on Views
+• Can do this via XML or programmatically
+
+GraphicsImageViewXML App
+• This app displays a single ImageView, which is defined in the XML layout file
+
+10
+
+GraphicsImageViewProgram App
+• This app also displays a single ImageView, but it
+programmatically adds the imageView in the
+MainActivity.java
+• The activity_main.xml only consists of a
+RelativeLayout as show below:
+
+GraphicsImageViewProgram
+
+72
+
+ShapeDrawable
+• Used for drawing primitive shapes
+• Shape represented by a Shape class
+■ PathShape – lines
+■ RectShape - rectangles
+■ OvalShape - ovals & rings
+
+73
+
+GraphicsShapeDrawXML Apps
+• This app displays two circles within a
+RelativeLayout
+• These two circles are partially overlapping
+and semi-transparent
+
+74
+
+GraphicsShapeDrawXML (1)
+
+75
+
+GraphicsShapeDrawXML (3)
+res/drawable/cyan_shape.xml
+
+res/drawable/magenta_shape.xml
+
+76
+
+GraphicsShapeDrawProgram (1)
+res/layout/activity_main.xml
+
+17
+
+GraphicsShapeDrawProgram (2)
+
+78
+
+GraphicsShapeDrawProgram (3)
+
+79
+
+Drawing with a Canvas
+• Why Drawing to Canvas
+■ Use when updates are more frequent
+
+• How to Draw on Canvas
+■ Create a custom View class
+■ System provides the canvas to the View when it calls the View’s
+onDraw() method
+
+80
+
+Drawing with a Canvas
+• To drawing with a canvas, we need:
+■ A Canvas for drawing to the underlying Bitmap
+■ A Drawing Primitive
+• e.g. Rect, Path, Text, Bitmap
+■ A Paint object
+• for setting drawing colors & styles
+
+81
+
+Drawing Primitives
+• Canvas supports multiple drawing methods
+■ drawText()
+■ drawPoints()
+■ drawColor()
+■ drawOval()
+■ drawBitmap()
+
+82
+
+Paint
+• Specifies style parameters for drawing, e.g.,
+■ setStrokeWidth()
+■ setTextSize()
+■ setColor()
+■ setAntiAlias()
+
+83
+
+GraphicsPaint App
+• This app uses canvas to draw five vertical
+lines, five horizontal line, a bitmap image,
+a circle and a text (ANROID).
+
+84
+
+85
+
+Animation
+
+Introduction to Android Animation
+• There are three animation systems used in Android
+Applications
+■ View Animation
+■ Drawable Animation
+■ Property Animation
+
+View Animation
+• Changing the properties of a View over a period of time
+■ Size
+■ Position
+■ Transparency
+■ Orientation
+
+88
+
+View Animation Classes
+• TransitionDrawable Class:
+■ Transition between two views
+
+• AnimationDrawable Class:
+■ Frame by Frame Animation
+• Animation Class
+■ Tween Animation
+■ Property Animation
+89
+
+TransitionDrawable Class
+• A 2-layer Drawable
+• Can fade between 1st & 2nd layers
+• GraphicsTransitionDrawable App
+■ This app uses the same shapes as the
+GraphicsShapeDraw apps
+■ Shows Cyan shape then fades to Magenta shape
+
+Source Code: GraphicsTransitionDrawable
+
+90
+
+GraphicsTransitionDrawable
+res/drawable/shape_transition.xml
+
+91
+
+AnimationDrawable Class
+• Animates a series of Drawables
+• Each Drawable is shown for a specific amount of
+time
+• GraphicsFrameAnimation App
+■ Uses an Animation Drawable to present a frame by
+frame animation
+
+Source Code: GraphicsFrameAnimation
+
+92
+
+93
+
+res/layout/activity_main.xml
+
+94
+
+MainActivity
+
+36
+
+res/drawable/view_animation.xml
+
+96
+
+Animation Class
+• A series of transformations applied to the content of a View
+• Can Manipulate animation timing to give effect of sequential
+or simultaneous changes
+
+97
+
+GraphicsTweenAnimation App
+• Application displays a single
+ImageView and animates several of its
+properties
+
+Source Code: GraphicsTweenAnimation
+
+98
+
+GraphicsTweenAnimation (1)
+
+99
+
+GraphicsTweenAnimation (2)
+
+10
+0
+
+res/anim/view_animation.xml
+
+42
+
+Property Animation
+• Property animation is the preferred method of animation
+in Android.
+■ Changing properties of an Object over a period of time
+
+• This animation is the robust framework which lets you
+animate any properties of any objects, view or non-view
+objects.
+• The android.animation provides classes which handle
+property animation
+10
+2
+
+GraphicsViewPropertyAnimator App
+• Same as the GraphicsTweenAnimation,
+• Uses the ViewPropertyAnimator class,
+which is a simplified animator for
+Views
+
+Source Code: GraphicsViewPropertyAnimation
+
+10
+3
+
+GraphicsViewPropertyAnimator
+
+10
+4
+
+MainActivity
+
+10
+5
+
+10
+6
+
+Modify the BMI App with Animation
+In the ReportActivity.java class file:
+// Give health advice with Image Animation
+ImageView image = (ImageView) findViewById(R.id.report_image);
+TextView advice = (TextView) findViewById(R.id.report_advice);
+if (bmi > 25) {
+image.setImageResource(R.drawable.bot_fat);
+image.animate().scaleX(1.5f).scaleY(1.5f).setDuration(4000);
+advice.setText(R.string.advice_heavy);
+} else if (bmi < 20) {
+image.setImageResource(R.drawable.bot_thin);
+image.animate().scaleX(0.5f).scaleY(0.5f).setDuration(4000);
+advice.setText(R.string.advice_light);
+} else {
+image.setImageResource(R.drawable.bot_fit);
+advice.setText(R.string.advice_average);
+}
+
+10
+7
+
+

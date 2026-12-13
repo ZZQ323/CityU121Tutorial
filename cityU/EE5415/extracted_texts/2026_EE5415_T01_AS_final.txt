@@ -1,0 +1,294 @@
+Tutorial 01
+Android Development Environment
+EE5415 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+
+Department of Electrical Engineering
+City University of Hong Kong
+
+Tutorial Objectives
+• To provide Android Studio setup information
+• To have experience on using Android Studio to build a
+simple app: “My Calendar”
+■ Understand the various parts of an Android Project in Android
+Studio
+■ Create your Android Virtual Device (AVD)
+■ Run the developed My Calendar app on your created AVD
+
+Computer Requirements
+Operating System Requirements
+• Microsoft Windows 7, 8, or 10, 32- or 64-bit
+• Apple macOS: 10.10 Yosemite or later
+• Linux: GNOME or KDE desktop, 64-bit
+Hardware Requirements
+• 4 GB RAM minimum; 8 GB recommended
+• 2 GB disk space minimum; 4 GB recommended
+• Fast processor with multiple cores improve preferred
+• 1280x800 minimum screen resolution
+It is recommended to use MacBook with M chips
+developments
+
+as it can be used for both Android and iOS application
+
+3
+
+Software Requirements
+• Setting up of Android Development Environment
+■ Install Android Studio
+■ Install SDK components for Android API 33
+■ Create Android Virtual Device (AVD)
+All the screenshots below are based on Android Studio Dolphin 2021.3.1 Patch 1.
+However, using this exact version is not mandatory—most operations and
+interfaces remain consistent across nearby Android Studio versions. So, you may
+use a comparable recent release without significant impact on following the
+content.
+4
+Find your own ways to walk around the environment
+setup prob. (e.g., via
+ChatGPT, Stack Overflow etc.,). Though this may be tough and challenging, it is an
+essential skill as a developer.
+
+Android Studio Installation
+• Download and install Android Studio Dolphin 2021.3.1 Patch 1
+■ https://developer.android.com/studio/archive
+
+• YouTube Tutorial: How to Download and Install Android Studio:
+■ https://www.youtube.com/watch?v=MT65OO8c0xE
+
+(Windows 10)
+
+■ https://www.youtube.com/watch?v=QHfd2CEMOoY (Mac with M1 Chip
+
+5
+
+If you encounter any problems when installing Dolphin, you can try Android Studio Flamingo | 2022.2.1 Patch 2 May
+, as its IDE layout remains similar to that of Dolphin.
+
+What is Android Studio?
+• Android Studio is the official IDE for Android application development
+starting from Dec. 2014
+• Android Studio is based IntelliJ IDEA
+■ IntelliJ IDEA is a leading Java development environment
+■ Published by JetBrains
+• Community Edition (Free) for basic Java development tools
+• Ultimate Edition (Paid)
+■ Android Studio is based on IntelliJ IDEA Community Edition
+■ Android Studio is free
+
+Android Studio Setup
+• Android Studio also come with Android Studio IDE, Android SDK tools,
+Android Platform and emulator system images.
+• Before installing Android Studio, your system needs to have Java
+Development Kit (JDK) from Oracle.
+■ http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html
+
+■ Java SE Development Kit 8 is recommended.
+■ Check version by command: java -version
+
+7
+
+Adding SDK Packages
+• By default, the Android SDK does not include everything you need to start your app development.
+• Before starting your project development, there are a few packages you should add to your Android
+SDK.
+
+8
+
+Get the SDK Platforms (1)
+
+Tiramisu
+
+Get the SDK Platforms (2)
+
+“Google APIs Intel x86 Atom_64 System Image” should be selected for MS Windows platforms.
+
+Essential SDK Tools
+
+Suggested SDK Configurations
+• SDK Platform
+■ Open the Android API 33 folder and select:
+• Android SDK Platform 33
+• Sources for Android 33
+• Google APIs Intel x86 Atom System Image
+
+• SDK Tools
+
+■ Android SDK Build Tools
+■ NDK
+■ Android SDK Command-line Tools
+■ CMAKE
+■ Android Emulator
+■ Android SDK Platform Tools
+■ Android SDK Tools (tick if have)
+■ Intel x86 Emulator Accelerator (HAXM installer, MacOS users may not have this)
+■ Google USB Driver (for Windows-PC Users)
+
+Create Your First Project in AS
+• In the AS welcome menu, click the “Start a new Android Studio project”
+
+13
+
+Create “My Calendar” Project
+• Choose your project : “Empty Activity”
+• Application name: My Calendar
+• Package name: com.example.mycalendar
+• Save location: /username/AndroidStudioProjects/MyCalendar
+• Language: Java or Kotlin (This tutorial we use Java first)
+• Minimum API level: API 21: Android 5 (Lollipo)
+• This configure will automatedly create an Empty Activity
+■ Activity Name: MainActivity
+■ Layout Name: activity_main
+
+Platform Versions Distribution
+
+•
+
+With minimum SDK set to API 21: Android 5 (Lollipo), the developed app can support about 99.7% of existing Android devices.
+
+•
+
+This is the reason why it is recommended to set minimum SDK to API 21 as the develop apps can support most of the Android
+devices and relatively new Android features.
+
+https://developer.android.com/about/dashboards/index.html
+
+Configure your project
+
+Android Scope
+
+Project
+Window
+
+Editor
+Window
+
+Project
+Window
+
+Layout
+Editor
+Attributes
+
+Project
+Window
+
+Layout
+Editor
+Attributes
+
+Android Virtual Device Manager
+• Android Studio provides virtual devices for all shapes and sizes
+■ Android Studio comes pre-configured with an optimized emulator image.
+■ The updated and streamlined Virtual Device Manager provides pre-defined
+device profiles for common Android devices.
+• You can launch the AVD Manager in Android Studio by selecting Tools > Device
+Manager, or click the Device Manager icon in the toolbar.
+
+20
+
+Create Your Android Virtual Device (AVD)
+
+System Image: Tiramisu
+works well too.
+
+AVD Advanced Settings
+
+22
+
+Efficient Virtual Device Configurations
+• To have fast virtual device for your app development:
+■ To select System images for Intel Architecture:
+• Intel Atomx86
+• Intel Atomx86_64
+■ To enable Use Host GPU option for Emulated Performance
+
+23
+
+Launch the AVD
+• Select Virtual Device, click “Start…” button, then [Launch Options] windows will appear
+• Click [Launch] button to start the AVD
+Chrome App
+
+Play Store App
+
+Pros and Cons of using AVD
+• Pros
+■ Does not require an actual phone
+■ Hardware is reconfigurable
+
+• Cons
+■ Can be very slow
+■ Some features unavailable
+• e.g. No support for Bluetooth or USB connections
+
+■ Performance / user experience can be misleading
+
+25
+
+Run the “My Calendar” App
+
+Run Your App on Your AVD
+• Click [Run] button to install and run your
+app on your AVD
+
+Project Window (Android View)
+All source code
+
+All non-code
+resources
+Image
+File folder
+
+Android Manifest
+
+Java code
+for our activity
+
+Layout
+of the activity
+Strings used
+in the
+program
+
+Project View and Package View
+
+29
+
+AndroidManifest.xml
+
+MainActivity.java
+
+(Java)
+
+Set the layout of the
+view as described in
+the activity_main.xml
+layout
+
+MainActivity.kl
+
+(Kotlin)
+
+Set the layout of the
+view as described in
+the activity_main.xml
+layout
+
+/res/layout/activity_main.xml
+
+Run it!
+33
+
+I Love Android!
+
+Add a CalendarView Object
+
+35
+
+Your Final My Calendar App
+
+36
+
+Next Week you will build a BMI App
+
+

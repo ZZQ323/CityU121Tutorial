@@ -1,0 +1,826 @@
+### 2026_EE5415_L01_Intro_final.txt  (77 pages)
+p1   EE5415
+p2   Course Canvas
+p3   Lectures and Tutorials Arrangements
+p4   Today’s Lecture Sessions
+p5   Teaching Staff
+p6   Course Description
+p7   Who should not take this course
+p8   LLM-based AI tools in this course
+p9   What is Android?
+p10  What is Android?
+p11  Android Supports Various Devices
+p12  Android Supports Various Devices
+p13  The Android SDK (Software Development Kit)
+p14  Languages and Tools
+p15  Jecpack Compose: Botton Click
+p16  XML: Botton Click
+p17  Android’s Beginnings
+p18  Android Versions
+p19  The History of Android (1)
+p20  The History of Android (2)
+p21  The History of Android (3)
+p22  The History of Android (4)
+p23  The History of Android (5)
+p24  Check features in the newest Android 17 Update!
+p25  Global Smartphone Market Share
+p26  Android Software Stack
+p27  Android Software Stack
+p28  Linux Kernel
+p29  Middleware : Native C/C++ Libraries and Runtime Layout
+p30  Java API Framework ≠ Java Only
+p31  Applications
+p32  Android Software Stack
+p33  Android Open Source Project
+p34  Android Open Source Project
+p35  Program for Android with Java (1)
+p36  Program for Android with Java (2)
+p37  Each Project Has a Primary Language
+p38  JVM Language
+p39  Java in Android
+p40  Android Dex Format
+p41  Android Build Process: Java
+p42  Android Build Process: Kotlin
+p43  Android Build Process
+p44  From DEX to Machine Code
+p45  The machine code keep changing
+p46  Android Optimization (Xiaomi Hyper OS 3)
+p47  Android Optimization (OPPO Color OS)
+p48  Android Application APK
+p49  Android Markets
+p50  Android Studio
+p51  Android Studio
+p52  Introduction to Android Kotlin Development
+p53  Advantage of Kotlin over Java (1)
+p54  Advantage of Kotlin over Java (2)
+p55  Kotlin in 100 Seconds
+p56  Grading
+p57  Assignment and Project Submission
+p58  Late Submission
+p59  Cheating
+p60  Textbook
+p61  Readings
+p62  Individual Project
+p63  Individual Project
+p64  Assessment of the Individual Projects
+p65  Proposal (1)
+p66  Marketing (2)
+p67  Individual App requirements
+p68  Group Project
+p69  Group Project
+p70  Assessment of the Course Projects
+p71  Proposal and Presentation (1)
+p72  Proposal and Presentation (2)
+p73  Final Presentation and Report
+p74  Project Grouping
+p75  App development requirements
+p76  15-Minute Break
+
+### 2026_EE5415_L02_AppComponent_final.txt  (70 pages)
+p1   Android App Components
+p2   Focus on programming and design skills
+p3   Course Project Grouping
+p4   Week 6: Group Project Proposal Submission
+p5   Group App requirements
+p6   Week 7: Individual Project Proposal Submission
+p7   Individual App requirements
+p8   Individual Project Example: Tic Tac Toe Game
+p9   Individual Project Example: Tic Tac Toe Game
+p10  Plagiarism Warning
+p11  Review of Last Lecture
+p12  Android Software Stack
+p13  Java and Kotlin
+p14  Today’s Content
+p15  Kotlin Programming
+p16  Kotlin Highlights
+p17  Java and Kotlin
+p18  Is it meant to Replace Java?
+p19  Why learn Kotlin
+p20  Learning Kotlin using Android Studio
+p21  Create Kotlin Class File
+p22  Convert Java to Kotlin Automatically
+p23  Kotlin Hello Work!!
+p24  Android Studio Kotlin REPL
+p25  Learn Kotlin in Android Studio using Kotlin REPL
+p26  The FIVE Basic Concepts
+p27  Kotlin Variables and Data Types
+p28  Kotlin variables declaration
+p29  Kotlin NULL safety
+p30  Java vs Kotlin in Android Studio
+p31  Java vs Kotlin in Android Studio
+p32  Kotlin if Expression (1)
+p33  Kotlin if Expression (2)
+p34  Kotlin function
+p35  Kotlin for loop
+p36  Kotlin while loop
+p37  Kotlin when Expression (1)
+p38  Kotlin when Expression (2)
+p39  Kotlin Class
+p40  Kotlin Class
+p41  Kotlin Array Collections
+p42  Kotlin Arrays
+p43  Kotlin Collections
+p44  Kotlin List, Set, Map (Immutable)
+p45  Kotlin List
+p46  Kotlin ArrayList
+p47  Coroutines in Kotlin
+p48  Android App Components
+p49  Procedural vs. Event-Driven
+p50  What are Events in Android ?
+p51  Android Basic Application Components
+p52  Activities
+p53  Activities start each other
+p54  Activity Life Cycle (1)
+p55  Activity Life Cycle (2)
+p56  Activity State
+p57  Activity lifecycle methods
+p58  Activity lifecycle examples
+p59  Services
+p60  Services
+p61  Service Life Cycle
+p62  Broadcast Receiver
+p63  Send / Receive Broadcast
+p64  Content Providers
+p65  Content Provider Example
+p66  Intents
+p67  Intents examples
+p68  Additional Android Application Components
+p69  Android project anatomy
+
+### 2026_EE5415_L03_UI_final.txt  (79 pages)
+p1   User Interface Design
+p2   Deadline for Group Project Member List Submission
+p3   Project Proposal Oral Presentation Requirements
+p4   Proposal Submission Requirements
+p5   Review of Lecture 2
+p6   Kotlin NULL safety
+p7   Java vs Kotlin by Code Conversion in Android Studio
+p8   BMI Projects in Java vs Kotlin using lateinit
+p9   Java or Kotlin
+p10  Procedural vs. Event-Driven
+p11  Activity Life Cycle (2)
+p12  Activity State
+p13  Activity lifecycle examples
+p14  Android Project Structure
+p15  Today’s Content
+p16  User Interface Design for Mobile Devices
+p17  Mobile App Design Process
+p18  Why Humans Dominate the Earth?
+p19  Define the Vision of your App as a Story
+p20  Key elements of the Full Story
+p21  Key elements of story
+p22  How to Start Your App Design
+p23  Transform the functionality to UIs
+p24  Iterating with Paper
+p25  At some point, ink turns into pixels
+p26  UI Design of the Feng Shui Compass App
+p27  User Experience, Desires & Dreams
+p28  User Interface for Mobile Devices
+p29  Android UI Guidelines
+p30  UI Design Tools
+p31  Concert Scenario — One Experience, Different Needs
+p32  Campus Cat Scenario — One Community, Different Needs
+p33  Proposal and Presentation (1)
+p34  Proposal and Presentation (2)
+p35  Proposal and Presentation (3)
+p36  Android Layouts and
+p37  Units of Measurement
+p38  Density-independent pixels (dp)
+p39  Density-independent pixels (dp)
+p40  Common units : dp, sp, px, pt, mm, in
+p41  DP example
+p42  Screen-density buckets
+p43  Android View rendering cycle
+p44  Android View rendering cycle
+p45  Android View rendering cycle
+p46  Languages and Tools (slides from W1)
+p47  Jecpack Compose: Botton Click
+p48  XML: Botton Click
+p49  What is XML?
+p50  Why XML?
+p51  Basic Rules for XML
+p52  Define Your Own Rules for XML
+p53  XML Layout Files
+p54  A Simple Layout File
+p55  A Visual Control is a View
+p56  Size of a View
+p57  A ViewGroup is also a View
+p58  View hierarchy
+p59  Traditional ViewGroup Components
+p60  LinearLayout
+p61  LinearLayout Exmaple
+p62  TableLayout
+p63  TableLayout Example
+p64  RelativeLayout
+p65  RelativeLayout Example
+p66  ConstraintLayout
+p67  What is a constraint
+p68  Relative positioning constraints
+p69  Relative positioning constraints
+p70  Relative positioning constraints
+p71  Simple ConstraintLayout example
+p72  Layout Editor in Android Studio
+p73  Constraint Widget in Layout Editor
+p74  Wrap content for width and height
+p75  Wrap content for width and height
+p76  Center a view horizontally
+p77  Use match_constraint (0dp)
+p78  Other ViewGroup Components
+
+### 2026_EE5415_L04_AppArch_final.txt  (49 pages)
+p1   Android App
+p2   Review of Lecture 3
+p3   Mobile App Design Process
+p4   Density-independent pixels (dp)
+p5   Android View rendering cycle
+p6   Constraint Layout
+p7   Agenda
+p8   Application Architecture
+p9   Why need Architecture Design
+p10  Bad Examples
+p11  Good App Arch Designs
+p12  Overall principles: Separation of Concerns
+p13  Smart Home App: Growing Requirements
+p14  The Problem: A God Activity
+p15  Separation of Concerns
+p16  Arch Design Patterns: M-V-P
+p17  Arch Design Patterns: MVP
+p18  MVP code example: Layout XML
+p19  MVP code example: Model
+p20  MVP code example: View Interface
+p21  MVP code example: Presenter
+p22  MVP code example: View Implementation (Java)
+p23  MVP code example: View Implementation (Kotlin)
+p24  MVP Key points
+p25  Activity Life Cycle
+p26  Arch Design Patterns: M-V-VM (Reactive Programming)
+p27  Reactive Approach
+p28  Observer design pattern
+p29  Observer design pattern diagram
+p30  Make data observable: LiveData
+p31  LiveData versus MutableLiveData
+p32  Lifetime of a ViewModel
+p33  MVVM `GetUserInfo` example: ViewModel
+p34  MVVM code example: View
+p35  MVVM code example: View
+p36  MVVM v.s MVP
+p37  MVVM v.s MVP
+p38  Arch Design Patterns: M-V-I
+p39  Arch Design Patterns: M-V-I
+p40  MVI code example (Intent)
+p41  MVI code example (Model)
+p42  MVI code example ( Model Java)
+p43  MVI code example ( Model Kotlin)
+p44  MVI code example (View)
+p45  MVI code example (View)
+p46  Comparison
+p47  Comparison
+p48  Summary
+
+### 2026_EE5415_L09_Thread.txt  (63 pages)
+p1   Concurrency and Networking
+p2   Review of Last Lecture
+p3   Review of Last Lecture
+p4   Review of Last Lecture
+p5   Concurrency and Networking
+p6   Concurrency and Networking
+p7   Concurrency in Android Apps
+p8   Concurrency in Android Apps
+p9   Threading
+p10  What is a Thread?
+p11  What is a Thread?
+p12  Threading in Android Apps
+p13  Communicate Between Threads
+p14  Java Threads
+p15  Thread Methods
+p16  app
+p17  Thread Class
+p18  Defining and Starting a Thread
+p19  Non-threading Examples
+p20  Java
+p21  Kotlin
+p22  No Threading Example
+p23  Simple Threading
+p24  Simple Threading Kotlin
+p25  The UI Thread
+p26  Thread Safety
+p27  Implications
+p28  Threading ViewPost
+p29  Threading ViewPost Kotlin
+p30  AsyncTask in Java
+p31  Sync (Async) & Blocking (Non-Blocking)
+p32  AsyncTask
+p33  AsyncTask Class
+p34  AsyncTask Workflows
+p35  Threading AsyncTask Example
+p36  • Pros: Easy to start with
+p37  Without lifecycle management in multi-thread env
+p38  Why thread management ?
+p39  Handler: Lifecyle management
+p40  Handler: Lifecyle management
+p41  Executor: Thread management
+p42  Singleton Pattern
+p43  Use `Handler` & `Executor` together for
+p44  Coroutines in Kotlin
+p45  Coroutines in Kotlin
+p46  More About Coroutines …
+p48  Coroutines Features and Types
+p49  Coroutines Dispatchers
+p50  Coroutine Builders
+p51  Launch Builder Example
+p52  Kotlin Coroutines Load Image Example
+p54  Coroutines vs Thread
+p55  Android Networking
+p56  Why Networking?
+p57  Web Services
+p58  Android Networking
+p59  Connecting to the Network
+p60  Networking Permission
+p61  Manage Multithreading in Android
+p62  Using Background Threads
+
+### 2026_EE5415_L8_Fragment.txt  (76 pages)
+p1   Android
+p2   Group & Individual Project
+p3   Group Project Final Oral Presentation in Week 12
+p4   Programming Exam in Week 13
+p5   Grading
+p6   Grading
+p7   Focus on learning programming and design skills
+p8   revisit Activity
+p9   Activity lifecycle
+p10  Simplified activity lifecycle
+p11  Activity lifecycle methods
+p12  Activity states
+p13  onCreated()
+p14  onStart()
+p15  onCreate() vs onStart()
+p16  onResume()
+p17  onPause()
+p18  onStop()
+p19  onStart() vs onResume()
+p20  onStart() vs onReStart()
+p21  onDestroy()
+p22  Summary of activity states
+p23  Activity State
+p24  Activity Life-Cycle Examples
+p25  Save state
+p26  Fragment
+p27  Fragment
+p28  What is a Fragment?
+p29  A small example of Fragments
+p30  Why do you need Fragments?
+p31  Use of Fragments
+p32  How to make a Fragment?
+p33  Adding Fragment to Activity
+p34  Creating Fragments in XML
+p35  Fragment Static Layout Example
+p36  actvity_main.xml
+p37  item_list_fragment.xml (ListView on the left)
+p38  ItemListFragment.java
+p39  ItemDetailFragment.java
+p40  MainActivity.java
+p41  Fragment Dynamic Layout Example
+p42  Adding Fragments Programmatically
+p43  Fragment Transactions
+p44  How to make a Fragment Programmatically?
+p45  actvity_main.xml
+p46  MainActivity.java
+p47  Dynamic Layout
+p48  Fragment Lifecycle
+p49  Fragment states
+p50  Fragment lifecycle diagram
+p51  onAttach()
+p52  onCreateView()
+p53  onViewCreated()
+p54  onDestroyView() and onDetach()
+p55  Summary of fragment states
+p56  Save fragment state across config changes
+p57  Fragment Lifecycle (1)
+p58  Fragment Lifecycle (2)
+p59  class Act1 {
+p60  Lifecycle-aware components
+p61  LifecycleOwner
+p62  LifecycleObserver
+p63  Map app example
+p64  Tasks and back stack
+p65  Back stack of activities
+p66  Add to the back stack
+p67  Add to the back stack again
+p68  Tap Back button
+p69  Tap Back button again
+p70  First destination in the back stack
+p71  Add a destination to the back stack
+p72  Tap Back button
+p73  Another back stack example
+p74  Modify Back button behavior
+p75  App navigation (self-learn)
+
+### 2026_EE5415_Storage.txt  (77 pages)
+p1   Android
+p2   Group Project Final Oral Presentation on Week 12
+p3   Programming Test in Week 13 Class
+p4   Individual Projects on Week 13
+p5   Agenda
+p6   Review of Last Lecture
+p7   Review of Last Lecture
+p8   Review of Last Lecture
+p9   Data management
+p10  Content
+p11  Data Management in Android
+p12  SharedPreferences (1)
+p13  Shared Preferences (2)
+p14  How to access SharedPreferences?
+p15  Writing Shared Preferences
+p16  Reading Shared Preferences
+p17  Warnings About Shared Preference
+p18  Device File Explorer
+p19  Highest Score App
+p21  Play Button
+p22  Reset Button
+p23  `SettingDemoApp` using PreferenceFragment
+p24  Setting Demo App (1)
+p25  Setting Demo App (2)
+p26  Setting Demo App (3)
+p27  27
+p28  UserSettingsActivity.java
+p29  res/xml/settings.xml
+p30  res/values/arrays.xml
+p31  StartActivityForResult()
+p32  showUserSettings()
+p33  Files
+p34  Android Filesystems
+p35  Android Filesystems
+p36  Writing File: FileOutputStream
+p37  Reading File: FileInputStream
+p38  Files Internal App
+p39  File Location of the Internal Storage
+p40  Saving to External Storage
+p41  Access to External Storage
+p42  Using Static Resources
+p44  Database
+p45  What is a database?
+p46  Structured Query Language (SQL)
+p47  SQLite in Android
+p48  Example SQLite commands
+p49  Interacting directly with a database
+p50  Room persistence library
+p51  Room
+p52  ColorValue App
+p53  ColorValue: Room
+p54  ColorValue: Color class
+p55  Annotation
+p56  Entity
+p57  Example Entity
+p58  Example Entity
+p59  Data access object (DAO)
+p60  Example DAO
+p61  Query
+p62  CreateUpdateReadDelete
+p63  Create a Room database
+p64  Example Room database
+p65  Singleton Pattern
+p66  Create Room database instance
+p67  Get and use a DAO
+p68  Repository
+p69  Existing app architecture
+p70  Relative data speeds
+p71  Cache network responses
+p72  Repository pattern
+p73  App architecture with repository pattern
+p74  Implement a repository class
+p75  Implement a repository class
+p76  https://developer.android.com/topic/architecture/data-layer
+
+### 2026_EE5415_T01_AS_final.txt  (38 pages)
+p1   Tutorial 01
+p2   Tutorial Objectives
+p3   Computer Requirements
+p4   Software Requirements
+p5   Android Studio Installation
+p6   What is Android Studio?
+p7   Android Studio Setup
+p8   Adding SDK Packages
+p9   Get the SDK Platforms (1)
+p10  Get the SDK Platforms (2)
+p11  Essential SDK Tools
+p12  Suggested SDK Configurations
+p13  Create Your First Project in AS
+p14  Create “My Calendar” Project
+p15  Platform Versions Distribution
+p16  Configure your project
+p17  Android Scope
+p18  Project
+p19  Project
+p20  Android Virtual Device Manager
+p21  Create Your Android Virtual Device (AVD)
+p22  AVD Advanced Settings
+p23  Efficient Virtual Device Configurations
+p24  Launch the AVD
+p25  Pros and Cons of using AVD
+p26  Run the “My Calendar” App
+p27  Run Your App on Your AVD
+p28  Project Window (Android View)
+p29  Project View and Package View
+p30  AndroidManifest.xml
+p31  MainActivity.java
+p32  MainActivity.kl
+p33  /res/layout/activity_main.xml
+p34  I Love Android!
+p35  Add a CalendarView Object
+p36  Your Final My Calendar App
+p37  Next Week you will build a BMI App
+
+### 2026_EE5415_T02_BMI-final.txt  (56 pages)
+p1   Lab02: BMI Calculator App
+p2   Objective of Lab-02
+p3   Seek help from ChatGPT
+p4   App Development Process
+p5   Building an Android App
+p6   Android Project Structure
+p7   Creating an Android App Project in Android Studio
+p8   1. Defining Resources
+p9   Strings
+p10  User Interface Layout
+p11  R.java
+p12  2. Implement Classes
+p13  3. Package Application
+p14  AndroidManifest.xml
+p15  Intent Filters
+p16  4. Install & Run
+p17  Android Studio Setup
+p18  Android Studio Setup
+p19  Android Studio Setup
+p22  App Design Process
+p23  Vision of the BMI App
+p24  BMI Calculator
+p25  User Interface Design
+p26  App Structure: Two Activities
+p27  Create a new project named BMI
+p28  Project
+p29  Project Scope => Android View
+p30  Image/Icon Files in res/drawable Folder
+p31  Edit the strings.xml file in values folder
+p32  Edit and Create layout XML files
+p33  activity_main.xml
+p34  activity_main.xml (Constraint Layout)
+p35  Edit the Java source file: MainActivity.java
+p36  Edit the Kotlin source file: MainActivity.kt (lateinit)
+p37  Edit the Kotlin source file: MainActivity.kt (lazy)
+p38  Create an Empty Activity
+p39  activity_report.xml (Linear Layout)
+p40  Create ActivityReport.java Class file
+p41  Create ActivityReport.kt Class file
+p42  Edit AndroidManifest.xml
+p43  Managing Gradle Build Scripts
+p44  Run your BMI App
+p45  Data Validation (Java)
+p46  Data Validation (Kotlin)
+p47  User Preference
+p48  (Java)
+p49  (Kotlin)
+p50  Test your app on real Android device
+p51  Enable Developer Mode on Samsung Galaxy S8
+p52  Recommended Android Devices
+p53  Import Sample Projects to AS
+p54  Run Activity Scene
+p55  Githut.com/googlesamples
+
+### 2026_EE5415_T04_Menu_final.txt  (49 pages)
+p1   Designing Apps for Multiple
+p2   Lab04: Android Localization and Menus
+p3   Android Multiple Screen Support
+p4   Screen Size and Screen Resolution
+p5   Android Screen Size
+p6   Screen Density
+p7   px, dp, and sp
+p8   Density-independent pixel (dp)
+p9   px and dp on Multiscreen
+p10  Best Practices for Supporting Multiple Screens
+p11  Create Flexible Layout
+p12  When you follow guidelines, things are great
+p13  Android App Resources
+p14  Significance of Configuration Qualifiers
+p15  Android Configurations
+p16  Android Screen Configuration Qualifiers
+p17  Examples of Configuration Qualifiers
+p18  Orientations
+p19  Android mipmap vs. drawable folder
+p20  Why we use mipmap instead of drawable to store
+p21  Creating Launcher Icons in Android Studio
+p22  Android Asset Studio (1)
+p23  Android Asset Studio (2)
+p24  AndroidManifest.xml
+p25  Android Asset Studio
+p26  Android Internationalization and
+p27  Internationalization and Localization
+p28  How to Localize the Android Apps
+p29  Use the String Resources
+p30  Strings.xml files
+p31  Supporting Different Languages
+p32  Localization Qualifiers
+p33  Lab04 Exercise : Localize the BMI App
+p34  Options and Context Menus
+p35  Two types of Android Menus
+p36  Options Menu and Action Bar
+p37  Example Project for Options and Context Menus
+p38  res/menu/menu_options.xml
+p39  Inflating the option menu resource
+p40  Response to user action
+p41  res/menu/menu_context.xml
+p42  Register View for a context menu
+p43  Inflate and define the behavior of the context
+p44  Inflate and define the behavior of the context
+p45  Create Options Menu for BMI App
+p46  Create Context Menu for BMI App
+p47  Chinese Menus
+p48  Sidebar Navigation Drawer
+
+### 2026_EE5415_T09_HKDConvertor.txt  (40 pages)
+p1   Concurrency and Networking
+p2   Android Networking
+p3   Why Networking?
+p4   Web Services
+p5   Android Networking
+p6   Connecting to the Network
+p7   Networking Permission
+p8   Manage Multithreading in Android
+p9   Using Background Threads
+p10  Android Networking with libraries
+p11  Example networking App
+p12  JSON Service for Exchange Rate
+p13  JSON Service for Earthquake Data
+p14  Sending HTTP Requests
+p15  NetworkSockets : Layout XML
+p16  Java NetworkSockets (1)
+p17  Java NetworkSockets (2)
+p18  Java NetworkSockets (3)
+p19  Java NetworkSockets (4)
+p20  Java NetworkSockets (5)
+p21  HttpURLConnection
+p22  Java HttpURLConn Load JSON (1)
+p23  Java HttpURLConn Load JSON (2)
+p24  Java HttpURLConn Load JSON (3)
+p25  Java
+p26  Java HttpURLConn
+p27  Kotlin HttpURLConn Load JSON (1)
+p28  Kotlin HttpURLConn Load JSON (2)
+p29  Kotlin HttpURLConn Load JSON (3)
+p30  Kotlin HttpURLConn Load JSON (4)
+p31  HttpURLConn Load Image
+p33  Coroutines Load Internet Image
+p35  Processing Http Responses
+p36  JSON Syntax
+p37  JSON Service for Exchange Rate
+p38  Parse the JSON Data
+p39  Java
+
+### 2026_EE5415_T3_BMI_enhanced_final.txt  (34 pages)
+p1   Tutorial03: BMI enhanced
+p2   Lab03: Layouts and Widgets
+p3   Common UI Elements
+p4   UI Elements: Common Properties
+p5   Dimension Resources
+p6   Apply Dimension Resources
+p7   Manage Multiple Screens
+p8   Android UI Example
+p9   Button Events Handling in Java Code
+p10  Button Events Handling in Kotlin Code
+p11  “onClick” attribute
+p12  “onClick” attribute
+p13  Handling View Events
+p14  Single Checkbox
+p15  Multiple Checkboxs
+p16  Toggle Button
+p17  Radio Group and Button
+p18  Radio Button
+p19  Events Handling of Radio button
+p20  Rating Bar
+p21  Android Notifications
+p22  Android Toast Notifications
+p23  Android Snackbar Notifications
+p24  Android Dialog Notifications
+p25  BMI App in Landscape Mode
+p26  Support Landscape Display Mode
+p27  Constriant Layout Approach
+p28  Linear Layout Approach
+p29  Android Dialog Notifications
+p30  Java : Dialog Notifications Example
+p31  Kotlin : MaterialAlertDialogBuilder
+p32  After click
+p33  Support Landscape Display Mode
+
+### 2627A-ProgrammingTest.txt  (5 pages)
+p1   EE5415 Programming Test (26/27 Semester A)
+p2   4. Ensure that the displayed book list and statistics are updated when a new book is saved
+p3   Return to the Main Activity.
+p4   Allow the user to select an existing book from the book list and edit its information.
+
+### EE5415_RecycleView.txt  (108 pages)
+p1   RecylerView & Graphics
+p2   Group Project Final Oral Presentation on Week 12
+p3   Programming Test in Week 13 Class
+p4   Review of Last Lecture
+p5   Review of Last Lecture
+p6   Agenda
+p7   ViewBinding
+p8   Current approach: findViewById()
+p9   Enable ViewBinding
+p10  Use ViewBinding
+p11  ViewBinding
+p12  Data binding
+p13  Enable DataBinding
+p14  Enable Databinding
+p15  Layout inflation with data binding
+p16  Data binding layout variables
+p17  Data binding layout variables
+p18  Data binding layout expressions
+p19  View binding V.S Data binding
+p20  RecyclerView
+p21  RecyclerView
+p22  RecyclerViewDemo app
+p23  RecyclerView.Adapter
+p24  Think of a Vending Machine
+p25  Add RecyclerView to your layout
+p26  Define a ViewHolder
+p27  Create a List-Item layout
+p28  Define an Adapter
+p29  Kotlin: Define Adapter & ViewHolder
+p30  Set the adapter on the RecyclerView
+p31  Summary: RecyclerView basic usage
+p32  RecyclerView
+p33  ListAdapter
+p34  Sort using RecyclerView.Adapter
+p35  Sort using ListAdapter
+p36  `ListAdapter` example
+p37  DiffUtil.ItemCallback
+p38  DiffUtil.ItemCallback example
+p39  ListAdapter
+p40  MainActivity
+p41  RecyclerView
+p42  Updated RecyclerViewDemo app
+p43  item_view.xml
+p44  Using the databing in ViewHolder
+p45  Multiple item view types
+p46  One list various item type
+p47  RecyclerMultiViewDemo app
+p48  Declare text / color item layout
+p49  New view type
+p50  Override getItemViewType
+p51  Update onCreateViewHolder()
+p52  @Override
+p53  Define the Color ViewHolder
+p54  Multiple Item View Types
+p55  Headers Example
+p56  Grid layout
+p57  List versus grid
+p58  Specifying a LayoutManager
+p59  GridLayoutManager
+p60  Set span size for an item
+p61  Android Multimedia
+p62  MediaPlayer (Audio / Video)
+p63  Camera
+p64  Android Graphics
+p65  Content
+p66  Introduction to Android Graphics
+p67  Drawing 2D Graphics
+p68  Drawable
+p69  Drawing to Views
+p70  GraphicsImageViewXML App
+p71  GraphicsImageViewProgram App
+p72  GraphicsImageViewProgram
+p73  ShapeDrawable
+p74  GraphicsShapeDrawXML Apps
+p75  GraphicsShapeDrawXML (1)
+p76  GraphicsShapeDrawXML (3)
+p77  GraphicsShapeDrawProgram (1)
+p78  GraphicsShapeDrawProgram (2)
+p79  GraphicsShapeDrawProgram (3)
+p80  Drawing with a Canvas
+p81  Drawing with a Canvas
+p82  Drawing Primitives
+p83  Paint
+p84  GraphicsPaint App
+p85  85
+p86  Animation
+p87  Introduction to Android Animation
+p88  View Animation
+p89  View Animation Classes
+p90  TransitionDrawable Class
+p91  GraphicsTransitionDrawable
+p92  AnimationDrawable Class
+p93  93
+p94  res/layout/activity_main.xml
+p95  MainActivity
+p96  res/drawable/view_animation.xml
+p97  Animation Class
+p98  GraphicsTweenAnimation App
+p99  GraphicsTweenAnimation (1)
+p100 GraphicsTweenAnimation (2)
+p101 res/anim/view_animation.xml
+p102 Property Animation
+p103 GraphicsViewPropertyAnimator App
+p104 GraphicsViewPropertyAnimator
+p105 MainActivity
+p106 10
+p107 Modify the BMI App with Animation

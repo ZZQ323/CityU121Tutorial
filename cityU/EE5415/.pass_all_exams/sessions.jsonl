@@ -1,0 +1,1 @@
+﻿{"date":"2026-12-13","stage":"intake","content":"初始化：OCR 官方 mock 两题(Q1 应用间通信/Q2 持久化存储)+Dr.Tian 邮件(题型=short-answer+design with pseudocode)；pdftotext 提取 13 份讲义到 extracted_texts；产出 01 复习方案与打印清单、02 知识框架与速查索引(含 Mock 参考答案)、03 MVP/MVVM/MVI 专题(含折叠屏设计题)；建立 30 考点 state","points_covered":[],"errors":[]}

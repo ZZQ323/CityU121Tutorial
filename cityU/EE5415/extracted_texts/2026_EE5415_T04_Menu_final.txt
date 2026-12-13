@@ -1,0 +1,405 @@
+Designing Apps for Multiple
+Device Screens and Languages
+EE5415 Mobile App Design and Development
+Dr. Chris Xing Tian
+
+Department of Electrical Engineering
+City University of Hong Kong
+
+Lab04: Android Localization and Menus
+• Learn how to make your app support different screen form factors and
+languages
+■ Create Launch icon images using Android Studio Image Assets Tool
+■ Android Internationalization Method and localize the BMI App
+
+• Learn how to create Android options and context menus
+■ Create basic Options Menu and Context Menu as a “Hello Menu” app
+■ Create Options Menu and Context Menu for the BMI App
+
+Android Multiple Screen Support
+
+Screen Size and Screen Resolution
+• Screen size
+is measured
+diagonally
+
+• Screen Resolution
+Half HD: 720 * 1280 pixels
+Full HD: 1080 * 1920 pixel
+
+Android Screen Size
+• A set of 4 generalized sizes:
+■ small
+■ normal
+■ large
+■ xlarge (Extra-Large)
+
+Screen Density
+• Measured in Dots Per Inch (dpi) or Pixels Per
+Inch (PPI).
+• Android uses six generalized densities:
+■ ldpi (low) ~120dpi
+■ mdpi (medium) ~160dpi
+■ hdpi (high) ~240dpi
+■ xhdpi (extra-high) ~320dpi
+■ xxhdpi (extra-extra-high) ~480dpi
+■ xxxhdpi (extra-extra-extra-high) ~640dpi
+
+px, dp, and sp
+• Pixel = px
+■ One physical dot on screen represents a pixel
+
+• Density-independent Pixels = dp
+■ Pixel unit that is independent of density of the device screen
+■ Used to define layout or Views dimension
+■ It scales as per device screen density
+
+• Scale-independent Pixels = sp
+■ Similar to dp but used only for TextView size
+■ It scales as per device screen density and user setting preference
+
+Density-independent pixel (dp)
+• A virtual pixel unit to express layout dimensions or position in a densityindependent way.
+• The density-independent pixel is equivalent to one physical pixel on a
+160 dpi screen
+• The conversion of dp units to screen pixels is simple: px = dp * (dpi /
+160).
+• For example, on a 240 dpi screen, 1 dp equals 1.5 physical pixels.
+
+px and dp on Multiscreen
+• UI elements using px to specify the size
+160 dpi
+
+240 dpi
+
+320 dpi
+
+• UI elements using dp to specify the size
+160 dpi
+
+240 dpi
+
+320 dpi
+
+Best Practices for Supporting Multiple Screens
+• Create a Flexible Layout
+• Create Alternative Layouts
+• Support Screens with Different Pixel Densities (mdipi, hdpi, etc)
+
+Create Flexible Layout
+• Use ConstraintLayout
+■ Advance from of RelativeLayout
+
+• Avoid hard-coded layout sizes
+■ Use wrap_content, match_parent, match_constraint or 0dp
+
+• If you need to hardcode Views dimensions
+■ Use dp and sp
+
+• Supply alternative bitmap drawables for different screen densities
+• Test your layouts in different emulators with different screen densities
+
+When you follow guidelines, things are great
+
+Android App Resources
+• Configuration Qualifiers to support Multiple Devices and Screens
+• What are Configuration Qualifiers?
+
+Significance of Configuration Qualifiers
+
+Android Configurations
+
+Android Screen Configuration Qualifiers
+
+Examples of Configuration Qualifiers
+
+Orientations
+• The orientation of the screen from the user's point of view.
+■ res/layout-port/
+■ res/layout-land/
+
+Portrait
+
+Landscape
+
+Android mipmap vs. drawable folder
+Launcher Icon Image files
+
+https://www.youtube.com/watch?v=prwHPFA9JqQ&list=PLlxmoA0rQ-LxHlebH71q7m5qW9Y47HVxr&index=5
+
+Why we use mipmap instead of drawable to store
+Launcher icons?
+
+A large number of
+Android devices uses a
+higher resolution
+launcher icons. All these
+files are kept in the APK.
+
+Only the files in drawable
+and the drawable-xhdpi
+folder are kept in the APK
+for reducing the size of
+the APK.
+
+Creating Launcher Icons in Android Studio
+• The default Launcher icons with multiple resolutions are stored in
+■ res/mipmap-mdpi/ic_launcher.png
+■ res/mipmap-hdpi/ic_launcher.png
+■ res/mipmap-xhdpi/ic_launcher.png
+■ res/mipmap-xxhdpi/ic_launcher.png
+■ res/mipmap-xxxhdpi/ic_launcher.png
+
+• Android Studio provides a very useful tools to create launcher icons with multiple
+resolutions
+• This is “Android Asset Studio”
+
+Android Asset Studio (1)
+• File -> New -> Image Asset
+
+Android Asset Studio (2)
+These image files are specified for
+different screen density with sizes of
+■ 48x48 (mdip)
+■ 72x72 (hdip)
+■ 96x96 (xhdip)
+■ 144x144 (xxhdip)
+■ 192x192 (xxxhdip).
+
+AndroidManifest.xml
+• To use these image files as launcher icon for your app, you have to
+specify this resource in the AndroidManifest.xml
+
+Android Asset Studio
+• Icon generators allow you to quickly and
+easily generate icons from existing
+source images, clipart, or text.
+• https://romannurik.github.io/AndroidAss
+etStudio/
+
+Android Internationalization and
+Localization
+
+Internationalization and Localization
+• Internationalization is the process of designing a software
+application so that it can be adapted to various languages and
+regions without engineering changes.
+• Localization is the process of adapting internationalized
+software for a specific region or language by translating text
+and adding locale-specific components.
+
+How to Localize the Android Apps
+• To build multilingual Android apps you need to collect the
+texts into resource files and translate them.
+• Once you provide the translation, Android OS will choose
+the resources that match user’s locale.
+• If your app is available in several languages, Android will
+select the language that the device uses.
+
+Use the String Resources
+• In Java code, we can refer a string resource:
+■ R.string.<string_name>
+// Get a string resource from your app's Resources
+String hello = getResources().getString(R.string.hello_world);
+// Or supply a string resource to a method that requires a string
+TextView textView = new TextView(this);
+textView.setText(R.string.hello_world);
+
+• In XML, we can refer a string resource:
+■ @string/<string_name>
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="@string/hello_world" />
+
+Strings.xml files
+• In order to have a multilingual Android app you need to provide
+Android with the localized resource files.
+• If the locale is ‘en-US’, Android will look for a value of
+“R.string.title” by searching the files in the following order:
+■ res/values-en-rUS/strings.xml
+■ res/values-en/strings.xml
+■ res/values/strings.xml
+
+• This means that the default language acts as a fallback option and
+when translation exists, it’s used instead.
+
+Supporting Different Languages
+• It’s always a good practice to extract UI strings from your app code and
+keep them in an external file.
+• Android makes this easy with a resources directory in each Android
+project
+English (default locale), /values/strings.xml:
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="title" >My Application</string>
+<string name="hello_world" >Hello World!</string>
+</resources>
+
+Simplified Chinese character, /values-zh/strings.xml:
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="title" >il<SJ.iffl ff</string>
+<string name="hello_world" >tttltffr!(q:iOO)</string>
+</resources>
+
+Localization Qualifiers
+Locale Code
+
+Language/Country
+
+Location of
+strings.xml
+
+Location of image files
+
+Default
+
+English/ UK
+
+/res/values
+
+/res/drawable
+
+zh-rCN
+
+Simplified
+Chinese/Mainland
+China
+
+/res/values-zhrCN
+
+/res/drawable-zh-rCH
+
+zh-rTW
+
+Traditional
+Chinese/Taiwan
+(China)
+
+/res/values-zhrTW
+
+/res/drawable-zh-rTW
+
+fr-rFR
+
+French/France
+
+/res/values-fr
+
+/res/drawable-fr-rFR
+
+en-rUS
+
+English/US
+
+/res/values
+
+/res/values/en-rUS
+
+es-rVE
+
+Spanish/Venezuela
+
+/res/values-es
+
+/res/values/es-rVE
+
+Lab04 Exercise : Localize the BMI App
+
+Options and Context Menus
+
+Two types of Android Menus
+• The Android menus are quite different from those in PC applications. There are
+mainly two types of menus in Android.
+
+• Options Menu:
+■ It is invoked by pressing the Menu Button, and contains the primary menu
+items for an activity. When invoked, it is often displayed at the bottom of the
+screen.
+
+• Context Menu:
+■ It is invoked by pressing and holding (also called long-pressing) a view. It
+appears as a floating list of menu items in the middle of the screen.
+
+Options Menu and Action Bar
+• On Android 3.0 and higher, items from the options
+menu are presented by the action bar as a
+combination of on-screen action items and
+overflow options.
+• Beginning with Android 3.0, the Menu button is
+deprecated (some devices don't have one), so you
+should migrate toward using the action bar to
+provide access to actions and other options.
+Options menu in the
+Browser, on Android 2.3.
+
+Action bar from the Honeycomb Gallery app, showing navigation tabs
+and a camera action item (plus the action overflow button).
+
+Example Project for Options and Context Menus
+Options Menu
+
+Context Menu
+
+res/menu/menu_options.xml
+
+Inflating the option menu resource
+• Inflating a menu resource (res/menu/menu_options.xml) by adding
+onCreateOptionsMenu(Menu menu) in the main Activity.
+
+• Menu items in menu_options.xml will appear when the user touches the MENU
+button
+
+Java
+
+Kotlin
+
+Response to user action
+• Response to menu click events by overriding onOptionsItemSelected()
+in the main Activity.
+Java
+
+Kotlin
+
+res/menu/menu_context.xml
+
+• This context menu is registered for the
+EditText
+• Long press of the EditText, the context
+menu will appear
+
+Register View for a context menu
+• By calling registerForContextMenu() and passing it a View (an
+EditText in this example) you assign it a context menu.
+• When this View (EditText) receives a long-press, it displays a context
+menu.
+Java
+
+Kotlin
+
+Inflate and define the behavior of the context
+menu
+Java
+
+Inflate and define the behavior of the context
+menu
+Kotlin
+
+Create Options Menu for BMI App
+
+Create Context Menu for BMI App
+• Long press the BMI Icon Image to
+display the context menu
+
+Chinese Menus
+
+Sidebar Navigation Drawer
+• Two Ways to Implement Navigation Drawer
+
+Full Height
+https://www.youtube.com/watch?v=ofu1IqiBNCY
+
+Clipped
+
+

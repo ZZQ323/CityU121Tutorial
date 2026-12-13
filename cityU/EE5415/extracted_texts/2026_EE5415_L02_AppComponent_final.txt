@@ -1,0 +1,970 @@
+Android App Components
+EE5415 Mobile Apps Design & Implementation
+Dr. Chris Xing TIAN
+
+Department of Electrical Engineering
+City University of Hong Kong
+
+Focus on programming and design skills
+No worry on the marks.
+
+2
+
+Course Project Grouping
+• This is just a friendly reminder. Students need to form a group of 6 members
+for the group project in Canvas on or before Week 3 Sat 11pm.
+• We need this information to schedule the group project proposal
+presentation on week 6.
+
+• Register your group: Canvas – People - Group
+2
+
+Week 6: Group Project Proposal Submission
+• This is a group submission, so each project team needs to assign a
+project leader to submit the proposal to CANVAS.
+■ Filename format : GroupNumber_ ProjectName_Proposal.pdf
+■ Filename example: Group01_BMI_ Proposal.pdf
+■ Submission Deadline: Week7 Lecture Day 11pm
+(You may need adjust your proposal report after presentation)
+
+■ The oral presentations will be conducted during the class in week 6
+
+Group App requirements
+Essentially, we don't have any specific constraints regarding the app
+you propose to develop, as long as:
+1. The app is functionally complete in terms of its core functionalities.
+E.g., A chatting app must be able to facilitate chats, a game app must
+be playable, and a tool app must be able to complete its basic tasks.
+2. It showcases your own thoughts in certain aspects, such as UI/UX
+design or the story behind the app etc. Just ensure it is not merely a
+copy or simulation of some existing apps, as that would be pointless.
+3. The workload is adequate for the team size, ensuring everyone
+collaborates effectively.
+4. Basic tool apps like To-Do List, Calendar, Billing, Timer, Notes etc.,
+are not welcomed unless they include distinctive and genuinely
+interesting features.
+It should look and behave like a complete software product intended for
+real users, rather than an unfinished prototype or a typical student
+programming exercise. In one sentence: You should be proud to show
+your app to your friends and family after this semester.
+Try to explore AI-enhanced features in your app. Meaningful integration of AI may earn bonus points.
+
+Week 7: Individual Project Proposal Submission
+• This is an individual submission.
+■ Filename format : StudentNum_StuName_ProjectName_Proposal.pdf
+■ Filename example: 56263457_Chris_BMI_Proposal.pdf
+
+■ Submission Deadline: week7 lecture day 11pm
+
+Individual App requirements
+Essentially, we don't have any specific constraints regarding the app
+you propose to develop, as long as:
+1.
+
+The app is functionally complete in terms of its core func. E.g., A
+chatting app must be able to facilitate chats, a game app must be
+playable, and a tool app must be able to complete its basic tasks.
+
+2.
+
+It showcases your own thoughts in certain aspects, such as UI/UX
+design or the story behind the app etc. Just ensure it is not merely
+a copy or simulation of some existing apps, as that would be
+pointless.
+
+3.
+
+The workload is adequate for individual project.
+
+4.
+
+You can also choose the Tic Tac Toe game example and MUST add
+new features to it. However, we will award bonus points to students
+who choose to develop their own unique idea (though this will not
+exceed the total points available).
+
+7
+Try to explore AI-enhanced features in your app. Meaningful integration of AI may earn bonus points.
+
+Individual Project Example: Tic Tac Toe Game
+• Students could use buttons to represent the
+game board and a TextView to display the status
+of the game at the bottom of the screen.
+■ The buttons will have no text on them when the game
+starts, but when the user clicks on a button, it will display
+a red X.
+■ The app will them move and turn the appropriate button
+text to a green O.
+
+• The TextView will indicate whose turn it is and
+when the game is over.
+•
+
+Fancier UI/UX design?
+
+•
+•
+•
+
+Different level of difficulties?
+Record System?
+AI players ?
+
+Warning
+
+Copying from online open-source projects or previous
+students’ submissions is easy to detect and will result in
+an F grade for this course.
+
+Individual Project Example: Tic Tac Toe Game
+• A basic Tic Tac Toe Game implementation is provided
+which is based on an open-source Java Console
+program:
+■ http://cs.harding.edu/fmccown/android/TicTacToeConsole.java
+
+• Commands to compile and execute the console
+game
+■ javac TicTacToeConsole.java
+■ java
+
+TicTacToeConsole
+
+Plagiarism Warning
+Submitting copied work from past students
+or online open-source projects
+will result in an automatic grade of F if detected.
+
+Review of Last Lecture
+• Android Software Stack (Platform) consists of
+■ Operating System (Linux Kernel)
+■ Middleware
+• Native C/C++ Libs,
+• Android Runtime
+- Core Libs (re/implement most Java SE APIs & Android Customized APIs),
+- Android Virtual Machine (ART or DVM),
+• Java API Frameworks (Application Frameworks): Activity manager; Resource
+manager etc.
+
+■ System Applications (Home, Contacts, Phone, etc)
+
+• Android Studio
+■ It is the official IDE for Android app development
+■ Setup Android Studio in your PC or laptop
+
+Android Software Stack
+Key
+Applications
+
+Middelware
+
+Operating
+System
+6
+
+Question: Why need configure JDK in Android Studio?
+
+Java and Kotlin
+• Android app can be developed by Java or Kotlin and they are both JVM (Java
+Virtual Machine) Languages.
+• Their source code are compiled to Dalvik Byte Code (DEX) that execute on ART
+VM.
+
+Java Source Code
+
+Java Source Code
+
+Kotlin Source Code
+
+Java
+Compiler
+
+Java
+Compiler
+
+Kotlin
+Compiler
+
+Java Byte Code
+
+Java Byte Code
+
+Java Byte Code
+
+Dex
+Compiler
+
+Dex
+Compiler
+
+Dex Byte Code
+
+Dex Byte Code
+
+Java Byte Code
+
+Dex Executable
+
+Dex Executable
+
+Java VM
+
+Dalvik or ART VM
+
+Dalvik or ART VM
+
+Today’s Content
+• Introduction of Kotlin Programming Language
+• Android App Architecture
+■ Understanding the Android Components for building Android Apps :
+• Activity
+• Service
+• Broadcast Receiver
+• Content Provider
+• Intent
+
+• Lab02: To build a simple BMI Calculator app
+
+Kotlin Programming
+https://www.youtube.com/watch?v=VEqhzCFmEQI&list=PLlxmoA0rQ-LwgK1JsnMsakYNACYGa1cjR&index=1
+
+Kotlin Highlights
+• Kotlin is now Official Android Programming Language
+■ Kotlin is developed by JetBrains
+■ JetBrains built Intellij IDEA, and Android Studio is built on top of Intellij IDEA
+
+• Kotlin is a JVM Language (Scala, JPython etc)
+• It supports high-order functions, Lambda expressions, String Templates, and
+so on …
+• Kotlin and Java are Interoperable in Android project
+■ They both can be used together in the same project
+• You can call into Java language from Kotlin codes, and you can call into Kotlin
+from the Java language
+
+Java and Kotlin
+• Android app can be developed by Java or Kotlin and they are both JVM (Java
+Virtual Machine) Languages.
+• Their source code are compiled to Dalvik Byte Code (DEX) that execute on Dalvik
+or ART VM (since Android 5).
+
+Java Source Code
+
+Java Source Code
+
+Kotlin Source Code
+
+Java
+Compiler
+
+Java
+Compiler
+
+Kotlin
+Compiler
+
+Java Byte Code
+
+Java Byte Code
+
+Java Byte Code
+
+Dex
+Compiler
+
+Dex
+Compiler
+
+Dex Byte Code
+
+Dex Byte Code
+
+Java Byte Code
+
+Dex Executable
+
+Dex Executable
+
+Java VM
+
+Dalvik or ART VM
+
+Dalvik or ART VM
+
+Is it meant to Replace Java?
+• Not 100%, but Google expect most of the Android apps to be developed by
+Kotlin in the further
+• Kotlin is just more flexible Java
+• Kotlin is a more powerful language
+• Kotlin support lightweight coroutines.
+• The Android apps can be built on Kotlin along with using Java and C++ alongside
+In this course, if you have other course projects that require you to use Java,
+or if you aspire to be a developer in various fields (e.g., Full-stack / Backend
+developer), you may stick to Java in this course to reduce your learning
+burden.
+•
+•
+
+https://blog.csdn.net/hjnln/article/details/147686909 (page in Chinese)
+https://www.bacancytechnology.com/blog/kotlin-vs-java
+
+Why learn Kotlin
+• Complete null safety
+• Use all Java libraries in Kotlin, too
+• Kotlin has coroutines (multi-threading )
+• Less code in Kotlin
+
+https://www.youtube.com/watch?v=QsrQV0wXh2E&list=PLQkwcJG4YTCRSQikwhtoApYs9ij_Hc5Z9
+
+Learning Kotlin using Android Studio
+• Create a project in Android Studio using
+■ Kotlin programming language
+■ No Activity Template
+
+Create Kotlin Class File
+• Right click the package name folder to create a Kotlin class file with
+name of Basics
+
+Convert Java to Kotlin Automatically
+
+Kotlin Hello Work!!
+
+Click here to run the main() function
+
+Android Studio Kotlin REPL
+• Android Studio includes a tool called Kotlin REPL
+
+■ Read Evaluate Print Loop
+
+Learn Kotlin in Android Studio using Kotlin REPL
+
+The FIVE Basic Concepts
+• Variables and Types
+• Control Flows
+• Functions
+• Collections
+• Classes and Object
+
+Kotlin Variables and Data Types
+• Immutable Variable
+val name:String = “Peter”
+val name = “Peter”
+
+• Mutable Variable
+var age = 24
+var age:Int = 24
+var height:Double = 1.756
+var job:String = ”Developer”
+var isDeveloper:Boolean = true
+
+Kotlin is still Static Typing
+
+Data type is inferred in this syntax
+Data type is inferred in this syntax
+
+Kotlin variables declaration
+val name: String
+name = ’peter’
+var age: Int
+age = 10
+
+❌ for non-null variables, can NOT
+declare without init value
+
+✅
+
+val name: String = ’peter’
+
+var age: Int = 10
+
+lateinit var age: TextView
+
+Kotlin NULL safety
+• Null cannot be a value of a non-nullable variable
+
+This is not allowed in Kotlin.
+
+val name: String = null
+
+• Null safety
+
+val name: String? = null
+nullable variable is declared by the <type>?
+name!!.length
+!! is the non-null assertion operator
+error
+
+name?.length
+null
+
+val name: String? = “Peter”
+name?.length
+5
+
+val strlength = name?.length ?:0
+
+?: is the Elvis operator, usually used together with ?.
+
+https://www.youtube.com/watch?v=80C7e9SHsK0
+
+Java vs Kotlin in Android Studio
+
+Nullable
+variable
+
+Java vs Kotlin in Android Studio
+Java
+
+Kotlin
+
+Kotlin if Expression (1)
+• In Kotlin, if is an expression, i.e., it returns a value.
+• Therefore, there is no ternary operator è (condition ? then : else)
+//Traditional usage
+var max = a
+if (a < b) max = b
+// With else
+var max: Int if (a > b) {
+max = a
+} else {
+max = b
+}
+// As expression
+val max = if (a > b) a else b
+https://kotlinlang.org/docs/reference/control-flow.html
+
+Kotlin if Expression (2)
+• if branches can be blocks, and the last expression is the value of a block:
+val max = if (a > b) {
+print("Choose a") a
+} else {
+print("Choose b") b
+}
+
+Kotlin function
+• Functions are declared with the fun keyword.
+• For the parameters, you must declare not only their names, but also their types, and
+you must declare the type of the value the function is intending to return.
+fun happyBirthday(name: String, age: Int): String {
+return "Happy ${age}th birthday, $name!"
+}
+
+//Calling
+val greeting = happyBirthday("Anne", 32)
+
+Kotlin for loop
+• For loop iterates through anything that provides an iterator. Here is a for-loop based
+on iterating numbers. The result will be 1236420
+
+.. & downTo create a closed-interval
+
+• We may also loop through an array with its indices. In this case, as the array consist
+of three elements, the indices are 0,1,2. At each round of loop (i.e. round 0,1,2),
+element of array[index] is printed. The result will be abc.
+
+Kotlin while loop
+• The syntax of while loop in Kotlin is as same as in Java.
+
+Kotlin when Expression (1)
+• when replaces the switch operator of C-like languages. In the simplest
+form it looks like this
+when (x) {
+1 -> print("x == 1")
+2 -> print("x == 2")
+else -> { // Note the block
+print("x is neither 1 nor 2")
+}
+}
+
+https://kotlinlang.org/docs/reference/control-flow.html
+
+Kotlin when Expression (2)
+• If many cases should be handled in the same way, the branch conditions may
+be combined with a comma:
+when (x) {
+0, 1 -> print("x == 0 or x == 1")
+else -> print("otherwise")
+}
+
+• We can use arbitrary expressions (not only constants) as branch conditions
+when (x) {
+parseInt(s) -> print("s encodes x")
+else -> print("s does not encode x")
+}
+
+Kotlin Class
+• Like Java, Kotlin also allows to create several objects of a class and you are free to
+include its class members and functions.
+
+https://kotlinlang.org/docs/reference/classes.html
+
+Kotlin Class
+class Person(val name: String, var age: Int) {
+fun introduce() {
+println("Hello, I'm $name, $age years old")
+}
+}
+fun main() {
+val person = Person("Alice", 25)
+person.introduce()
+}
+
+https://kotlinlang.org/docs/reference/classes.html
+
+Kotlin Array Collections
+• Collections of only the same
+element
+
+• Collections of only the same or
+different element
+
+■ IntArray – Integer
+
+■ arrayOf<String>
+
+■ BooleanArray – Boolean
+
+■ arrayOf<Fruit>
+
+■ DoubleArray – Double
+
+■ array(1,2,”Jone”,”Doe”,0.5, Fruit())
+
+■ LongArray – Long
+■ ShortArray – Short
+■ FloatArray - Float
+
+Kotlin Arrays
+• Array: Mutable but has Same Data Type and Fixed Size
+var myArray: IntArray = intArrayOf(0,0,0,0,0)
+var myArray = intArrayOf(0,0,0,0,0)
+var myArray = arrayOf(0,0,0,0,0)
+
+Kotlin Collections
+Collections – groups of a variable number of items
+• Immutable Collections: Read Only Operations
+■ Immutable List: listOf
+■ Immutable Set: setOff
+■ Immutable Map: mapOf
+
+• Mutable Collections: Read and Write Both
+■ Mutable List: ArrayList, arrayListOf, mutableListOf
+■ Mutable Set: mutableSetOf, hashSetOf
+■ Mutable Map: HashMap, hashMapOf, mutableMapOf
+https://www.youtube.com/watch?v=Je_YXshSFmY
+
+Kotlin List, Set, Map (Immutable)
+• Kotlin’s collection types:
+■ List is an ordered collection with access to elements by indices and
+elements can occur more than once in a list.
+■ Set is a collection of unique elements.
+■ Map (or dictionary) is a set of key-value pairs. Keys are unique, and
+each of them maps to exactly one value.
+
+https://kotlinlang.org/docs/reference/collections-overview.html
+https://www.youtube.com/watch?v=aFXfZH4RRfQ
+
+Kotlin List
+• List: Immutable and Fixed Size, but any data types
+
+Kotlin ArrayList
+• Mutable, Not Fixed Size, Can Add or Remove Elements
+
+Coroutines in Kotlin
+• What is Coroutines?
+■ Coroutines = Co + Routines
+• Here, Co means cooperation and Routines means functions
+• It means that when functions cooperate with each other is called
+Coroutines.
+Function 1
+
+Func1 suspended
+
+THREAD 1
+
+Function 1 resume
+on thread 2
+
+THREAD 2
+
+Function 2
+
+We will introduce Kotlin coroutines in deep in the coming weeks
+
+Android App Components
+
+Procedural vs. Event-Driven
+• Procedural programming – a list of procedures is executed in the order as they
+are listed. (Predefined execution workflow)
+• In event-driven programming, code is executed upon activation of events. (E.g.,
+user rotate their phone)
+
+Procedural programming
+Event-driven programming
+
+What are Events in Android ?
+• An event can be defined as a type of signal to the program that something has
+happened. An event is a signal indicating that something has happened and
+may require the app to respond.
+• In Android, events can be triggered by:
+
+• User interactions — tapping a button, touching or swiping the screen, typing text, etc.
+• System events — screen rotation, permission results, connectivity changes, lifecycle
+changes, etc.
+• External inputs — sensor updates, location updates, Bluetooth data, incoming
+notifications, etc.
+• Android applications are largely event-driven: instead of continuously checking
+whether something has happened, your app typically registers a listener or
+callback and responds when the corresponding event occurs.
+Button button = findViewById(R.id.myButton);
+button.setOnClickListener(v -> {
+// This code runs when the button is clicked
+});
+
+Event → Listener / Callback → Your Code
+
+Android Basic Application Components
+• Activities
+■ An activity represents a single screen with UI elements to interact with users.
+
+• Services
+■ A long running background process without any user interaction, e.g. Alarm
+Service, Media Player, etc.
+
+• Broadcast Receivers
+■ Broadcast receivers are registered for system announcements.
+
+• Content Providers
+■ Content provider is used to share the data between multiple apps.
+https://www.youtube.com/watch?v=ByT3AyQZj6U
+
+Activities
+• An Activity represents a screen or a window for user
+interaction
+■ It is the basic component of most Android apps
+■ Most apps have several activities that start each other as needed
+■ Each activity is implemented as a subclass of the base Activity
+class
+-
+
+PreferenceActivity
+
+-
+
+ListActivity
+
+-
+
+AppCompatActivity
+
+-
+
+….
+
+Android App
+Main Activity
+
+37
+Another
+Activity
+
+Another
+Activity
+
+Activities start each other
+
+38
+
+Activity Life Cycle (1)
+• Activity is having 6 states
+■ Created
+■ Started
+■ Resumed (Running)
+■ Paused
+■ Stopped
+■ Destroyed
+• Following are the 7 major methods in Activity class which will participate in
+Activity lifecycle
+■ onCreate(), onStat(), onResume(), onRestart(), onPasue(), onStop(), and
+onDestory()
+39
+
+Activity Life Cycle (2)
+(a.k.a. Running)
+
+(Non-existent)
+
+Why need so many lifecycle states?
+Mobile interaction changes quickly. A screen can remain visible after losing focus, disappear
+temporarily, or require recreation. A good mobile app developer need balance a smooth user
+experience with efficient use of system resources.
+https://www.youtube.com/watch?time_continue=388&v=Lhk8WSUSw8g&feature=emb_logo
+
+Activity State
+
+& Created
+
+& Started
+
+lose focus
+
+Activity lifecycle methods
+Activity
+launched
+onRestart()
+
+onCreate()
+onStart()
+onResume()
+Activity running
+onPause()
+onStop()
+onDestroy()
+
+Activity
+shut down
+
+Activity lifecycle examples
+• Start for the first time => Resumed aka Running state
+■ onCreate() => onStart() => onResume()
+
+• Open another activity and then press the Back button => Resumed state
+■ onPause() => onStop() => onRestart() => onStart()=> onResume()
+
+• Rotate the Screen => Resumed state
+■ onPause() => onStop() => onDestroy() => onCreate() => onStart() => onResume()
+
+• Press the Home button => Stopped state
+■ onPause() => onStop()
+
+Services
+• Services are processes that runs in the background
+■ They can be started and stopped. Services doesn’t have UI.
+
+• To perform long-running operations
+• To support interaction with remote processes
+Music App
+
+startService()
+
+Audio
+Service
+
+Music Player
+Activity
+stopService()
+
+Plays the music
+
+UI for the player
+43
+
+The Music Service is a typical Foreground Service (shown in the notification bar)
+
+Services
+• Even if the app quitted, some started services could still run in
+background.
+
+Shopping App
+startService()
+
+Shopping
+Exploration
+Activity
+Goods list UI
+
+Audio
+Service
+Listen for
+keywords to
+wake up
+
+Update product list
+
+Upload
+Keyword
+count to
+cloud
+
+Remote
+Recommendation
+Algorithm
+
+Service Life Cycle
+• Service also has a lifecycle, but it’s
+much simpler than activity’s
+• An activity typically starts and stops a
+service to do some works for it in the
+background, such as play music.
+
+Broadcast Receiver
+• Broadcast Receivers are registered for receiving announcements
+from system or app.
+■ Component that listens for and responds to events
+■ The subscriber in publish/subscribe pattern
+■ Events represented by the Intent class and then broadcast
+■ Broadcast Receiver receives and responds to broadcast event
+■ Great for listening system events such as SMS messages.
+
+• E.g.: Headset plugin, charger connected/disconnected, etc
+1. Registers for certain event broadcast
+
+Broadcast
+Receiver
+
+Android
+System
+
+2. OnReceive()
+
+Send / Receive Broadcast
+// Send Broadcast in Activity
+fun onPlayClick() {
+val intent = Intent("com.example.ACTION_PLAY_MUSIC")
+sendBroadcast(intent)
+}
+// Register a receiver in Service
+class MusicService : Service() {
+private val playReceiver = object : BroadcastReceiver() {
+override fun onReceive(context: Context, intent: Intent) {
+startPlayMusic()
+}
+}
+override fun onCreate() {
+super.onCreate()
+registerReceiver(playReceiver,
+IntentFilter("com.example.ACTION_PLAY_MUSIC")
+)
+}
+}
+
+Content Providers
+• Content Provider is used to share the data between
+multiple apps.
+■ In Android one of the security feature is we cannot access the
+other apps data into our app directly, but if the app is
+providing content provider, then we can access the data into
+
+Content
+Provider
+Content URI
+Insert()
+
+our app.
+
+• Examples of built-in Content Providers are
+■ Contacts, Callog, Media, Setting, Calendar, etc
+
+update()
+delete()
+query()
+
+Content Provider Example
+Contacts
+App
+
+Contacts
+Activity
+
+Content
+Provider
+
+Contacts
+Data
+
+Content
+Provider
+
+Database
+
+47
+
+Intents
+• An intent is an Intent object with a message content used to
+pass message /execute actions between components.
+• Intents represent events or actions.
+• Intents can be explicit (specified target) or implicit (system
+default app)
+Web
+Browser
+App
+(Firefox)
+
+Email App
+Message
+Listing
+Activity
+
+YouTube
+App
+
+Intent
+
+View
+Message
+
+View
+Message
+Activity
+
+View
+Webpage
+Intent
+
+Web View
+Activity
+48
+
+View
+Video
+Intent
+
+Video View
+Activity
+
+Intents examples
+Intra-App communication
+
+Broadcast
+Inter-App communication
+explicit
+
+implicit
+
+Additional Android Application Components
+• Manifest : Configuration file for the application.
+• Fragments : Represents a porting of user interface in an Activity.
+• Views : UI elements that are drawn on-screen including button, text, etc.
+• Layouts : View hierarchies that control screen format and appearance of the views.
+• Resources : External elements, such as strings, constants and drawable pictures.
+
+Android project anatomy
+• The project structure answers one practical question: where should each file go?
+
+app/
+├── manifests/
+│
+└── AndroidManifest.xml
+├── java or kotlin/
+│
+└── MainActivity.kt
+├── res/
+│
+├── layout/
+│
+├── drawable/
+│
+└── values/
+│
+├── strings.xml
+│
+└── colors.xml
+└── build.gradle.kts
+
+Manifest declares components and
+permissions
+Java/Kotlin contains app behavior
+res stores UI, images and reusable
+values
+Gradle configures the build and
+dependencies
+
+

@@ -1,0 +1,144 @@
+Exercise 7 Solutions
+       CS5285
+     Terms for key management
+
+• Key establishment: Process of making a secret key
+  available to multiple entities.
+• Key control: Ability to a choose a key’s value.
+• Key agreement: Process of establishing a key in such a way
+  that neither entity has key control.
+• Key transport: Process of securely transferring a key from
+  one entity to another.
+• Key confirmation: Assurance that another entity has a
+  particular key.
+   Key Translation Centre
+
+               Key
+               Translation
+               Centre
+      1                      2
+           3
+
+
+Entity A            3            Entity B
+  Key Distribution Centre
+
+               Key
+               Distribution
+               Centre
+      1                       2
+           2
+
+
+Entity A            3             Entity B
+                      Question 1
+    The following protocol establishes a new key KAB
+    between A and B using a trusted third party S. What
+    type of key establishment is this and what is S called?
+
+                     A > S: E_KAS(KAB,B)
+                     S > B: E_KBS(KAB,A)
+
+    This is key transport (A has key control).
+    This makes S a Key Translation Centre
+
+
+
+
+5
+                Question 2
+• Consider the following protocol, where 𝐸 is a
+  symmetric key encryption scheme and 𝐾 is a
+  long-term symmetric key shared between 𝐴
+  and 𝐵.
+
+
+Does the scheme support session key
+establishment? If not, modify the protocol so
+that it does.
+                  Question 2
+• Solution
+The protocol does not support session key
+establishment, because all random numbers
+(𝑅1 , 𝑅2 ) are public. Neither of them can be used as
+a session key. We modify the protocol as follows:
+
+
+Bob chooses a random session key 𝐾′, which is
+encrypted together with 𝑅1 and 𝑅2 and sent to
+Alice. Because 𝐾′ is encrypted, an eavesdropper
+cannot learn 𝐾′.
+                Question 3
+• Consider the following protocol, where 𝐸 is a
+  symmetric key encryption scheme, and 𝐾 is
+  computed as 𝐾 = 𝑔𝑎𝑏 mod p. 𝑚𝑒𝑠𝑠𝑎𝑔𝑒 𝑛𝑎𝑚𝑒
+  means 𝑚𝑒𝑠𝑠𝑎𝑔𝑒 signed by 𝑛𝑎𝑚𝑒. What is the
+  long-term secret of this scheme?
+        Diffie-Hellman Key Exchange
+
+                            ga mod p
+                            gb mod p
+
+    Alice, a                                                 Bob, b
+❑ Alice computes (gb)a = gba = gab mod p
+❑ Bob computes (ga)b = gab mod p
+❑ Could use K = gab mod p as symmetric key
+
+
+❑ This key exchange scheme is secure against eavesdroppers if Diffie-
+  Hellman Problem is assumed to be hard to solve.
+❑ However, it is insecure if the attacker in the network is active: man-in-
+  the-middle attack. “Active” means that the attacker can intercept,
+  modify, remove or insert messages into the network.
+
+                                                                              9
+                Question 3
+• Solution
+• a and b are random, K is the session key
+• g and p are public
+• Session key established via DH
+• The only long-term secrets in this scheme are
+  the private signing keys of Alice and Bob.
+                Question 4
+• Design a protocol that will use a key
+  distribution centre to set up a shared key K
+  between Alice and Bob. You should use
+  timestamps for freshness and assume that
+  Bob cannot talk directly to the KDC. Alice and
+  Bob does not need to be authenticated to
+  each other and there is no need for explicit
+  key authentication. State all your assumptions
+  about the system.
+                  Question 4.i
+• Solution
+• Key distribution means what for Alice and Bob?
+      Alice and Bob has no key control.
+• Alice and Bob does not need to be authenticated but
+  who should be?
+      The KDC
+• Do you need to use key K in the protocol?
+      No, only implicit key authentication required.
+• What assumptions are there for this to work?
+      Alice and Bob shares keys with KDC
+      Synchronized clocks
+                       Question 4.i
+
+   TTP
+M1 = I want to talk to Bob
+
+      M2 = EncKAT(TT||K||B)||EncKBT(TT||K||A)
+
+                             M1 = I want to talk to Alice
+
+                        M3 = EncKBT(TT||K||A)
+A                                                           B
+                 Question 4.ii
+• ii) What is the key hierarchy in this protocol?
+      There are two levels. Top level is KAT and KBT,
+      and bottom level is K.
+• iii) If KAT and KBT are 56-bit DES keys and K is a
+  256-bit AES key what is the effective security
+  of key K?
+       It can only be as secure as the key that is
+       being used to distribute it so 2^55
+
