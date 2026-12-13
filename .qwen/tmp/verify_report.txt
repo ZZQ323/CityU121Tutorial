@@ -1,0 +1,66 @@
+======================================================================
+FILE: 认证协议答题框架.md   (lines=214)
+  条目=9 ①=9 ②=9 ③=9 ④=9 ⑤=9
+  【考过】=6 【很可能考】=3  合计=9 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: max(考过行)=110  min(很可能考行)=124  ok=True
+  cheatsheet 汇总=2  真题覆盖=3  ## 旧版条目对照=1
+======================================================================
+FILE: 块模式答题框架.md   (lines=260)
+  条目=13 ①=13 ②=12 ③=13 ④=13 ⑤=13
+  【考过】=13 【很可能考】=0  合计=13 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: 考过max=186 很可能考min=- (无很可能考条目则不比较)
+  cheatsheet 汇总=2  真题覆盖=3  ## 旧版条目对照=1
+======================================================================
+FILE: 网络协议安全答题框架.md   (lines=306)
+  条目=14 ①=14 ②=11 ③=14 ④=14 ⑤=14
+  【考过】=13 【很可能考】=1  合计=14 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: max(考过行)=206  min(很可能考行)=220  ok=True
+  cheatsheet 汇总=2  真题覆盖=4  ## 旧版条目对照=1
+======================================================================
+FILE: 计算机安全答题框架.md   (lines=260)
+  条目=13 ①=13 ②=13 ③=13 ④=13 ⑤=13
+  【考过】=12 【很可能考】=1  合计=13 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: max(考过行)=171  min(很可能考行)=185  ok=True
+  cheatsheet 汇总=2  真题覆盖=4  ## 旧版条目对照=1
+======================================================================
+FILE: 密钥管理答题框架.md   (lines=338)
+  条目=15 ①=15 ②=14 ③=15 ④=15 ⑤=15
+  【考过】=12 【很可能考】=3  合计=15 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: max(考过行)=200  min(很可能考行)=214  ok=True
+  cheatsheet 汇总=2  真题覆盖=4  ## 旧版条目对照=1
+======================================================================
+FILE: 无线与计算扫尾答题框架.md   (lines=320)
+  条目=19 ①=19 ②=16 ③=19 ④=19 ⑤=19
+  【考过】=5 【很可能考】=3  合计=8 (应为条目数)
+  考过①缺题干引文行数=0  []
+  排序: max(考过行)=248  min(很可能考行)=66  ok=False
+  cheatsheet 汇总=2  真题覆盖=1  ## 旧版条目对照=1
+======================================================================
+TOTAL: 条目=83 ①=83 ②=75 ③=83 ④=83 ⑤=83 考过=61 很可能考=11
+
+======================================================================
+批⑥ ①段全部行 (行号: 内容前 110 字)
+  L11   **① 考过**：0910 Q9a / 0809 Q7a — "In GSM authentication, identify which of the following parties know the user k
+  L23   **① 考过**：0910 Q9b — "Explain the purpose of SRES."；1112 Q5a 把五行协议印在题面上让你改；L9 讲义定调 GSM 要能 "give a basic summary
+  L35   **① 考过**：1314 Q5c — "In GSM authentication, one of SRES and RAND is only 32 bits long while the other one is r
+  L47   **① 考过**：1112 Q5a — "Consider the GSM security protocol below. Modify this protocol so that it achieves mutual
+  L66   **① 考过**：【很可能考】真题未直接出过大题（姊妹题 0809 Q7c / 0910 Q9c 考共同目标，见条目 6）；L9 slide 55 讲义原话："3G fixes known GSM security pr
+  L78   **① 考过**：0809 Q7c / 0910 Q9c — "Name three security objectives that are common to both GSM and 3GPP."
+  L92   **① 考过**：0910 Q9d — "Name the algorithm that the WEP uses for message authentication."；0809 Q7d 同位题还问了有效密钥长度。
+  L104  **① 考过**：【很可能考】1011 Q1(b) 以计算题形式考过（见条目 9）；「描述 weakness」未直接出过真题——L9 slide 62 讲义原话："**2001: WEP was broken.** At
+  L116  **① 考过**：【考过】1011 Q1(b) — "Suppose in a particular implementation of 802.11 WEP, the three-byte initialization
+  L129  **① 考过**：【很可能考】L9 slide 58 讲义原话："For WLAN security **all I want you to study is the basic differences between 
+  L143  **① 考过**：1112 Q3a — "suppose that we are given a public key (n, e) where e = 3 and n ≡ 2 (mod 3). Find out the
+  L155  **① 考过**：【考过】1011 Q4(e) — "Consider an RSA system with **p=7, q=11** and the public modulus n = pq. There are 
+  L167  **① 考过**：【考过】f20 卷（题面未存档，手写解答在档）— 问 RSA textbook 签名（**n = 77**）下与 **m = 99** 产生**同一签名**的另一个消息；手写解答原句："**any me
+  L179  **① 考过**：【考过】1011 Q7(a)(2) — "For efficiency, suppose **e is set to 3**. If all the messages to be encrypted u
+  L193  **① 考过**：0910 Q4a — "Find out the expected number of messages that a bruteforce attacker has to try in order t
+  L205  **① 考过**：1314 Q2c — "Find the expected number of messages that a bruteforce attacker has to try for breaking t
+  L219  **① 考过**：0910 Q3b — "Let the RSA public modulus n = pq = 77. Find the smallest possible RSA public exponent e.
+  L233  **① 考过**：0910 Q3a — "Let p = 13 and g = 2. Find the discrete logarithms a and b such that 11 = g^a mod p and 7
+  L248  **① 考过**：【考过】MT2025 Q5(b)（期中原题）— "**Perfect secrecy means that encryption method is secure because attackers c

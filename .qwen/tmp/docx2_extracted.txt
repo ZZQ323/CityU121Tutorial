@@ -1,0 +1,642 @@
+EE5415 理论复习提纲（二）z
+核心考点｜覆盖 L02 组件、L03 UI、L04 架构、L08 生命周期、L09 并发网络、Storage、RecyclerView 及 T02–T09
+第二章　组件与通信（Chapter 2  Components and Communication）
+这一章回答两个问题：一个 Android 应用由哪些部件构成；这些部件之间、以及应用与应用之间，如何传递消息。它是理论考试最稳定的出题区，因为几乎所有“机制 + 场景”型题目都能从这里取材。
+Q5　Kotlin 有哪些关键语法？为什么 Android 选择它？
+Kotlin 是 JetBrains 开发的静态类型 JVM 语言，2017 年被 Google 宣布为 Android 官方语言。它与 Java 可以互操作：同一个项目里可以同时存在 Java 与 Kotlin 类，互相调用。两者最终都编译成 JVM 字节码（bytecode），再转成 DEX，所以运行时没有“两种语言”的差别。
+变量只有两个关键字：val 表示不可变（只读），var 表示可变。类型可以显式写，也可以由编译器（compiler）推断。Kotlin 仍然是静态类型语言，推断只发生在编译期。
+空安全是 Kotlin 最重要的卖点。类型后面加问号表示可空，例如 String?；访问可空对象用 ?.，为空时整个表达式返回 null；!! 是非空断言，为空会抛异常；?: 是 Elvis 操作符，左侧为空时给默认值。Java 中最常见的 NullPointerException，在 Kotlin 中大部分被提前到编译期。lateinit var 用于“先声明、后初始化”的非空变量，典型场景是 Activity 里的 TextView；lazy 用于只初始化一次的 val。
+控制流方面，if 是表达式，可以直接返回值，因此不需要三元运算符；when 取代 switch，支持常量、逗号并列和任意表达式分支。函数用 fun 声明，参数与返回值都要写类型；集合分为只读（listOf、setOf、mapOf）与可变（mutableListOf、mutableSetOf、mutableMapOf）两套。
+考试提示：Kotlin 的“更简洁、空安全、扩展函数、与 Java 互操作”是常见简答题点。回答时不要只说“语法短”，要落到“减少样板代码、把空指针风险前移、可复用 Java 生态（reusable Java ecosystem）”。
+Q6　什么是事件驱动编程？Android 的事件从哪里来？
+过程式编程按预先写好的顺序执行：第一步、第二步、第三步。事件驱动（event-driven）编程不同，代码不是从头跑到尾，而是在某个事件发生时被系统调用。Android 应用的主体是事件驱动的。
+事件是“某事发生了”的信号。来源可以分三类：用户交互（点击按钮、触摸、滑动、输入文字）、系统事件（屏幕旋转、权限结果、网络变化、生命周期变化）、外部输入（传感器、定位、蓝牙、通知）。应用通常注册一个监听器（listener）或回调（callback），事件发生时由系统调用它，而不是自己不停轮询“有没有发生”。
+典型写法是 button.setOnClickListener(v -> { ... })；生命周期（lifecycle）方法 onCreate、onStart 本质上也是系统回调。课件的总结是：事件 → 监听器/回调 → 你的代码。
+这种模型的好处是响应性：主线程（main thread）不必等待某个操作完成，系统可以在合适的时机把事件送进来。代价是执行顺序不再由代码书写顺序决定，开发者必须理解生命周期与线程切换。
+Q7　Android 的四大组件分别是什么？各自负责什么？
+四大组件是 Activity、Service、BroadcastReceiver、ContentProvider（The four major components are Activity, Service, BroadcastReceiver and ContentProvider）。Intent 不是组件，而是组件之间传递消息的对象。所有组件都要在 AndroidManifest.xml 中声明（动态注册的 Receiver 例外），默认运行在主线程。
+表 2-1　四大组件（four major components）的职责与典型场景
+组件
+ | 职责
+ | 是否有 UI
+ | 典型场景
+ | Activity
+ | 表示一个屏幕或窗口，负责用户交互
+ | 有
+ | 登录页、BMI 首页、报告页
+ | Service
+ | 在后台执行长时间任务，不直接与用户交互
+ | 无
+ | 音乐播放、文件上传、后台同步
+ | BroadcastReceiver
+ | 监听系统或应用发出的广播，并作出响应
+ | 无
+ | 耳机插入、充电器连接、自定义播放指令
+ | ContentProvider
+ | 以 URI 暴露结构化数据，供其他应用读写
+ | 无
+ | 联系人、媒体库、日历
+ | Activity 是大多数应用的基本单位。一个应用可以有多个 Activity，彼此通过 Intent 启动。每个 Activity 是 Activity 的子类，常见基类有 AppCompatActivity、ListActivity、PreferenceActivity 等。
+Service 适合“用户离开界面后仍要继续”的工作。它没有 UI，可以被启动（startService）或绑定（bindService）。前台 Service 会在通知栏显示，降低被系统回收的概率。
+BroadcastReceiver 是发布/订阅（publish-subscribe）模式中的订阅者。它只负责“收到事件后做一小段处理”，不能在 onReceive 里做耗时操作，否则会阻塞主线程。
+ContentProvider 是应用间共享数据的标准入口。Android 的沙箱（sandbox）默认不允许一个应用直接读另一个应用的数据；如果数据拥有者提供了 ContentProvider，其他应用就可以通过 ContentResolver 按 URI 访问。联系人、通话记录、媒体库、设置、日历都是系统内置的 Provider。
+除了四大组件，课件还列了 Manifest、Fragment、View、Layout、Resource 等“应用组成部分”。它们不是四大组件，但同样重要：Manifest 是配置，Fragment 是 UI 片段，View 是控件（widget），Layout 是视图层级，Resource 是外部资源。
+Q8　Intent 是什么？显式与隐式如何选择？
+Intent 是一个消息对象，用来在组件之间传递意图或数据（An Intent is a message object used to pass intent or data between components）。它通常包含 action（要做什么）、data（操作对象，常是 URI）、category（类别）、extras（附加数据）和 flags（启动方式）。Intent 可以启动 Activity、启动或绑定 Service、发送广播。
+显式 Intent（explicit Intent）直接指定目标组件（类名），通常用于应用内部跳转。例如 BMI 应用从 MainActivity 跳到 ReportActivity，并携带身高、体重。显式 Intent 目标明确，不会被其他应用截获。
+隐式 Intent（implicit Intent）只声明 action 与 data，由系统在已安装应用中匹配 intent-filter，找到能处理的组件。例如打开网页、发送邮件、分享文本。若没有匹配项，启动会失败，所以调用前可以用 resolveActivity 检查。
+Manifest 中的 intent-filter 决定一个组件能响应哪些隐式 Intent。最常见的组合是 action.MAIN 加 category.LAUNCHER，它让 Activity 出现在桌面并成为启动入口。
+选择原则：应用内部、目标已知，用显式；要调用系统或其他应用的能力、目标不确定，用隐式。隐式 Intent 带来解耦，但也带来安全与可用性风险：恶意应用可能注册同样的 filter，或者系统上根本没有处理者。
+考试提示：Intent 是“消息”不是“组件”；显式/隐式的区别在“是否指定目标组件”，不在于“是否跨应用”。显式也可以跨应用（如果目标导出），隐式也可以应用内使用。
+Q9　BroadcastReceiver 如何工作？静态注册与动态注册有什么区别？
+BroadcastReceiver 采用发布/订阅模式。发送方构造一个 Intent（通常带一个自定义 action），调用 sendBroadcast、sendOrderedBroadcast 或 sendStickyBroadcast；系统把广播投递给所有注册了匹配 action 的 Receiver，Receiver 在 onReceive(context, intent) 中处理。
+注册方式有两种。静态注册（static registration）写在 AndroidManifest.xml 的 <receiver> 里，应用未运行时也能接收（受系统后台限制影响）；动态注册（dynamic registration）在代码里调用 registerReceiver(receiver, intentFilter)，生命周期跟随注册它的组件，必须在合适的时机 unregisterReceiver，否则会泄漏。
+表 2-2　静态注册与动态注册
+维度
+ | 静态注册
+ | 动态注册
+ | 声明位置
+ | AndroidManifest.xml
+ | 代码 registerReceiver
+ | 生命周期
+ | 跟随应用安装状态
+ | 跟随注册组件，需手动注销
+ | 能否后台接收
+ | 可以，但受系统限制
+ | 组件销毁后不能
+ | 适用场景
+ | 系统事件、长期监听
+ | 界面可见期间的临时监听
+ | 从 Android 8.0 起，系统对后台执行和隐式广播做了限制，很多系统广播不能再静态注册接收；从 Android 13 起，动态注册非系统广播时需要显式指定 RECEIVER_EXPORTED 或 RECEIVER_NOT_EXPORTED。这些限制的方向是省电与安全，复习时知道“静态注册不是万能的”即可。
+onReceive 运行在主线程，所以只能做很短的逻辑：更新状态、发通知、启动 Service 或 WorkManager。耗时任务必须转交后台，否则会 ANR。
+例子：耳机插入、充电器连接是系统广播；音乐应用可以自定义 ACTION_PLAY_MUSIC，由 Activity 发送、Service 内的 Receiver 接收并开始播放。课件中的代码就是这个模式。
+Q10　ContentProvider 如何实现应用间数据共享？
+Android 的安全模型是沙箱：每个应用有独立的 UID 与数据目录，默认不能直接读别人的数据库或文件。ContentProvider 是在沙箱上开的一扇受控的门：数据拥有者定义 URI、暴露查询与修改方法，其他应用通过 ContentResolver 访问。
+URI 的形态通常是 content://authority/path/id。authority 标识 Provider，path 标识资源集合，id 标识单条记录。客户端调用 ContentResolver.query、insert、update、delete，Provider 内部再把这些操作映射到 SQLite、文件或内存数据。
+Provider 需要实现 query、insert、update、delete、getType 等方法；getType 返回 MIME 类型，帮助系统判断数据形态。权限通过 AndroidManifest 的 readPermission/writePermission 或细粒度 URI 权限控制，必要时声明 exported。
+系统内置的 Provider 包括 Contacts（联系人）、CallLog（通话记录）、Media（媒体）、Settings（设置）、Calendar（日历）。应用也可以自己实现 Provider，把 Room 数据库的一小部分暴露出去。
+考试提示：不要回答“ContentProvider 就是数据库”。它是数据访问接口，底层可以是 SQLite，也可以是文件或网络缓存（cache）；它的核心价值是“跨应用、按 URI、受权限控制”。
+Q11　Bound Service 如何实现组件间的长期交互？
+Service 有两种使用方式。started Service 由 startService 启动，调用者不保持连接，服务可以一直运行；bound Service 由 bindService 建立连接，客户端通过 IBinder 与服务交互，所有客户端解绑后服务通常销毁（如果它没有被 start 过）。
+绑定流程是：客户端实现 ServiceConnection，调用 bindService(intent, connection, flags)；系统创建或连接服务，回调 onServiceConnected(name, binder)；客户端从 binder 取得服务接口并调用方法；结束时调用 unbindService。Service 的 onBind 返回 IBinder，onUnbind 在最后一个客户端断开时调用。
+同一进程内，Binder 可以直接返回本地对象，客户端做类型转换后调用方法，效率高。跨进程（cross-process）时，需要用 AIDL 定义接口，系统生成 Stub（服务端）与 Proxy（客户端），参数通过 Parcel 序列化，借助 Binder 驱动传输。Messenger 则是基于消息的简化跨进程方案。
+例子：音乐播放器把播放、暂停、seek 等方法暴露给 Activity；下载服务把进度回调给界面。绑定的好处是客户端可以主动调用、服务可以回调，形成双向通信。
+注意：Service 默认也运行在主线程。耗时的后台工作仍要开线程、用 Executor 或协程（coroutine），否则会拖慢 UI。Android 8 之后后台 Service 受限，长时间任务应优先考虑 WorkManager 或前台 Service。
+Q12　应用内部组件如何通信？Activity 与 Fragment 为什么要用接口？
+应用内通信有三类常见做法。第一，Activity 与 Fragment 之间用接口回调：Fragment 定义 OnItemSelectedListener，宿主 Activity 实现它；Fragment 在 onAttach 中把 context 转成接口，事件发生时调用。这样 Fragment 不需要知道宿主是谁，可以被不同 Activity 复用。第二，用 Bundle/setArguments 传参数，避免直接持有对方引用。第三，用 ViewModel 共享数据：以 Activity 为作用域（scope）创建 ViewModel，多个 Fragment 通过 ViewModelProvider 取得同一个实例，观察同一份 LiveData。
+L08 的列表-详情例子就是第一类：ItemListFragment 定义接口，MainActivity 实现接口并找到 ItemDetailFragment，调用 updateDetail。Fragment 通过接口把“用户选了哪一项”传出去，Activity 负责协调两个 Fragment。
+为什么不用直接引用？Fragment 不应该持有另一个 Fragment 或 Activity 的强引用：生命周期不一致，容易空指针或内存泄漏；耦合（coupling）会让 Fragment 无法复用；配置变更（configuration change）后旧引用可能失效。接口把“谁处理”推迟到宿主决定，Bundle 把“传什么”与“谁创建”解耦，ViewModel 把“共享状态”从 UI 生命周期中独立出来。
+考试提示：如果题目问“Fragment 与 Activity 通信”，标准答案是接口回调 + onAttach 绑定 + 宿主实现；如果问“多个 Fragment 共享数据”，答案是 Activity 作用域的 ViewModel + LiveData。
+Q13　AndroidManifest.xml 到底管什么？
+Manifest 是应用的“户口本”与“说明书”。它声明包名、应用图标与名称、组件（Activity、Service、Receiver、Provider）、权限（uses-permission）、硬件与软件特性（uses-feature）、最低与目标 SDK、主题与启动模式。系统在安装时解析它，决定应用能做什么、能被谁启动。
+组件声明不仅是登记，也决定外部可见性。Android 12 起，任何带 intent-filter 的组件必须显式写 android:exported，否则安装失败。exported=true 表示其他应用可以启动它；false 表示只允许同应用或同 UID 访问。
+权限分安装时与运行时。普通权限在 Manifest 声明即可；危险权限（相机、定位、通讯录、媒体读取等）还要在运行时请求用户授权。T09 的网络请求（network request）只需要 android.permission.INTERNET；读取媒体在 Android 13 起要分别申请 READ_MEDIA_IMAGES、READ_MEDIA_VIDEO、READ_MEDIA_AUDIO。
+常见错误：Activity 没在 Manifest 注册，启动时抛 ActivityNotFoundException；忘记 exported 导致安装失败；声明了权限但没在运行时申请，导致 SecurityException；把不该导出的组件设为 true，带来安全风险。
+考试提示：Manifest 的四个高频点——组件声明、权限、intent-filter、exported。答题时按这四个点展开，基本不会漏。
+第三章　生命周期与状态（Chapter 3  Lifecycle and State）
+生命周期是 Android 理论的“底层语法”（Lifecycle is the underlying grammar of Android theory）。通信、存储、线程、架构都依赖它：广播什么时候注册、Service 什么时候解绑、数据什么时候保存、ViewModel 为什么能跨旋转存活，答案都在这一章。
+Q14　Activity 有哪六种状态、七个主要回调？
+六种状态是 Created、Started、Resumed（Running）、Paused、Stopped、Destroyed。七个主要回调（callback）是 onCreate、onStart、onResume、onPause、onStop、onRestart、onDestroy。
+表 3-1　Activity 状态与回调
+状态
+ | 进入时的回调
+ | 含义
+ | Created
+ | onCreate
+ | 实例被创建，完成初始化与 setContentView
+ | Started
+ | onStart
+ | 对用户可见，但还不一定能交互
+ | Resumed / Running
+ | onResume
+ | 获得焦点，可以交互
+ | Paused
+ | onPause
+ | 失去焦点，但仍可能部分可见
+ | Stopped
+ | onStop
+ | 完全不可见
+ | Destroyed
+ | onDestroy
+ | 实例即将销毁
+ | 从 Stopped 返回
+ | onRestart → onStart
+ | 重新可见，但不是首次
+ | 为什么需要这么多状态？移动端的交互变化很快：一个界面可能仍然可见但失去焦点（来电、对话框），可能暂时消失（切到后台），也可能因配置变更（configuration change）被销毁重建。开发者要在“用户体验”和“系统资源”之间做平衡：可见时保留资源，不可见时释放，销毁前保存必要状态。
+onCreate 只调用一次，适合做耗时初始化、绑定视图、注册长期监听；onStart 每次可见都会调用，适合刷新数据；onResume 每次获得焦点调用，适合启动相机、传感器、动画；onPause 是释放焦点相关资源的第一个时机；onStop 适合释放不再需要的资源、保存草稿；onDestroy 做最终清理。
+Q15　五个典型场景的完整回调序列是什么？
+生命周期（lifecycle）题很少直接问“有哪些回调”，而是给一个场景问顺序。下面五组必须背熟。
+表 3-2　典型场景的回调顺序
+场景
+ | 回调序列
+ | 结束状态
+ | 首次启动
+ | onCreate → onStart → onResume
+ | Resumed
+ | 打开另一个 Activity 后按返回
+ | onPause → onStop →（返回）onRestart → onStart → onResume
+ | Resumed
+ | 旋转屏幕
+ | onPause → onStop → onDestroy → onCreate → onStart → onResume
+ | Resumed（新实例）
+ | 按 Home 键
+ | onPause → onStop
+ | Stopped
+ | 对话框式 Activity 覆盖
+ | onPause →（关闭）onResume
+ | Resumed（仍可见）
+ | 旋转屏幕之所以走“销毁重建”，是因为默认情况下配置变更（方向、语言、屏幕尺寸）会触发 Activity 重建（Rotation triggers destroy-and-recreate because, by default, configuration changes such as orientation, language or screen size recreate the Activity）。如果声明 android:configChanges="orientation|screenSize"，系统会改为回调 onConfigurationChanged，不再重建；但这通常不推荐，除非你确实要自己处理布局。
+来电或锁屏通常走 onPause → onStop；回到应用走 onRestart → onStart → onResume。分屏模式下 Activity 可能停留在 Paused（可见但无焦点），不一定会 onStop。判断的关键是：它是否还可见、是否还有焦点。
+考试提示：先判断“可见性”和“焦点”两个维度，再写序列。可见但无焦点是 Paused；不可见是 Stopped；从 Stopped 回来一定先 onRestart。
+Q16　onCreate/onStart、onStart/onResume、onStart/onRestart 如何区分？
+这三组是最容易混的。用“调用次数”和“变化的是什么”来记最稳。
+表 3-3　易混回调对比
+对比
+ | 区别
+ | 典型用途
+ | onCreate vs onStart
+ | onCreate 只在实例创建时一次；onStart 每次从不可见变可见都调用
+ | 重初始化 vs 轻量刷新
+ | onStart vs onResume
+ | onStart 是“可见”；onResume 是“可见且有焦点、可交互”
+ | 数据刷新 vs 相机/传感器/动画
+ | onStart vs onRestart
+ | onStart 包括首次可见；onRestart 只用于从 Stopped 返回
+ | 通用刷新 vs 重回前台的特殊处理
+ | onPause vs onStop
+ | onPause 失去焦点但仍可能可见；onStop 完全不可见
+ | 释放焦点资源 vs 释放可见资源
+ | 放在哪里也有讲究。耗时初始化、权限预检查放 onCreate；小的 UI 更新放 onStart；需要用户真正在前台才启动的东西（相机、定位、传感器、动画）放 onResume；释放相机、停止传感器放 onPause；停止动画、保存草稿放 onStop；最终清理放 onDestroy。onPause 里不要做长同步任务，否则会拖慢下一个界面的显示。
+例子：地图应用在 onStart 刷新地图数据，在 onResume 才开始定位并显示当前位置；游戏在 onResume 恢复渲染，在 onPause 暂停；银行应用从后台回来要求重新登录，可以在 onRestart 或 onStart 判断离开时长。
+Q17　状态保存：Bundle 与 ViewModel 各自解决什么问题？
+两者都叫“保存状态”，但边界不同。Bundle 解决“Activity 被销毁重建时，如何恢复界面状态”；ViewModel 解决“配置变更时，如何让数据对象活下来”（Bundle restores UI state when an Activity is destroyed and recreated; ViewModel keeps data objects alive across configuration changes）。
+表 3-4　Bundle 与 ViewModel 的分工
+维度
+ | Bundle（onSaveInstanceState）
+ | ViewModel
+ | 保存内容
+ | 少量可序列化的 UI 状态
+ | 内存中的 UI 数据与业务状态
+ | 生命周期
+ | 随 Activity 实例；进程被杀后仍可由系统恢复
+ | 随 ViewModelStoreOwner；配置变更存活，进程死亡后丢失
+ | 适用
+ | 输入框内容、滚动位置、选中项
+ | 列表数据、网络结果、复杂对象
+ | 不适用
+ | 大图、大对象、数据库数据
+ | 需要跨进程（cross-process）死亡恢复的状态（需 SavedStateHandle）
+ | 写法：重写 onSaveInstanceState(outState: Bundle)，把键值放进去；重建时 onCreate(savedInstanceState) 或 onRestoreInstanceState 取出。只存最小必要数据，因为 Bundle 会经过系统进程，太大会触发 TransactionTooLargeException。
+ViewModel 通过 ViewModelProvider 获取，作用域（scope）可以是 Activity 或 Fragment；配置变更时系统保留 ViewModelStore，所以同一个 ViewModel 实例不会随 Activity 销毁。Activity 真正 finish 后，ViewModel 的 onCleared 才调用。
+考试提示：不要写“ViewModel 可以永久保存数据”。它只在配置变更期间存活；进程被杀后要靠 Bundle、SavedStateHandle 或数据库。持久化（persistence）是 Storage 那一章的事。
+Q18　Fragment 的生命周期与 Activity 如何对应？
+Fragment 的生命周期比 Activity 多出“挂载/视图创建/视图销毁/解绑”四个环节：onAttach → onCreate → onCreateView → onViewCreated → onStart → onResume → onPause → onStop → onDestroyView → onDestroy → onDetach。
+onAttach 时 Fragment 与宿主 Context 关联，适合获取宿主引用、绑定接口；onCreate 做非视图初始化；onCreateView 只负责 inflate 布局（layout）并返回根 View；onViewCreated 在视图层级已建好后做剩余初始化（找控件、绑定数据、恢复状态）；onDestroyView 在视图被移除时调用，应释放对 View 的引用；onDetach 时与宿主解除关联。
+Fragment 的 Started/Resumed/Paused/Stopped 与宿主 Activity 同步，但它的视图可以独立销毁（例如 replace 后被放入回退栈）。一个常见错误是在 onDestroyView 之后继续持有控件（widget）引用，导致内存泄漏或空指针。
+状态保存（state saving）用 onSaveInstanceState(outState)，可在 onCreate、onCreateView、onViewCreated 中取回 Bundle。注意力集中在“视图状态”和“Fragment 自身状态”的区分：视图状态放 Bundle，跨配置的共享数据放 ViewModel。
+考试提示：问“onCreateView 与 onViewCreated 的区别”，答“前者创建并返回视图，后者在视图已创建后做初始化”；问“Fragment 生命周期与 Activity 的关系”，答“宿主状态驱动，但视图可独立销毁”。
+Q19　Fragment 的静态添加与动态添加有什么区别？
+静态添加是在 Activity 的布局 XML 里写 <fragment android:name="...">，把 Fragment 固定嵌入布局。它简单、直观，适合平板上“左列表右详情”这种固定双栏布局；缺点是运行时不能灵活替换。
+动态添加是在代码里通过 FragmentManager 与 FragmentTransaction 完成：beginTransaction → add/replace/remove → 可选 addToBackStack → commit。容器通常是 FrameLayout 或 FragmentContainerView。动态方式可以在运行时切换页面、加入回退栈、做转场动画，适合手机上的多页导航（navigation）。
+表 3-5　静态与动态添加
+维度
+ | 静态添加
+ | 动态添加
+ | 位置
+ | 布局 XML 的 fragment 标签
+ | 代码 FragmentTransaction
+ | 灵活性
+ | 固定，不可运行时替换
+ | 可 add/replace/remove
+ | 回退栈
+ | 不涉及
+ | 可 addToBackStack
+ | 适用
+ | 固定双栏、平板
+ | 标签页、向导、动态详情
+ | L08 的例子用两种方式实现同一个“列表-详情”：静态版在 activity_main.xml 里放两个 fragment；动态版放两个 FrameLayout 容器，在 onCreate 里 replace 进 ItemListFragment 与 ItemDetailFragment。动态版还可以让右侧根据左侧选择切换不同 Fragment，这就是“动态布局”的价值。
+考试提示：replace 会把容器里的 Fragment 移除并销毁其视图；add 是叠加。addToBackStack 只保存事务，不保存 View 实例。commit 是异步的，commitNow 是同步的；在 Activity 状态保存后提交要用 commitAllowingStateLoss，但应尽量避免。
+Q20　LifecycleOwner、LifecycleObserver 与 LiveData 是什么关系？
+它们是“生命周期感知（lifecycle-aware）组件”的三件套。LifecycleOwner 是“拥有生命周期”的接口，Activity 与 Fragment 都实现了它，通过 getLifecycle() 返回 Lifecycle。LifecycleObserver 是观察者，用 @OnLifecycleEvent 标注在对应事件发生时执行的方法。把 Observer 注册到 Lifecycle 后，宿主状态变化会自动分发事件。
+这样做的价值是：组件可以自己决定何时开始、何时停止，而不需要在每个 Activity 里重复写 onStart/onStop。课件的地图例子很典型：MyLocationListener 在 ON_START 开始定位更新，在 ON_STOP 停止更新以省电；Activity 只需 getLifecycle().addObserver(listener)。
+LiveData 是 Lifecycle-aware 的数据持有者：它知道观察者的生命周期，只有在观察者处于活跃状态（Started/Resumed）时才回调，销毁时自动移除观察者，避免内存泄漏。LiveData 与 ViewModel 配合，就是 MVVM 的标配。
+考试提示：LifecycleOwner 是“被观察的宿主”，LifecycleObserver 是“观察者”，LiveData 是“可观察的数据”。三者共同解决“生命周期一致性与资源释放”，不要把 LiveData 说成线程库或数据库。
+Q21　返回栈与 Navigation 如何工作？
+Android 用任务（Task）与返回栈（Back Stack）管理 Activity。启动一个新 Activity 时，它被压入栈顶；按 Back 时，栈顶 Activity 被弹出并销毁，前一个恢复。栈是后进先出（LIFO）。邮箱例子：EmailActivity → ComposeActivity → AttachFileActivity，按两次 Back 依次弹出 AttachFile、Compose，最后回到 Email。
+Fragment 也可以有返回栈。FragmentTransaction.addToBackStack 会把一次事务记录到栈中，按 Back 时反向执行（移除后加入的 Fragment，恢复前一个）。可以覆盖 onBackPressed 或使用 OnBackPressedDispatcher 来定制“多步表单一次退出”等行为。
+Navigation 组件把导航抽象成三部分：Navigation Graph（目的地与动作的 XML 图）、NavHost（承载目的地的容器，常是 NavHostFragment）、NavController（执行 navigate/up 的控制器）。它在 Android Studio 里有可视化编辑器，适合页面较多的应用。课件把它列为“自学”内容，理论考试通常只考概念。
+考试提示：Activity 返回栈由系统管理，Fragment 返回栈由 FragmentManager 管理，Navigation 返回栈由 NavController 管理。三者不要混为一谈。
+第四章　UI 与布局（Chapter 4  UI and Layout）
+这一章把“界面”拆成三个层次：先想清楚产品与用户故事（user story），再决定尺寸与布局（layout），最后才是控件（widget）与事件。考试常把“设计流程”“dp/sp”“三种渲染阶段”“四种布局的取舍（trade-off）”做成简答或场景题。
+Q22　开发一个 App 的设计流程是什么？“故事”为什么重要？
+课件给出七步：定义愿景（vision）；定义功能、特性与界面；定义应用架构（Activity、Service、Receiver 等）；用 Android Studio 实现；先在虚拟设备、再在真机测试；用户评估并回到前面某一步；发布到市场。它不是一个瀑布流程，而是一个可以回退的循环。
+第一步“愿景”最容易被跳过。课件借用《人类简史》的观点：人类能大规模合作，是因为能讲述并相信共同的故事。App 也一样，先用一两句话讲一个“短故事”，再扩展成包含四要素的“完整故事”：目标用户是谁、他们面临什么问题、你的方案如何独特地解决、长期愿景与影响是什么。
+短故事的例子：BMI App 是“提供友好的 BMI 计算，让用户了解自己的健康状况”；风水罗盘 App 是“用手机内置电子罗盘测量（measure）并分析房屋风水，像一位真正的风水师”。完整故事则要回答“为什么值得做”，而不只是“有哪些功能”。课件明确说：单纯罗列功能不是好故事，Why 比 What/How 更重要。
+有了故事，再写用户故事（user story），格式是“作为一个……，我想要……，以便……”。例如“作为一个学生，我想报告在哪里看到校园猫，以便其他人知道它是安全的”。用户故事把功能放回场景，随后再转成界面草图、纸质原型，最后才变成像素。
+还要区分 60 秒用例与 60 分钟用例：前者是快速查询（股票、比分、天气、计算器），后者是长时间沉浸（游戏、新闻、阅读、视频）。同一个应用可能同时服务两种节奏，界面密度与交互深度不同。
+考试提示：如果题目问“如何开始一个 App 的设计”，按“愿景/故事 → 用户故事 → 功能 → 架构 → 实现 → 测试 → 发布”回答，并补一句“功能列表不能替代故事”。
+Q23　px、dp、sp 有什么区别？为什么要用 dp？
+屏幕参数有三个概念：屏幕尺寸（对角线长度，英寸）、分辨率（横向 × 纵向像素数）、DPI/PPI（每英寸像素数，反映密度）。Android 把密度分成六档：ldpi（约 120）、mdpi（160，基线）、hdpi（240）、xhdpi（320）、xxhdpi（480）、xxxhdpi（640）。
+px 是物理像素，写多少就是多少，在不同密度设备上看起来大小不同。dp（density-independent pixel）是密度无关像素：在 160 dpi 的屏幕上，1 dp 等于 1 个物理像素；在其他密度上按比例缩放。换算公式是 px = dp × (dpi / 160)。
+例子：1920×1080、5 英寸的手机，DPI 约为 440.58；在这台设备上 1 dp ≈ 440.58 / 160 ≈ 2.75 px。所以同一个 80 dp 的按钮，在低密度屏上占的像素少，在高密度屏上占的像素多，但物理尺寸接近。
+sp（scale-independent pixel）与 dp 类似，但用于字体，并且还会跟随用户在系统设置里调整的字体大小。因此布局尺寸用 dp，文字用 sp；px、pt、mm、in 属于固定单位，不会随密度自适应（Use dp for layout dimensions and sp for text; px, pt, mm and in are fixed units that do not adapt to density），除了特殊场景不应拿来写布局。
+考试提示：公式要会算；同时记住“dp 管布局、sp 管文字、px 是物理像素”。如果题目问“为什么同一份布局在不同手机上看起来差不多”，答案就是 dp 把密度差异吸收了。
+Q24　View 的渲染过程是什么？margin 与 padding 有什么区别？
+Android 绘制界面分三个 pass（Android draws the UI in three passes）：Measure（测量）、Layout（布局）、Draw（绘制）。Measure 根据父容器给的约束和自身的 LayoutParams 计算宽高；Layout 根据布局规则确定每个 View 的位置；Draw 把内容画到 Canvas 上。三者快速连续发生，某些操作会触发重新测量或重绘。
+无论控件形状多复杂，绘制（draw）时都以矩形为边界。这个矩形是 View 的“外框”。margin 是 View 外框与相邻 View（或父容器）之间的空间；padding 是 View 外框与内部内容之间的空间。可以记成“margin 在外，padding 在内”。
+尺寸写法有四种：wrap_content 表示“刚好包住内容”，需要测量内容，成本较高；match_parent 表示“占满父容器可用空间”；固定值用 dp；在 ConstraintLayout 里 0dp（match_constraint）表示“按约束拉伸”。
+深层嵌套的 ViewGroup 会导致多次测量：父容器为了确定自己的尺寸，可能要先把所有子 View 量一遍，嵌套越深越慢。ConstraintLayout 的价值就是用扁平的层级表达复杂关系，减少嵌套与重复测量。
+考试提示：Measure/Layout/Draw 的顺序不能颠倒；margin 不影响 View 自身大小，padding 会影响内容可用区域；wrap_content 的“贵”在于测量，不是绘制。
+Q25　LinearLayout、TableLayout、RelativeLayout、ConstraintLayout 如何选择？
+LinearLayout 把子 View 按单一方向排列（horizontal 或 vertical），支持 layout_weight 分配剩余空间。它适合表单、工具栏、简单的上下/左右结构。层级简单时性能好，但复杂界面容易多层嵌套。
+TableLayout 用行与列组织子 View，适合行列对齐的表单、设置页、简单表格。它本质上仍是 LinearLayout 的变体，列宽与跨列需要额外配置，复杂表格不如 GridLayout/RecyclerView 灵活。
+RelativeLayout 让子 View 相对于父容器或其他兄弟 View 定位（above、below、toLeftOf 等）。它能减少层级，但依赖关系复杂时可读性差，容易出现循环约束。现代开发更推荐 ConstraintLayout。
+ConstraintLayout 用“约束”描述位置与大小：每个 View 至少需要一个水平约束和一个垂直约束；可以用 bias 调整居中偏置，用 chain 做等分或分散，用 guideline 辅助对齐，用 ratio 固定宽高比。它是 Android 推荐的默认布局，能在扁平层级里表达复杂界面。
+表 4-1　四种布局的对比
+布局
+ | 排列方式
+ | 适用场景
+ | 主要代价
+ | LinearLayout
+ | 单方向线性排列，可权重分配
+ | 表单、工具栏、简单分栏
+ | 复杂界面易嵌套过深
+ | TableLayout
+ | 行列网格
+ | 设置页、对齐表单
+ | 列宽与跨列配置繁琐
+ | RelativeLayout
+ | 相对父/兄弟定位
+ | 中等复杂度、减少层级
+ | 依赖关系复杂、难维护
+ | ConstraintLayout
+ | 约束定位与尺寸
+ | 复杂、响应式界面
+ | 学习成本与约束调试
+ | 选择原则很简单：能用 LinearLayout 解决的，不必上 ConstraintLayout；需要复杂对齐、扁平层级、响应式适配时，用 ConstraintLayout；行列语义明显时用 TableLayout；FrameLayout 适合层叠（如 Fragment 容器、遮罩）。不要为了“高级”而过度设计。
+考试提示：如果题目给一个界面草图问“选哪种布局”，先看结构是线性、表格、相对还是约束；再补一句“避免深层嵌套，优先扁平”。
+Q26　常用控件、事件与三种通知方式有什么区别？
+常用控件包括 Button/ImageButton（点击）、EditText（输入，配合 inputType、hint）、CheckBox（多选）、RadioButton + RadioGroup（单选互斥）、ToggleButton（两态开关）、RatingBar（星级评分）、Spinner（下拉）、SeekBar（拖动）。它们都继承自 View，共享 id、layout_width/height、padding、margin、gravity 等属性。
+事件处理的核心是监听器（listener）接口：OnClickListener.onClick、OnLongClickListener.onLongClick、OnFocusChangeListener.onFocusChange、OnKeyListener.onKey。可以在代码里 setOnClickListener，也可以在 XML 里写 android:onClick 指向 Activity 的方法。后者简单，但耦合（coupling）较高。
+三种“提示”方式经常被拿来对比。Toast 是非交互的轻提示，自动消失，不打断用户；Snackbar 是 Material 风格的底部条，可以带一个动作按钮，也可以被用户划走；Dialog 是模态窗口，用户必须处理或关闭才能继续。选择依据是“是否需要用户注意/操作”：提示用 Toast，可撤销用 Snackbar，必须确认用 Dialog。
+表 4-2　Toast、Snackbar 与 Dialog
+方式
+ | 是否打断
+ | 是否可交互
+ | 典型场景
+ | Toast
+ | 不打断
+ | 无
+ | 保存成功、输入不合法
+ | Snackbar
+ | 不打断
+ | 可带动作
+ | 删除后撤销、网络重试
+ | Dialog
+ | 打断（模态）
+ | 必须处理
+ | 关于、确认删除、权限说明
+ | 考试提示：BMI 实验里“About BMI”用 Dialog，输入校验用 Toast；如果题目问“删除后给用户一个撤销机会”，答案是 Snackbar。
+Q27　如何适配多屏幕、多语言与菜单？
+多屏幕适配的第一原则是“不要写死”。用 wrap_content、match_parent、0dp 和 dp/sp，避免固定 px；用 ConstraintLayout 做弹性布局；为不同密度提供不同分辨率的图片；在不同屏幕尺寸与方向的模拟器（emulator）上测试。
+Android 用配置限定符（configuration qualifiers）选择资源目录：layout-land 对应横屏（landscape），layout-port 对应竖屏（portrait），values-zh-rCN 对应简体中文，drawable-xhdpi 对应高密度。系统按“最匹配”原则选择，找不到时回退到默认目录。T03 的横屏适配就是新增 res/layout-land/activity_main.xml，重新排列控件。
+启动图标放在 mipmap 而不是 drawable，是因为启动图标需要所有密度都保留在 APK 中；drawable 里的普通图片可以按密度裁掉以减小体积。Android Studio 的 Image Asset/Asset Studio 可以一次生成 48、72、96、144、192 px 等多套图标。
+国际化（i18n）是“让应用可以适配不同语言与地区而不改代码”；本地化（l10n）是“为某个具体语言/地区翻译文本、调整格式”。做法是把所有用户可见字符串抽到 res/values/strings.xml，再为不同语言建 values-zh/、values-zh-rTW/、values-fr/ 等目录。系统按 locale 选择，默认 strings.xml 作为兜底。
+菜单主要有两类：Options Menu 由菜单键或 Action Bar 的溢出按钮触发，适合当前页面的主要操作；Context Menu 由长按某个 View 触发，适合针对该对象的操作（复制、删除、关于）。Android 3.0 起菜单键逐渐被 Action Bar 取代。侧边导航（navigation）用 DrawerLayout + NavigationView 实现。
+考试提示：多屏题答“限定符 + 弹性布局 + 多密度资源 + 多模拟器测试”；国际化题答“字符串外置 + 限定符目录 + 默认兜底”；菜单题区分 Options（页面级）与 Context（对象级）。
+第五章　架构模式（Chapter 5  Architecture Patterns）
+架构（architecture）这一章的关键词是“分离关注点”。考试不会要求你背某段代码，而是问“为什么需要架构”“MVP、MVVM、MVI 各自如何工作、何时选谁”。
+Q28　为什么需要应用架构？什么是“上帝 Activity”？
+不做架构也能写出能跑的 App，但代价会在后期出现。课件列了几个坏例子：只为某一台设备定制、盲目复制粘贴代码、把所有业务逻辑堆在 Activity、把用户可见字符串硬编码在代码里。这些问题在截止日期压力下很常见，最终形成技术债（technical debt）：以后每改一个功能，都要在同一个巨大文件里协调。
+“上帝 Activity”是一个典型症状：MainActivity 同时负责画按钮、应用调度规则、保存设置、向设备发命令、处理新设备接入。所有职责混在一起，后果是：只有一个组件可改，任何变化都要动它；团队成员在同一个文件里冲突；无法单独测试业务逻辑。
+好的架构做三件事：明确业务逻辑应该放在哪一层；让开发者可以并行协作；让代码可测试、可替换、可扩展。核心原则是 Separation of Concerns（关注点分离）：UI 负责显示与捕获交互，应用逻辑负责处理数据与协调，数据/设备访问负责数据库、网络、硬件。三层通过约定好的接口通信，新设备只需要加一个 adapter，UI 与规则可以不动。
+课件用智能家居的例子说明：最初只有一个灯，点一下开灯；需求增长后要控制多个房间、定时开关、Wi-Fi 不稳定时重试。如果这些都塞进 Activity，很快就会失控。拆成 UI、逻辑、数据访问三层，才能让三个人（或三个模块）并行工作。
+考试提示：回答“为什么需要架构”时，不要只说“代码好看”。要落到“降低耦合（coupling）、提高可测试性（testability）、支持协作、减少技术债、方便替换实现”。
+Q29　MVP 如何工作？优缺点是什么？
+MVP 把应用分成 Model、View、Presenter。Model 负责数据与业务逻辑（网络、数据库）；View 是 UI 层，负责显示数据、把用户动作通知 Presenter；Presenter 从 Model 取数据、处理用户动作、决定 View 显示什么。
+通信是双向的：View → Presenter（按钮点击等事件），Presenter → View（调用 View 接口的方法更新界面）。Presenter 持有 View 与 Model 的引用，View 通常实现一个接口，Presenter 通过接口操作它，从而不依赖具体的 Activity。
+优点：View 与 Model 解耦；UI 逻辑与业务逻辑分离；Presenter 可以脱离 Android 框架做单元测试；适合小到中型项目。缺点：随着复杂度上升，Presenter 会膨胀，变成“第二个上帝类”；Presenter 需要手动管理生命周期（Activity 销毁时要解绑 View），否则容易空指针或泄漏；View 接口会产生大量样板代码。
+例子：LoadUser 页面，点击按钮 → View 调用 presenter.loadUser() → Presenter 调 Model 取 User → 成功后调用 view.showUser(user)。View 不知道数据从哪来，Presenter 不知道 UI 长什么样。
+考试提示：MVP 的关键句是“Presenter 主动更新 View，View 与 Presenter 双向通信”。如果题目问“MVP 的测试优势”，答“Presenter 不依赖 Android SDK，可单独测试”。
+Q30　MVVM 如何工作？LiveData 与 ViewModel 扮演什么角色？
+MVVM 分成 Model、View、ViewModel。Model 负责数据与业务逻辑；View 负责显示与捕获交互；ViewModel 持有 UI 相关数据，处理用户动作，向 Model 请求数据，并把可观察的状态暴露给 View。
+与 MVP 最大的不同是“谁更新谁”：MVP 中 Presenter 主动调用 View；MVVM 中 View 观察 ViewModel 的数据，数据变化时自动更新 UI（In MVP the Presenter actively calls the View; in MVVM the View observes ViewModel data and updates automatically when it changes）。这就是响应式/观察者模式：Subject（可观察数据）状态变化，通知所有 Observer（View）。
+LiveData 是生命周期感知（lifecycle-aware）的数据持有者，常放在 ViewModel 里。MutableLiveData 提供 setValue/postValue 修改数据；对外暴露只读的 LiveData，避免 View 直接改数据。setValue 必须在主线程（main thread），postValue 可以在后台线程。观察者只在 Started/Resumed 时收到回调（callback），销毁时自动移除，减少泄漏。
+ViewModel 的生命周期比 Activity 长：配置变更（旋转屏幕）时 Activity 重建，但 ViewModelStore 保留，所以同一个 ViewModel 实例还在，UI 状态不会丢。Activity 真正 finish 后，ViewModel 的 onCleared 才调用。它不负责进程死亡后的恢复，那是 SavedStateHandle 或数据库的事。
+优点：响应式更新，样板代码比 MVP 少；ViewModel 不持有 View 引用，测试友好；配合 LiveData 天然处理生命周期。缺点：可观察字段太多时，数据流会变复杂，ViewModel 容易膨胀；双向绑定（two-way binding）使用不当会破坏单向数据流（unidirectional data flow）；调试响应式链比调试命令式代码难。
+例子：GetUserInfo 页面，ViewModel 内部有 MutableLiveData<User>，对外暴露 LiveData<User>；View 调 binding.setLifecycleOwner(this) 并 observe，用户信息回来后自动刷新。
+考试提示：MVVM 的关键句是“View 观察 ViewModel，ViewModel 不持有 View”；LiveData 的关键句是“生命周期感知、活跃状态才回调、自动移除观察者”。
+Q31　MVI 如何工作？为什么强调单向数据流？
+MVI 把应用分成 Model、View、Intent。Model 是不可变的状态（State），每次变化都产生一个新状态；View 按当前状态渲染界面，并把用户交互转换成 Intent；Intent 表示用户想做什么，交给 Model 处理后产生新 State。
+数据只朝一个方向流动：View → Intent → Model → State → View。这就是 Unidirectional Data Flow（UDF）。好处是状态变化可预测、可追踪：给定一个 State 和一个 Intent，下一个 State 是确定的；所有 UI 都是 State 的函数，便于测试与复现问题。
+优点：单一可信源（Single Source of Truth），避免多个可观察字段互相打架；状态不可变，减少并发修改的 bug；易于测试与时间旅行调试。缺点：样板代码多（每个动作要定义 Intent，每个状态要定义 State 类）；不可变状态频繁创建对象，带来内存与性能开销；学习曲线比 MVP/MVVM 陡。
+例子：LoadUser 页面定义 sealed class UserIntent { LoadUser }，State 可以是 Loading、Success(user)、Error(msg)。View 点击按钮发送 LoadUser，ViewModel 先发 Loading，再发 Success 或 Error，View 根据 State 渲染。
+考试提示：MVI 的关键句是“单一不可变 State + 单向数据流”；如果题目问“MVI 与 MVVM 的区别”，答“MVVM 多个可观察字段、双向绑定可能破坏 UDF；MVI 用一个 State 承载全部 UI 状态，Intent 驱动状态转换”。
+Q32　MVP、MVVM、MVI 如何对比与选型？
+表 5-1　三种架构模式的对比
+维度
+ | MVP
+ | MVVM
+ | MVI
+ | 核心角色
+ | Model、View、Presenter
+ | Model、View、ViewModel
+ | Model、View、Intent
+ | 通信方向
+ | View ↔ Presenter 双向
+ | View 观察 ViewModel
+ | 单向：View → Intent → Model → State
+ | UI 更新
+ | Presenter 主动调用 View
+ | 数据变化自动通知
+ | State 变化驱动渲染
+ | 状态管理
+ | 分散在 Presenter/View
+ | 多个 LiveData 字段
+ | 单一不可变 State
+ | 测试性
+ | 好（Presenter 可单测）
+ | 好（ViewModel 可单测）
+ | 很好（状态转换纯函数）
+ | 主要风险
+ | Presenter 膨胀、生命周期手工管理
+ | 字段过多、数据流复杂
+ | 样板代码多、不可变状态开销
+ | 适用
+ | 小到中型项目
+ | 中到大型、响应式 UI
+ | 状态复杂、需要强可追踪性
+ | 课件的结论是：没有 universally best architecture（The lecture concludes that there is no universally best architecture）。选择标准是你的应用复杂度与团队需求：小项目用 MVP 快速清晰；中大型项目用 MVVM 配合 LiveData/Flow；状态多、并发多、需要严格可追踪时用 MVI。
+考试提示：如果题目要求“比较并给出建议”，先给一张三维对比（通信方向、状态管理、测试性），再给一句“没有万能架构，按复杂度选”。不要只背定义。
+第六章　并发与网络（Chapter 6  Concurrency and Networking）
+这一章的主线是两条铁律：不要阻塞主线程；不要从非主线程碰 UI（This chapter revolves around two iron rules: never block the main thread, and never touch the UI from a non-main thread）。围绕这两条，课件依次给出 Thread、Handler、Executor、Coroutine，以及网络请求与 JSON 解析。
+Q33　Android 的进程与线程模型是什么？UI 线程为什么特殊？
+默认情况下，一个应用运行在一个进程中；进程里有一个主线程（Main Thread/UI Thread），以及若干后台线程。四大组件（four major components）默认都在主线程运行。主线程负责用户交互、系统回调（callback）、生命周期（lifecycle）方法和界面绘制（draw）。
+UI 线程内部维护一个 MessageQueue，由 Looper 循环取出消息并按 FIFO 处理。点击事件、生命周期回调、绘制请求本质上都是消息。这个设计保证 UI 操作串行执行，避免多线程同时改界面。
+UI 工具包（View、ViewGroup 等）不是线程安全（thread safety）的。如果在后台线程直接 setText 或 setImageBitmap，可能抛“Only the original thread that created a view hierarchy can touch its views”。因此 Android 规定：只有 UI 线程能触碰视图。
+如果主线程被耗时操作阻塞，消息队列（message queue）无法处理输入与绘制，用户会感觉卡顿，严重时触发 ANR（Application Not Responding）。课件的例子很直观：点击 LoadIcon 后主线程 sleep 5 秒，另一个按钮完全没反应。
+考试提示：把“一个应用一个进程、一个主线程、消息队列 FIFO、UI 非线程安全”四句话连起来，就是这一节的骨架。
+Q34　跨线程更新 UI 有哪几种方式？为什么还会内存泄漏？
+三条常用通道：View.post(Runnable) 把任务投递到该 View 所在的 UI 线程；Activity.runOnUiThread(Runnable) 如果当前就是 UI 线程会立即执行，否则投递；Handler(Looper.getMainLooper()).post(Runnable) 显式向主线程消息队列投递。
+表 6-1　回到 UI 线程的方式
+方式
+ | 机制
+ | 适用
+ | View.post
+ | 把 Runnable 加入 View 的附着队列/主线程队列
+ | 持有 View 时简单更新
+ | runOnUiThread
+ | Activity 封装，判断当前线程
+ | Activity 内部快速切换
+ | Handler(mainLooper).post
+ | 向主线程 MessageQueue 投递
+ | 需要延时、取消、复用 Handler（reuse a Handler）
+ | 后台线程直接更新 UI 会崩；但只把更新包进 post 还不够。常见的内存泄漏是：后台线程持有 Activity 的引用，Activity 已经销毁，线程还在跑，导致 Activity 无法被回收；线程回来后调用已不存在的 View，又产生空指针。解决思路是：在合适生命周期取消任务（Handler.removeCallbacksAndMessages、Executor 的 Future.cancel、Coroutine 的 Job.cancel），或者让任务不持有 Activity 的强引用。
+考试提示：如果题目问“为什么 AsyncTask/Thread 容易泄漏”，答“任务持有 Activity/View 引用，生命周期结束后任务未取消”。这比只答“线程不安全”更准确。
+Q35　AsyncTask 如何工作？为什么被废弃？
+AsyncTask 是一个泛型类 AsyncTask<Params, Progress, Result>，用三个类型参数分别表示输入、进度、结果。它把一次异步任务拆成四个回调：onPreExecute 在 UI 线程做准备工作；doInBackground 在后台线程执行耗时任务，可调用 publishProgress 发进度；onProgressUpdate 在 UI 线程处理进度；onPostExecute 在 UI 线程处理结果。
+它解决的是“后台干活 + 主线程更新”的模板化问题，早期很受欢迎。但有几个硬伤：AsyncTask 不与 Activity 生命周期自动绑定，Activity 销毁后任务继续跑，回调可能操作已销毁的 View；配置变更（configuration change）会重建 Activity，旧任务与新界面失联；从 Android 3.0 起多个 AsyncTask 默认串行执行，灵活性不足；异常处理与取消也不够干净。
+因此 AsyncTask 在 Android 11（API 30）被标记为废弃。课件把它当作“理解异步编程的起点”，而不是推荐方案。现代替代是 Executor + Handler、Kotlin Coroutines，长期任务用 WorkManager。
+考试提示：四个回调的顺序与线程归属要记牢：onPreExecute（UI）→ doInBackground（后台）→ onProgressUpdate（UI）→ onPostExecute（UI）。废弃原因答“生命周期管理差、易泄漏、配置变更不友好”。
+Q36　Executor 与 Singleton 如何配合管理线程？
+每次 new Thread 的成本不低：创建、销毁、上下文切换都要开销；线程数量不受控还会拖垮系统。Executor 用线程池（thread pool）复用线程：任务提交到队列，池里的工作线程取出执行，执行完不销毁，等待下一个任务。常见的有固定大小线程池、可缓存线程池（cached thread pool）、单线程池。
+Executor 负责“线程管理”，Handler 负责“生命周期与回主线程”。两者配合的模式是：把耗时任务提交给 Executor；任务完成后通过 Handler.post 把结果送回主线程；Activity 销毁时移除 Handler 的回调，避免泄漏。
+Singleton 模式保证一个类只有一个实例，并提供全局访问点。课件的例子是 ProductInventory、全局时钟、系统认证器。在 Android 里，线程池、数据库实例、Repository 常做成 Singleton。实现要注意线程安全：双重检查锁定 + volatile，或者用 Kotlin 的 object/伴生对象。
+考试提示：Executor 解决“线程复用与并发控制”，Handler 解决“线程切换与生命周期”，Singleton 解决“全局唯一实例”。三者常一起出现在“如何设计后台任务”的题里。
+Q37　Kotlin 协程是什么？Dispatchers 与 Builders 如何选择？
+协程（Coroutine）是 Kotlin 的轻量级并发方案。它看起来像同步代码，但可以在某个点“挂起”（suspend），让出线程，等结果准备好再恢复。挂起不等于阻塞：线程可以去执行别的任务。一个线程可以跑成千上万个协程，创建与切换成本远低于线程。
+协程不绑定固定线程：它可以在一个线程挂起，在另一个线程恢复（A coroutine is not bound to a fixed thread: it can suspend on one thread and resume on another）。Dispatchers 决定协程在哪个线程/线程池上运行。Main 用于更新 UI；IO 用于网络、文件、数据库；Default 用于 CPU 密集计算；Unconfined 不限定线程，主要用于测试。
+表 6-2　四种 Dispatcher
+Dispatcher
+ | 适用工作
+ | 说明
+ | Main
+ | 更新 UI
+ | 主线程
+ | IO
+ | 网络、文件、数据库
+ | 阻塞 IO 线程池
+ | Default
+ | CPU 密集计算
+ | 计算线程池
+ | Unconfined
+ | 测试/特殊场景
+ | 不限定线程，慎用
+ | 启动协程用 Builder：launch 启动一个“发射后不管”的协程，返回 Job，可用于取消；async 启动一个带返回值的协程，返回 Deferred，用 await 取结果；runBlocking 会阻塞当前线程直到协程结束，主要用于测试或 main 函数，不应在 UI 线程用。
+协程需要作用域（Scope）。Android 提供 lifecycleScope（跟随 Activity/Fragment 生命周期）与 viewModelScope（跟随 ViewModel）。作用域取消时，子协程自动取消，避免泄漏。这就是“结构化并发（structured concurrency）”。
+与线程相比：协程更便宜、可取消、没有回调地狱、切换线程只需 withContext；线程更底层、更贵、需要自己管理。课件明确说协程是 Android Kotlin 异步编程的推荐方案。
+例子：T09 用 launch + HttpURLConnection 在 IO 线程加载网络图片，再用 withContext(Main) 设置 ImageView；网络请求（network request）失败时用 try/catch 处理。
+Q38　Android 网络请求的完整步骤是什么？有哪些 HTTP 客户端？
+第一步，声明权限。在 AndroidManifest.xml 加 <uses-permission android:name="android.permission.INTERNET" />。没有权限，请求会抛 SecurityException。第二步，把网络操作放到后台线程。网络延迟不可预测，放主线程会阻塞 UI，甚至抛 NetworkOnMainThreadException。第三步，选择 HTTP 客户端，建立连接、发送请求、读取响应、处理错误。
+课件列了四类客户端：java.net 提供 Socket、URL、URLConnection 等基础 API；HttpURLConnection 专门处理 HTTP/HTTPS，比 Socket 高一层，会自动处理部分头信息；OkHttp 封装了连接池、拦截器、缓存，适合通用 Java/Kotlin 网络；Retrofit 建立在 OkHttp 之上，用注解声明接口，是 Android 推荐的上层框架。
+表 6-3　HTTP 客户端对比
+客户端
+ | 层级
+ | 优点
+ | 适用
+ | Socket
+ | 最低层
+ | 灵活、可自定义协议
+ | 教学、特殊协议
+ | HttpURLConnection
+ | 基础 HTTP
+ | 标准库、无额外依赖
+ | 简单请求、教学
+ | OkHttp
+ | 中级封装
+ | 连接池、拦截器、缓存
+ | 通用网络层
+ | Retrofit
+ | 上层框架
+ | 声明式接口、自动转换
+ | 生产项目首选
+ | Android 不能直接连远程数据库，必须经过后端 Web Service：应用通过 HTTP 把请求发给后端，后端再访问 MySQL、SQL Server、Oracle 等数据库，返回 JSON 或 XML。常见约定是 HTTP 协议 + JSON 数据 + REST 风格。
+安全与兼容性：明文 HTTP 在 Android 9 起默认受限，生产环境应使用 HTTPS；需要明文时配置 network security config。大文件下载要考虑断点续传与超时；图片加载要用缓存与采样，避免 OOM。
+考试提示：网络题的标准答案是“权限 → 后台线程 → HTTP 客户端 → 解析响应 → 回主线程更新 UI”。少任何一步都不完整。
+Q39　JSON 如何解析？T09 的 HKD Convertor 走了一条什么链路？
+JSON 是轻量级的数据交换格式，语法只有几条：数据是 key:value 对；逗号分隔；花括号表示对象；方括号表示数组。值可以是字符串、数字、布尔、null、对象或数组。它比 XML 更短、更易读，适合移动端。
+两种常见嵌套要分清。汇率接口的顶层是一个对象，每个 key 是货币代码（usd、eur、gbp），value 是该货币的详情对象（code、name、rate、inverseRate 等）——这是“对象里套对象”。地震接口的顶层是对象，earthquakes 的值是一个数组，数组里每个元素是地震对象——这是“对象里套数组”。
+解析可以用 Android 内置的 org.json（JSONObject/JSONArray），也可以用 Gson、Moshi 把 JSON 映射成 data class。步骤是：拿到 JSON 字符串 → 建 JSONObject → 按 key 取子对象/数组 → 遍历取字段 → 转成 UI 模型。
+T09 的 HKD Convertor 链路是：声明 INTERNET 权限 → 在后台线程用 HttpURLConnection 请求 floatrates 的 hkd.json → 读取输入流得到 JSON 字符串 → 解析出各货币的 rate → 在 ScrollView 下的多个 TextView 中显示 → 失败时提示用户。课件还演示了用 Socket 看到原始 HTTP 响应（带 header，难处理），以及用 HttpURLConnection 只取正文的对比。
+考试提示：如果题目问“Socket 与 HttpURLConnection 的区别”，答“Socket 更底层，返回含 header 的原始数据；HttpURLConnection 处理 HTTP 语义，取出正文更方便”。如果问“JSON 怎么解析”，先分清对象与数组，再讲 JSONObject/JSONArray 或 Gson。
+第七章　数据持久化（Chapter 7  Data Persistence）
+持久化的定义是：数据在应用退出、设备重启后仍然存在（Persistence means that data survives app exit and device restart）。Android 提供三类本地机制：SharedPreferences、文件、SQLite 数据库（通常通过 Room）。网络不是本地持久化，但可以作为数据来源，与本地缓存配合。
+Q40　三种持久化机制如何选型？
+选型（selection）看四个维度：数据量、私有性、结构化程度、是否需要共享。数据量小、键值对、私有，用 SharedPreferences；数据量中等、私有、非结构化，用内部文件；数据量大、结构化、需要查询，用 SQLite/Room；需要与其他应用共享的媒体，用外部存储（external storage）/MediaStore。
+表 7-1　持久化（persistence）机制总览
+机制
+ | 数据形态
+ | 存储位置
+ | 权限/可见性
+ | 典型场景
+ | SharedPreferences
+ | key-value，基本类型
+ | /data/data/<pkg>/shared_prefs
+ | 应用私有，无需权限
+ | 设置、最高分、登录状态
+ | 内部文件
+ | 任意字节/文本
+ | /data/data/<pkg>/files
+ | 应用私有，无需权限
+ | 笔记、缓存（cache）、序列化对象
+ | 外部文件（应用私有）
+ | 任意字节/文本
+ | /storage/emulated/0/Android/data/<pkg>/files
+ | 应用私有，无需权限
+ | 大文件、导出文件
+ | MediaStore（公共媒体）
+ | 图片/音频/视频
+ | 公共媒体（public media）库
+ | 需 READ_MEDIA_* 运行时权限
+ | 相册、音乐、下载
+ | SQLite / Room
+ | 表、行、列
+ | /data/data/<pkg>/databases
+ | 应用私有，无需权限
+ | 结构化记录、查询、关联
+ | 课件还提醒：SharedPreferences 最快但只能存基本类型；文件适合大块数据但没有查询能力；SQLite 适合结构化数据但写入比前两者慢；网络最慢且不可靠，通常要把结果缓存到本地。Repository 模式就是用来屏蔽这些差异的。
+考试提示：如果题目给一个场景问“选哪种存储”，先按四个维度判断，再补一句“是否需要跨应用共享”。例如“用户设置”是 SharedPreferences，“离线文章列表”是 Room，“拍摄的照片”是 MediaStore。
+Q41　SharedPreferences 如何工作？apply 与 commit 有什么区别？
+SharedPreferences 是键值存储（key-value storage），只能存 String、int、long、float、boolean 和 StringSet。它把数据写成 XML 文件，放在 /data/data/<package>/shared_prefs/ 下。获取方式有 getSharedPreferences(name, MODE_PRIVATE)（应用级，可多个文件）和 getPreferences(MODE_PRIVATE)（Activity 级，单文件）。MODE_PRIVATE 表示只有本应用可读写；MODE_WORLD_READABLE/WRITEABLE 已废弃。
+写入流程是：edit() 得到 Editor → putX(key, value) → apply() 或 commit()。读取用 getX(key, defaultValue)。apply 是异步写磁盘，先更新内存，立即返回；commit 是同步写磁盘，返回 boolean 表示成功，会阻塞调用线程。主线程（main thread）写小数据可以用 apply，需要确认落盘结果时才用 commit。
+安全性要特别注意：SharedPreferences 默认不加密，root 设备或备份可能读到；不要把密码、令牌、银行卡放进去。需要加密时用 EncryptedSharedPreferences，或迁移到 DataStore + 加密方案。用户清除应用数据时，SharedPreferences 也会被清掉。
+例子：BMI 应用保存身高、体重、性别，下次打开自动填充；游戏保存最高分；设置页保存主题、语言、通知开关。
+考试提示：三个高频判断——apply 异步、commit 同步；SharedPreferences 不加密；它只适合少量键值，不适合列表和关系数据。
+Q42　文件存储有哪些位置？内部与外部如何区分？
+内部存储（internal storage）位于 /data/data/<package>/files，通过 getFilesDir()、openFileOutput()、openFileInput() 访问。它是应用私有的，其他应用不可见，用户用文件管理器也看不到（除非 root）；卸载应用时自动删除；不需要任何权限。适合保存私有笔记、缓存、序列化对象。
+外部存储分两种。应用私有的外部目录是 /storage/emulated/0/Android/data/<package>/files，通过 getExternalFilesDir(type) 访问；不需要权限，卸载时删除。公共媒体目录通过 MediaStore 访问，图片、音频、视频分别注册到 MediaStore.Images、MediaStore.Audio、MediaStore.Video；Android 13 起读取他人媒体需要 READ_MEDIA_IMAGES/VIDEO/AUDIO 运行时权限。
+res/raw 是只读资源，打包在 APK 里，通过 openRawResource(R.raw.xxx) 读取；适合示例音频、初始配置、离线词典。它不能运行时修改，卸载即消失。
+表 7-2　文件存储位置对比
+位置
+ | API
+ | 是否私有
+ | 权限
+ | 卸载是否删除
+ | 内部存储
+ | getFilesDir / openFileOutput
+ | 是
+ | 无
+ | 是
+ | 外部私有目录
+ | getExternalFilesDir
+ | 是（应用）
+ | 无
+ | 是
+ | 公共媒体
+ | MediaStore
+ | 否（共享）
+ | Android 13+ 需 READ_MEDIA_*
+ | 否（用户管理）
+ | res/raw
+ | openRawResource
+ | 随 APK
+ | 无
+ | 是（随应用）
+ | 文件格式方面，Android 内部常用 ext4/F2FS，外部 SD 卡可能是 VFAT，课件提到不同文件系统对权限、大小写、文件名长度的限制不同，跨平台共享时要注意。
+考试提示：内部与外部私有的共同点是“无需权限、卸载删除”；区别是“路径与用户可见性”。公共媒体不是随便写路径，而是通过 MediaStore 插入，否则在 Android 10+ 的分区存储下会失败。
+Q43　SQLite 与 Room 如何工作？
+SQLite 是嵌入式的轻量关系型数据库（relational database），支持标准 SQL、事务、索引。Android 内置 SQLite，应用可以建表、插入、查询、更新、删除。直接使用 SQLiteOpenHelper 要自己写建表 SQL、版本迁移、Cursor 到对象的映射，样板代码多，且 SQL 错误只能在运行时发现。
+Room 是 Google 的 ORM（对象关系映射）层，位于 SQLite 之上。它用三个注解描述数据库：@Entity 把 data class 映射成表，@Dao 定义查询与增删改方法，@Database 声明数据库版本与实体列表。编译期，Room 的注解处理器会生成实现代码并校验 SQL，SQL 写错会在编译时报错，而不是运行时崩。
+Room 支持返回 LiveData、Flow、协程（coroutine）的挂起函数（suspend function），数据变化时可以自动通知 UI。数据库实例通常做成 Singleton，避免重复打开；版本升级用 Migration 或 fallbackToDestructiveMigration（仅开发期）。查询在主线程会报错，Room 强制你把数据库操作放到后台。
+例子：ColorValue 应用把颜色存成表（id、name、value），DAO 提供 getAllColors(): LiveData<List<Color>>、insert、delete；ViewModel 观察 LiveData，RecyclerView 自动刷新。另一个例子是“最高分”应用，用 Room 存游戏记录。
+考试提示：Room 不是“另一个数据库”，它是 SQLite 的 ORM/抽象层；三件套是 Entity、DAO、Database；最大的优势是编译期 SQL 校验与类型安全。
+Q44　Repository 模式解决什么问题？
+Repository 位于 ViewModel 与数据源之间，负责“数据从哪来、要不要缓存、先返回谁”（Repository sits between the ViewModel and data sources, deciding where data comes from, whether to cache it, and what to return first）。它把网络、Room、文件、SharedPreferences 等数据源统一成一个接口，ViewModel 只调用 Repository，不关心底层实现。
+典型策略是“缓存优先 + 后台刷新”：先返回 Room 里的缓存（快），同时发起网络请求（network request）；网络成功后写入 Room，Room 的 LiveData/Flow 自动把新数据推给 UI；网络失败则继续用缓存并提示。这样应用离线也能用，在线时保持更新。
+课件给出的速度排序是：LiveData 最快（内存），Room 较慢（磁盘），网络最慢（远程）。Repository 的职责就是协调这三层，决定缓存的有效期、失效策略、错误回退。常见缓存算法有 LRU（最近最少使用）与 FRU（最不常使用）。
+优点：分离关注点，ViewModel 变薄；数据源（data source）可替换（测试时用假 Repository）；离线优先；单一数据源，避免多处重复请求。缺点：多一层抽象，简单应用可能过度设计；缓存一致性需要额外处理。
+例子：颜色应用启动时 Repository 先读 Room 显示缓存，再请求后端更新；BMI 应用把用户资料存 SharedPreferences、历史记录存 Room，Repository 统一对外提供。
+考试提示：Repository 属于数据层（data layer），ViewModel 属于表现层（presentation layer）；它的核心词是“抽象数据源、缓存、单一可信源（single source of truth）”。
+第八章　高级 UI（Chapter 8  Advanced UI）
+这一章有两个重点：ViewBinding/DataBinding 如何减少 findViewById 与手动更新；RecyclerView 如何复用（reuse）视图、如何处理复杂列表。多媒体与图形部分课件明确不考，只需知道概念。
+Q45　ViewBinding 如何工作？它解决了什么问题？
+传统写法用 findViewById 按 id 找控件（widget）：每个控件都要声明、查找、做类型转换，id 写错或布局（layout）里没有该控件，只能在运行时崩。布局变化后代码容易失配。
+ViewBinding 在编译期为每个布局 XML 生成一个绑定类（例如 activity_main.xml 生成 ActivityMainBinding）。开启方式是模块级 build.gradle 里 buildFeatures { viewBinding true }。使用时 ActivityMainBinding.inflate(layoutInflater)，通过 binding.bmiMsgTextView 直接访问控件；Fragment 里用 inflate + binding.root，并在 onDestroyView 置空。
+优点：类型安全（控件类型在编译期确定）、空安全（只有布局里存在的控件才有字段）、不用 findViewById、布局 id 变更会在编译期报错。它只做“视图绑定（view binding）”，不处理数据与 UI 的自动同步。
+局限：只绑定视图，不含数据；include 的布局需要单独生成绑定；merge 标签不能直接 inflate。它适合大多数项目，尤其是只需要替代 findViewById 的场景。
+Q46　DataBinding 如何工作？单向与双向有什么区别？
+DataBinding 比 ViewBinding 更进一步：它把数据对象直接绑定到布局，数据变化时自动更新 UI。开启 buildFeatures { dataBinding true } 后，布局要用 <layout> 根标签包住，里面写 <data><variable name="user" type="..."/></data>，控件属性用 @{user.name} 绑定。
+单向绑定（one-way binding） @{} 是“数据 → UI”：ViewModel 里的数据变化，UI 自动刷新；用户输入不会自动写回数据。双向绑定（two-way binding） @={} 是“数据 ↔ UI”：用户输入也会写回数据对象。双向适合表单，但会让数据流变成双向，和 MVI 的单向数据流（unidirectional data flow）冲突，要谨慎。
+配合 MVVM 时，布局里声明 variable 指向 ViewModel，binding.setLifecycleOwner(this) 让绑定感知生命周期（lifecycle），binding.viewModel = viewModel。可选 ObservableField、LiveData 作为可观察字段。DataBinding 还支持表达式、import、null 安全。
+代价：编译器（compiler）要处理布局表达式，构建（build）变慢；错误信息不如纯代码直观；过度使用会把逻辑塞进 XML。简单项目用 ViewBinding 就够，只有在需要“数据自动刷新 UI”时才上 DataBinding。
+Q47　ViewBinding 与 DataBinding 如何选择？
+表 8-1　ViewBinding 与 DataBinding 对比
+维度
+ | ViewBinding
+ | DataBinding
+ | 主要作用
+ | 替代 findViewById，类型/空安全访问视图
+ | 数据与 UI 绑定，自动刷新
+ | 布局要求
+ | 普通 XML
+ | 必须用 <layout> 包裹
+ | 数据绑定（data binding）
+ | 不支持
+ | 支持单向 @{}、双向 @={}
+ | 构建成本
+ | 低
+ | 较高（表达式处理）
+ | 适用
+ | 大多数项目、简单页面
+ | MVVM、表单、数据驱动 UI
+ | 选择原则：只需要找控件，用 ViewBinding；需要把 ViewModel 的数据自动映射到界面，用 DataBinding；两者可以同时开启。不要为了“用上 DataBinding”而把简单页面复杂化。
+Q48　RecyclerView 如何复用视图？三个必须重写的方法是什么？
+RecyclerView 是 ListView 的替代品，用于展示大量同构或异构条目（RecyclerView is the replacement for ListView, used to display large sets of homogeneous or heterogeneous items）。它把“布局”和“回收”分开：LayoutManager 决定排列方式（LinearLayoutManager、GridLayoutManager、StaggeredGridLayoutManager），Adapter 负责把数据绑定到 ViewHolder，RecyclerView 负责回收与复用。
+三个必须重写的方法是：onCreateViewHolder(parent, viewType) 创建 ViewHolder，通常在这里 inflate 条目布局；onBindViewHolder(holder, position) 把第 position 条数据绑定到 holder；getItemCount() 返回条目数量。
+复用机制像一个“自动售货机”：屏幕只保留可见的少量 ViewHolder；滑出屏幕的 View 被回收进池子；新条目进入屏幕时，从池子里取出旧 View，重新绑定新数据，而不是重新 inflate。这样即使有上千条数据，也只创建十几个 View，滚动才流畅。
+其他能力：setLayoutManager 设置布局；addItemDecoration 加分割线；ItemAnimator 做增删动画；setHasFixedSize(true) 在尺寸固定时优化；notifyDataSetChanged 会全量刷新，应优先用 DiffUtil 或 ListAdapter。
+例子：100 个数字的列表、微信朋友圈、商品列表。课件的比喻是“每天卖 1000 个商品，不需要 1000 台售货机，只需要几台反复补货”。
+Q49　ListAdapter、DiffUtil、多类型列表如何工作？
+直接调用 notifyDataSetChanged 会让 RecyclerView 重新绑定所有可见条目，浪费性能，还会丢失动画。ListAdapter 把“比较新旧列表”的工作交给 DiffUtil，在后台线程计算差异，只刷新变化的条目。
+DiffUtil.ItemCallback 有两个必须实现的方法：areItemsTheSame 判断两个对象是否是同一条目（通常比较 id）；areContentsTheSame 判断同一条目的内容是否相同（比较字段）。前者决定“是否同一个”，后者决定“要不要重绘”。例子：小红书关注列表里两个用户头像、昵称都一样，但 id 不同，areItemsTheSame 返回 false，必须当成两条。
+多类型列表需要重写 getItemViewType(position)，在 onCreateViewHolder 里按 viewType 创建不同 ViewHolder，在 onBindViewHolder 里按类型绑定。常见场景是“标题 + 内容 + 广告 + 加载更多”。
+GridLayoutManager 支持列数、跨度、SpanSizeLookup（让某个条目跨多列）。StaggeredGridLayoutManager 适合瀑布流。item 的宽度用 match_parent 或 0dp，间距用 ItemDecoration 或 margin。
+考试提示：RecyclerView 的三个方法、复用机制、DiffUtil 两个回调（callback）是高频考点；不要把它说成“ListView 的升级版”就结束，要讲“回收池（recycling pool） + ViewHolder + 按需绑定”。
+Q50　多媒体、图形与动画需要掌握到什么程度？
+课件明确标注：多媒体与图形部分不进入期末考试。这里只留一页概念，避免完全陌生。
+多媒体：MediaPlayer 可以播放音频与视频，状态机包括 Idle、Prepared、Started、Paused、Stopped、Completed；Camera1 已废弃，Camera2 更底层，CameraX 是推荐的易用封装。T09 的图片加载属于网络图片，不是多媒体播放。
+图形：Drawable 是可绘制对象（drawable，如 Bitmap、Shape、Color、Layer-list）；Canvas 提供 drawLine、drawCircle、drawRect 等绘制方法；Paint 决定颜色、粗细、样式；自定义 View 重写 onDraw 绘制。动画分三类：View Animation（补间）、Drawable Animation（帧动画）、Property Animation（属性动画，推荐）。
+复习策略：记住“MediaPlayer 播媒体、CameraX 拍照、Canvas+Paint 自绘、属性动画改属性”即可。把时间留给生命周期、架构（architecture）、存储与 RecyclerView。
+第九章　综合选型与对比（Chapter 9  Comprehensive Selection and Comparison）
+这一章不再引入新知识，而是把前面分散的机制放进同一张表，训练“看到场景就能选型（selection）”的能力。理论考试的最后一道简答或场景题，往往就考这种横向比较。
+Q51　十组高频对比如何一句话说清？
+表 9-1　十组高频对比
+对比组
+ | 核心区别
+ | 选型结论
+ | Intent vs Broadcast vs ContentProvider vs Bound Service
+ | 消息/广播/共享数据/长期绑定
+ | 跳转用 Intent，通知用 Broadcast，共享数据用 Provider，双向调用用 Bound Service
+ | SharedPreferences vs File vs Room
+ | 键值/大块/结构化
+ | 少量配置用 SP，大文件用 File，结构化查询用 Room
+ | MVP vs MVVM vs MVI
+ | 双向/观察/单向状态
+ | 小项目 MVP，中大型 MVVM，复杂状态 MVI
+ | Thread vs Handler vs Executor vs Coroutine
+ | 底层线程/消息/线程池（thread pool）/轻量并发
+ | 简单任务 Thread，切线程 Handler，池化 Executor，现代首选 Coroutine
+ | ViewBinding vs DataBinding
+ | 只绑视图/数据自动绑定
+ | 找控件（widget）用 ViewBinding，数据驱动用 DataBinding
+ | 内部 vs 外部存储（external storage）
+ | 私有/可共享
+ | 私有数据内部，媒体共享 MediaStore
+ | 静态 vs 动态 Fragment
+ | 固定/运行时替换
+ | 固定双栏静态，多页切换动态
+ | dp vs px vs sp
+ | 密度无关/物理像素/字体缩放
+ | 布局尺寸（layout dimensions）用 dp，文字 sp，px 尽量不用
+ | Started vs Bound Service
+ | 一直运行/连接交互
+ | 后台任务 started，双向控制 bound
+ | RecyclerView vs ListView
+ | 强制 ViewHolder/旧式
+ | 新项目一律 RecyclerView
+ | 这张表建议遮住右列自测：看到左列，能否在 10 秒内说出核心区别与选型结论。能，就说明横向比较过关了。
+Q52　“机制—原理—场景”答题模板与常见失分点
+模板分四句：第一句定义（它是什么）；第二句机制（它如何工作，2 至 3 个关键步骤）；第三句场景（什么时候用它，给一个具体例子）；第四句取舍（为什么不用另一个，可选）。以 Intent 为例：“Intent 是组件间传递消息的对象；它携带 action、data、extras，显式指定目标或由系统按 intent-filter 匹配；应用内跳转用显式，调用浏览器/分享用隐式；相比直接调用，它解耦但带来匹配失败与安全风险。”
+常见失分点有五个。第一，只列名词不解释机制，例如只写“用 SharedPreferences、File、SQLite”就结束。第二，例子与机制不匹配，例如说“用 ContentProvider 存本地设置”。第三，混淆应用内与应用间，例如把 Activity/Fragment 的接口回调（callback）说成“应用间通信（inter-app communication）”。第四，混淆生命周期（lifecycle）状态，例如把“可见但无焦点”说成 Stopped。第五，绝对化，例如“MVVM 是最好的架构（architecture）”“ViewModel 可以永久保存数据”。
+如果题目有分值，按“机制 50%、例子 30%、取舍 20%”分配篇幅：先保证机制完整，再补例子，最后用一句话收束。不要在一个机制上写太多，导致其他机制没时间。
+本册到这里结束。建议配合第三册的模拟题与自测题使用：先合上书做一遍，再对照答案回到对应章节补漏。

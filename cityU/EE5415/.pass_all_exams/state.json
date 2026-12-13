@@ -13,9 +13,9 @@
     "errors": 0,
     "stubborn": 0,
     "cards": 0,
-    "materials": 16
+    "materials": 17
   },
-  "next_action": "今晚速查练习第 1 轮：按 02_知识框架与速查索引.md §3 预测题清单出题，计时翻打印材料（目标单题 <60s），错漏记 errors.jsonl；明天白天第 2 轮升级为口头英文作答+翻书补全，并实操一次 60209978_Q1.md 上传命名",
+  "next_action": "今晚速查练习第 1 轮（主力材料=05_考点问答全集.md）：出题→在 05 定位条目计时（目标 <60s），错漏记 errors.jsonl；明天白天第 2 轮口头英文作答+补全，并实操一次 60209978_Q1.md 命名上传；打印三件套 05+02+03",
   "points": {
     "P1": {"topic": "Android 平台与软件栈（四层、DEX/ART、APK）", "formula": "Linux Kernel → Native Libs+ART → Java API Framework → System Apps；Java/Kotlin→JVM字节码→DEX→ART(AOT+JIT)；APK=dex+res+native libs，须签名", "source": "L01 p26-48", "priority": "medium", "type": "concept", "status": "pending"},
     "P2": {"topic": "四大 App Components 总览", "formula": "Activity(单屏UI) / Service(后台无UI) / Broadcast Receiver(订阅广播) / Content Provider(跨app共享数据)", "source": "L02 p51", "priority": "medium", "type": "concept", "status": "pending"},
@@ -64,6 +64,7 @@
     {"id": "M13", "path": "extracted_texts/2026_EE5415_L09_Thread.txt", "source": "L09 讲义提取文本"},
     {"id": "M14", "path": "extracted_texts/2026_EE5415_Storage.txt", "source": "Storage 讲义提取文本"},
     {"id": "M15", "path": "extracted_texts/EE5415_RecycleView.txt", "source": "RecyclerView 讲义提取文本"},
-    {"id": "M16", "path": "期末考试/04_前端视角知识框架.md", "source": "前端套路视角的全课程知识框架+每份PPT内容清单"}
+    {"id": "M16", "path": "期末考试/04_前端视角知识框架.md", "source": "前端套路视角的全课程知识框架+每份PPT内容清单"},
+    {"id": "M17", "path": "期末考试/05_考点问答全集.md", "source": "考点问答全集：英文回答+Kotlin代码+页码锚点+目录，打印主力"}
   ]
 }

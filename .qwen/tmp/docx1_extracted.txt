@@ -1,0 +1,132 @@
+EE5415 理论复习提纲（一）z
+平台与工程基础｜依据 2026 年课件 L01《Introduction》与 T01《Android 开发环境》整理
+第一章　平台与工程基础（Chapter 1  Platform and Engineering Foundations）
+本册只处理一个主题：Android 平台本身与开发工具链。内容对应 L01《Introduction》与 T01《Android 开发环境》，不涉及界面、组件、存储等后续章节，便于单独装订、单独复习。
+复习时不必把它当成历史课。考试真正会用到的是三件事：软件栈（software stack）如何分层、代码从源文件走到机器码（machine code）的路径、APK 由什么组成。版本历史只需记住几个关键节点，用来解释某个机制为什么存在。
+Q1　Android 是什么？它的软件栈分几层？
+简化回答：Android 是一个面向智能手机的、基于 Linux 的操作系统，同时支持平板、手表、电视、车载等设备。完整回答：Android 是一个软件栈，由操作系统、中间件和关键应用三部分组成（Android is a software stack composed of an operating system, middleware and key applications）。所谓“分层”，就是把这三部分再按职责拆细。
+课件给出的经典分层自上而下是：系统应用（system apps）、Java API Framework、Native C/C++ 库与 Android Runtime、Linux 内核。上层依赖下层，下层对上层隐藏实现细节。
+表 1-1　Android 软件栈的五个层次
+层次
+ | 主要组成
+ | 职责
+ | 系统应用
+ | Home、Contacts、Phone、Browser、Email 等
+ | 随系统出厂的核心应用；可用第三方应用替换
+ | Java API Framework
+ | ActivityManager、WindowManager、View System、ContentProvider、PackageManager、ResourceManager、NotificationManager、TelephonyManager
+ | 封装运行时与原生库（native libraries），向开发者提供高层 API
+ | Native C/C++ 库
+ | Bionic libc、Surface Manager、Media Framework、WebKit、OpenGL、SGL、SQLite、SSL、FreeType
+ | 提供图形、媒体、数据库、浏览器引擎等底层能力
+ | Android Runtime
+ | 核心库（java.*、javax.*、android.*、org.*、junit.*）与 Dalvik/ART 虚拟机（virtual machine）
+ | 执行 DEX 字节码（bytecode），提供 Java 语言运行时支持
+ | Linux 内核
+ | 显示、摄像头、闪存、Binder、键盘、WiFi、音频、电源等驱动；安全、内存与进程管理、文件与网络 I/O
+ | 管理硬件与系统资源，是整座栈的地基
+ | Linux 内核层除了标准 Linux 的驱动、安全、内存与进程管理、文件和网络 I/O，还包含 Android 特有的电源管理、共享内存、低内存杀手（low memory killer）和 Binder 进程间通信（inter-process communication）。Binder 很关键，后面 Service、ContentProvider 的跨进程（cross-process）能力都建立在它之上。
+Native 库层解决“用什么实现”的问题：Bionic 是为 Android 优化的 libc；Surface Manager 管理应用窗口；Media Framework 处理音视频；WebKit 负责 HTML 渲染；OpenGL 负责图形；SQLite 是关系型数据库（relational database）引擎；SSL 负责加密通信。
+Android Runtime 由核心库和虚拟机组成。核心库重新实现或封装了大部分 Java SE API，并加入 Android 自定义 API（android.*）；虚拟机负责执行 DEX。Android 5.0 起默认使用 ART，之前是 Dalvik。
+Java API Framework 常被误解为“只能用 Java”。它其实是 Android API 框架，Kotlin 代码同样调用这一层。ActivityManager 管理应用生命周期（lifecycle）与导航（navigation）栈，WindowManager 管理窗口，View System 提供按钮、文本框等 UI 元素，ResourceManager 管理字符串、图片和布局（layout），ContentProvider 负责应用间数据共享。
+系统应用层是最容易被忽视的一层。Home 是主屏幕，Contacts 是联系人数据库，Phone 负责拨号，Browser 浏览网页，Email 读写邮件。课件特别强调：这些应用“没有什么特殊”，你完全可以写一个替换它们。
+记忆时可以压成一句话：应用在上，框架居中，库与运行时托底，内核在最下。考试若问“某一层负责什么”，先定位它离用户近还是离硬件近，再展开两三个具体组件即可。
+Q2　AOSP、厂商定制与 GMS 是什么关系？
+课件给出的等式是：Android = AOSP + 厂商特定组件 + 服务生态（service ecosystem）。理解这个等式，就能回答“为什么不同品牌的 Android 不一样”以及“GMS 到底在哪一层”。
+AOSP（Android Open Source Project）是 Android 软件栈的基础，提供核心操作系统（operating system）、框架、运行时和系统服务，代码开源（open source）。它定义了 Android“最小可用”的样子，但不等于一台真实设备上的全部 Android。
+厂商与硬件组件负责设备差异化：硬件驱动、HAL、专有组件（例如厂商的 AI 服务）、以及用户直接看到的 UI，如 One UI、MIUI、ColorOS。这部分通常不开源。课件用一条链路概括硬件进入 Android 的过程：新硬件 → 驱动 → HAL → Framework/API → 应用。
+服务生态由 Google 或设备厂商提供，包括应用商店、地图、账号、推送、定位、认证等。GMS（Google Mobile Services）就属于这一块：它包含 Play Store、Maps 等核心 Google 应用，以及 Google Play Services 提供的一整套 API。GMS 不属于 AOSP，也不在 Linux 内核或原生库层，而是位于应用与服务生态层。
+因此，“Android 是开源的”与“你买到的手机是开源的”是两句话。AOSP 开源，厂商的驱动、HAL、UI 和 Google 的 GMS 都可能是闭源的。课件甚至提醒：真实设备不是“AOSP 加一点东西”，厂商可能在整个软件栈上做扩展，例如小米 HyperOS、OPPO ColorOS 的性能优化就横跨内核到框架。
+考试提示：如果题目问“GMS Framework 位于哪一层”，正确思路是把它拆成两部分——Play Store、Maps 是应用，Play Services 是对外提供 API 的服务组件；整体属于应用/服务生态，而不是 AOSP 的 Java API Framework。
+Q3　Java/Kotlin 代码如何变成机器码？ART、AOT、JIT 如何分工？
+Android 支持 Java 与 Kotlin 两种主语言，它们都是 JVM 语言。Java 经 javac 编译为 JVM 字节码，Kotlin 经 kotlinc 编译为 JVM 字节码；随后两者都交给 DEX 编译器（compiler），转换成 Dalvik Executable（.dex）格式。DEX 是为移动设备优化过的字节码格式，目标是尽量小的内存占用。
+注意两个“不是”：JVM 字节码不是机器码；DEX 也不是机器码（JVM bytecode is not machine code, and DEX is not machine code either）。DEX 仍然需要虚拟机在设备上解释、编译或提前编译，最终才变成对应芯片的机器码（例如骁龙、天玑各自的指令集）。
+完整的构建（build）链路可以分成四段：资源编译（布局、图片、字符串打成二进制资源）、代码编译（javac/kotlinc 产出 JVM 字节码）、DEX 转换（dex 编译器产出 .dex）、打包与签名（与清单、原生库一起打成 APK，对齐后签名）。ProGuard 或更新的 R8 会在其中做压缩与混淆（obfuscation），让字节码更难反编译、体积更小。
+表 1-2　从源码到可执行代码的关键阶段
+阶段
+ | 输入
+ | 输出
+ | 说明
+ | 源码编译
+ | .java / .kt
+ | JVM 字节码
+ | javac / kotlinc
+ | DEX 转换
+ | JVM 字节码
+ | classes.dex
+ | DEX 编译器；面向低内存优化
+ | 打包
+ | DEX、资源、原生库、Manifest
+ | 未签名 APK
+ | aapt/打包工具
+ | 签名
+ | 未签名 APK
+ | 可安装 APK
+ | debug 或 release 证书
+ | 运行
+ | DEX
+ | 机器码
+ | Dalvik/ART 解释、JIT 或 AOT
+ | 运行时这一段是考试最容易混的地方。Dalvik 虚拟机（Android 4.4 及以前）在安装时采用纯 JIT（Just-In-Time）编译：代码在真正执行到的时候才翻译成机器码。ART 虚拟机（Android 5.0、API 21 起）采用 AOT（Ahead-Of-Time）加 JIT 的混合模式：Android 5 和 6 会在安装时把全部 DEX 翻译成机器码；从 Android 7 起，安装时只翻译少量关键代码，其余留到运行时按需编译。
+机器码并不是“安装一次就固定”。系统会收集用户行为形成 profile，在后台按 profile 重新编译热点代码（Profile-Guided Compilation，离线）；应用使用过程中，频繁执行的“热”代码也可能被实时 JIT 编译。是否编译、编译多少，不只看性能，还要看电量、内存等状态。
+这套机制解释了为什么同一个 APK 在不同芯片、不同系统版本上的启动速度和流畅度会不同：DEX 相同，但落到机器码的时机与策略不同。
+考试提示：三个常见错误说法要能纠正——“Java 字节码就是机器码”（错，中间还有 DEX 与虚拟机）、“DEX 由 CPU 直接执行”（错，需 Dalvik/ART）、“ART 只在安装时编译”（错，Android 7 起以运行时编译为主）。
+Q4　APK 由什么组成？Android Studio 与 AVD 在开发中扮演什么角色？
+APK 是 Android 的安装包，本质是一个压缩包。课件给出的组成是：.dex 文件、资源（resources，含编译后的 .arsc 与未编译资源）、原生库（Native Libs），再加上 AndroidManifest.xml 与 assets 等。APK 必须签名才能安装；不同应用市场还有各自的政策（An APK must be signed before installation, and each app store has its own policies）。
+签名分 debug 与 release。开发阶段 Android Studio 自动用 debug 证书签名，方便反复安装；发布时必须用 release keystore 签名，并妥善保管密钥。签名不仅用于身份识别，也保证包在分发后未被篡改。
+Android Studio 是 2014 年 12 月起 Android 官方推荐的 IDE，基于 JetBrains 的 IntelliJ IDEA 社区版。它的核心是智能代码编辑器，支持补全、重构、代码分析；同时集成 SDK 管理器、模拟器（emulator，AVD）、布局编辑器、Device File Explorer 和 Gradle 构建系统。T01 的“My Calendar”实验就是用它完成：新建 Empty Activity、设置包名与最低 API、创建 AVD、运行应用。
+AVD（Android Virtual Device）是预配置的模拟器镜像。优点是无需真机、硬件可重新配置；缺点是可能很慢、部分功能不可用（例如 Bluetooth 与 USB 连接），而且模拟器上的性能与用户体验可能具有误导性。真机测试仍然是必要的。
+表 1-3　Android 项目的常见目录与职责
+路径
+ | 内容
+ | 作用
+ | app/manifests/AndroidManifest.xml
+ | 组件、权限、特性、最低/目标 SDK
+ | 应用配置与系统入口
+ | app/java 或 app/kotlin
+ | MainActivity 等源码
+ | 业务逻辑与界面控制
+ | app/res/layout
+ | activity_main.xml 等
+ | 界面布局
+ | app/res/drawable、mipmap
+ | 图片、图标
+ | 图形资源
+ | app/res/values
+ | strings.xml、colors.xml、styles.xml
+ | 字符串、颜色、样式
+ | app/res/raw、menu
+ | 原始文件、菜单 XML
+ | 只读资源与菜单
+ | build.gradle（Project/Module）
+ | 插件、仓库、依赖、SDK 版本
+ | 构建配置
+ | build/outputs/apk
+ | *.apk
+ | 构建产物
+ | 项目结构（project structure）回答的是一个很实际的问题：每个文件应该放在哪里。Manifest 声明组件与权限；Java/Kotlin 目录放行为代码；res 放界面、图片与可复用值（reusable values）；Gradle 配置构建与依赖。R.java 是资源与代码之间的桥梁，为 res 中的每个资源生成静态整数引用，代码里用 R.layout.xxx、R.string.xxx 访问。
+考试提示：如果题目问“APK 里有什么”，不要只答“代码”。要同时提到 DEX、资源、原生库、Manifest 和签名。如果问“为什么需要 AVD”，答“无需真机、可配置不同屏幕与 API 级别”，同时补一句它的局限。
+本章速记（Chapter Summary）
+表 1-4　平台与工程基础速记
+主题
+ | 一句话结论
+ | 软件栈（software stack）
+ | 应用—框架—库/运行时—内核；上层依赖下层，下层隐藏细节
+ | AOSP
+ | 开源（open source）的 Android 基础；真实设备还要加厂商组件与服务生态（service ecosystem）
+ | GMS
+ | Google 的应用与 Play Services，属于应用/服务生态，不在 AOSP
+ | 编译链路
+ | Java/Kotlin → JVM 字节码（bytecode） → DEX →（Dalvik/ART）→ 机器码（machine code）
+ | Dalvik vs ART
+ | Dalvik 以 JIT 为主；ART 是 AOT + JIT，Android 7 起安装时只做少量 AOT
+ | APK
+ | DEX + 资源 + 原生库（native libraries） + Manifest，必须签名（signing）
+ | 工具链
+ | Android Studio（IntelliJ 社区版）+ SDK + AVD + Gradle
+ | 易错点一：把“开源”等同于“整机开源”。AOSP 开源，厂商驱动、HAL、UI 与 GMS 可能闭源。
+易错点二：把 DEX 当成机器码。DEX 仍需 Dalvik/ART 处理。
+易错点三：认为 ART 只在安装时编译。Android 7 起以运行时编译为主，且会按 profile 持续优化。
+易错点四：忘记 APK 必须签名，或分不清 debug 与 release 证书。
+易错点五：把 GMS 放进 Linux 内核或原生库层。它属于应用与服务生态。
+本册对应第三册自测题第 1 至 4 题。做完自测后，如果能用三句话分别解释“软件栈分层”“DEX 到机器码”“APK 组成”，这一册就可以收尾。

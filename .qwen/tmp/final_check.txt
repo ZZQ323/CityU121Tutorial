@@ -1,0 +1,62 @@
+认证协议答题框架.md
+  D1 counts: 条目=9 ②=9 ③=9 ④=9 ⑤=9 (①=9) equal=True
+  D1 tags: 【考过】=6 【很可能考】=3 sum=9 ==条目:True
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=110 很可能考min=124 ok=True
+  D3: cheatsheet汇总=2 对照=4 真题覆盖=3
+块模式答题框架.md
+  D1 counts: 条目=13 ②=13 ③=13 ④=13 ⑤=13 (①=13) equal=True
+  D1 tags: 【考过】=13 【很可能考】=0 sum=13 ==条目:True
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=186 很可能考min=- ok=n/a
+  D3: cheatsheet汇总=2 对照=4 真题覆盖=3
+网络协议安全答题框架.md
+  D1 counts: 条目=14 ②=14 ③=14 ④=14 ⑤=14 (①=14) equal=True
+  D1 tags: 【考过】=13 【很可能考】=1 sum=14 ==条目:True
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=206 很可能考min=220 ok=True
+  D3: cheatsheet汇总=2 对照=2 真题覆盖=4
+计算机安全答题框架.md
+  D1 counts: 条目=13 ②=13 ③=13 ④=13 ⑤=13 (①=13) equal=True
+  D1 tags: 【考过】=12 【很可能考】=1 sum=13 ==条目:True
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=171 很可能考min=185 ok=True
+  D3: cheatsheet汇总=2 对照=3 真题覆盖=4
+密钥管理答题框架.md
+  D1 counts: 条目=15 ②=15 ③=15 ④=15 ⑤=15 (①=15) equal=True
+  D1 tags: 【考过】=12 【很可能考】=3 sum=15 ==条目:True
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=200 很可能考min=214 ok=True
+  D3: cheatsheet汇总=2 对照=3 真题覆盖=4
+无线与计算扫尾答题框架.md
+  D1 counts: 条目=19 ②=19 ③=19 ④=19 ⑤=19 (①=19) equal=True
+  D1 tags: 【考过】=5 【很可能考】=3 sum=8 ==条目:False
+  D2 zero-match(考过①无引文)=0 []
+  D2 order: 考过max=248 很可能考min=66 ok=False
+  D3: cheatsheet汇总=2 对照=2 真题覆盖=1
+
+D4 batch6 entries 5/8/9/10/12/13/14/19:
+  [条目 5] L64 heading=### 条目 5 · 3G 修了 GSM 什么（六条）【背英文短语】
+     quote=True bold_in_quote=True
+     **① 考过**：【很可能考】真题未直接出过大题（姊妹题 0809 Q7c / 0910 Q9c 考共同目标，见条目 6）；L9 slide 55 讲义原话："3G fixes known GSM security problems — **Mutual authentication**; **Keys (encryption/integrity) cannot be reused**; **Triples cannot be replayed**; **Strong encryption algorithm (AES)**; **Message authentication**; **Encryption extended to base station controller**."（六条即答案骨架）
+  [条目 8] L102 heading=### 条目 8 · WEP 是怎么破的【懂】
+     quote=True bold_in_quote=True
+     **① 考过**：【很可能考】1011 Q1(b) 以计算题形式考过（见条目 9）；「描述 weakness」未直接出过真题——L9 slide 62 讲义原话："**2001: WEP was broken.** Attacking Principles: The first byte of an encrypted message is always equal to **0xAA**. Hence the first byte of key sequence is always obtainable. For some special pattern of the 24-bit IV, one can deduce **one byte of the secret key at one time**. When enough IVs and ciphertexts have been collected, all bytes of the secret key can be obtained. … **Static key (difficult to update), weak linear (CRC) integrity**."
+  [条目 9] L114 heading=### 条目 9 · IV 重用计算题【练熟】
+     quote=True bold_in_quote=True
+     **① 考过**：【考过】1011 Q1(b) — "Suppose in a particular implementation of 802.11 WEP, the three-byte initialization vector (IV) increases by 1 each time after encrypting one packet. Hence for every 2^24 packets, the IV value will wrap around. Suppose the **first packet and the 2^24+1-th packet are encrypted under the same key sequence** (and the same IV value). Let C′ and C″ be the corresponding ciphertexts and M′ and M″ be the corresponding messages. Given C′=11001011, C″=01100101, M′=10101010, **compute M″**."；12-13 批⑥ Q6 换数原样考过。
+  [条目 10] L127 heading=### 条目 10 · WEP / WPA / WPA2 基本差异【背表】
+     quote=True bold_in_quote=True
+     **① 考过**：【很可能考】L9 slide 58 讲义原话："For WLAN security **all I want you to study is the basic differences between WEP, WPA and WPA2**. So read through the slides and make your own short summary of the different modes and their differences."（未直接出过真题，讲义定调必覆盖）
+  [条目 12] L153 heading=### 条目 12 · fixed plaintexts【懂 + 背 9】
+     quote=True bold_in_quote=True
+     **① 考过**：【考过】1011 Q4(e) — "Consider an RSA system with **p=7, q=11** and the public modulus n = pq. There are some messages M such that **M^e ≡ M (mod n)**. They are called **fixed plaintext**. **Find four of them.** Note that each of the messages should be a positive nonzero integer smaller than n."；f20 同族（RSA 特殊考点合出一题）。
+  [条目 13] L165 heading=### 条目 13 · 签名碰撞【懂一行】
+     quote=True bold_in_quote=True
+     **① 考过**：【考过】f20 卷（题面未存档，手写解答在档）— 问 RSA textbook 签名（**n = 77**）下与 **m = 99** 产生**同一签名**的另一个消息；手写解答原句："**any message m = 99 + k·77** (for integer k) will produce the **same signature**, because **RSA works mod n** — signing 99 or 22 gives the same signature value."
+  [条目 14] L177 heading=### 条目 14 · 小 e 短消息【懂】
+     quote=True bold_in_quote=True
+     **① 考过**：【考过】1011 Q7(a)(2) — "For efficiency, suppose **e is set to 3**. If all the messages to be encrypted using this public key are **at most 40 bytes (or 320 bits) long**, **explain why this RSA cryptosystem is insecure**."（⚠️ 12-12 版此条出处误标为 0809 Q2c，12-13 校对纠错：小 e 短消息真题实为 1011 Q7(a)(2)；0809 Q2(c) 是模逆计算题。）
+  [条目 19] L246 heading=### 条目 19 · perfect secrecy vs computational security【懂】
+     quote=True bold_in_quote=True
+     **① 考过**：【考过】MT2025 Q5(b)（期中原题）— "**Perfect secrecy means that encryption method is secure because attackers cannot practically find the plaintext with the computing resources they have available today.**" — True or False?（答 False：这句描述的是 computational security；perfect secrecy 是**无限算力**下也不泄露。）期末换数复测保留（12-13 批⑥ Q11 出过、未答）。
