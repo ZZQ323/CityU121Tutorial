@@ -1,1 +1,60 @@
-格式OK。但你想枚举题目，你可以直接摘抄“题干”过来，然后加深一下审题的关键词，而不是 “0910 Q9d” 这样。大致满意，但你在改的过程中要注意这个历届题目的覆盖度，优先解决考过的，没考过的出了就给了（时间有限），很可能的考的可以放在考过的后面，逻辑是这么个逻辑。
+答题框架这个格式看得我心梗，是没有回车键是吗？人能阅读舒服的格式类似这种，不是全部黏在一起的东西 —— 形式影响理解，我希望你能明白。
+### 条目 1 · 密码文件八法判定【背】🔴
+
+**一、考过**：
+- 【考过】1314 Q1(b) — "In a system, each user has an entry in the system's password file: (y, s) where y is computed as follows and s is a salt. 
+  - i. y = H(password, s) where H is SHA-1; 
+  - ii. y = **H(s, password) ⊕ password**; 
+  - iii. y = H(s) ⊕ H(password); 
+  - iv. y = E(s, password) where E is AES and **the first input of E is the key**; 
+  - v. y = E(password, s); 
+  - vi. y = E(s, H(password)); 
+  - vii. y = MAC(s, password) where MAC is HMAC and **the first input of MAC is the key**; 
+  - viii. y = MAC(password, s). 
+  - **List which of the methods above are secure against (precomputed) dictionary attack.** Assume that s is 40 bits long and randomly chosen."；
+- 0910 Q8(d) 其 2 为 **y = H(s) ⊕ password**（1314 的 ii 是 H(s, password) ⊕ password）；
+- 0809 Q5(b) 变体 — "(s, y) is stored where s is a salt and y = h(password, s). 
+- If h is changed to MAC… **determine if the system will remain secure** or not."（⚠️ 0809 记号 MAC(M, K) 是**消息在前**，先读题干的记号定义）
+
+---
+
+
+**二、 可抄英文答案**：判定三问：
+1. **s 能不能被剥掉**（s 当可逆运算 E 的 key → 直接解密剥壳；H(s) 被异或 → 直接 XOR 掉）？
+2. **剥掉后剩下什么**（无盐 password 或无盐 H(password) → 通用预计算表可跨用户复用）？
+3. **剥不掉 → 只能 per-user 重算 → 安全**。
+
+- 0910 Q8(d) verdicts: **insecure: 2, 3, 4, 6; secure: 1, 5, 7, 8**. 
+  - Reasons — 
+      - 2: password = y ⊕ H(s) (s public → direct recovery); 
+      - 3: y ⊕ H(s) = H(password) → generic table on the unsalted hash; 
+      - 4: D_s(y) = password; 
+      - 6: D_s(y) = H(password) → generic table. 
+  - Secure: 
+    - 1 (standard salted hash), 
+    - 5 (password is the key — testing a guess needs E_p(s) per user), 
+    - 7, 8 (MAC has no inverse — s as key cannot be stripped like E(s,·)).
+- 1314 Q1(b) verdicts: **insecure: iii, iv, vi; secure: i, ii, v, vii, viii** — the only difference is 
+  - **ii. y = H(s, password) ⊕ password is SECURE**: s sits *inside* the one-way hash (forcing per-user recomputation); 
+  - the XOR partner is the password, not s, so there is nothing to strip.
+- 0809 Q5(b): **Yes, remains secure** — the salt becomes the MAC key; 
+  - a MAC has no inverse, so the attacker cannot strip it as with E(s, password); 
+  - since s is random per user, any dictionary must be recomputed per user (equivalent to a salted hash).
+
+---
+
+
+**三、为什么**：
+salt 不保密，只逼攻击者为每个用户重算。原话："**The salt s is not secret**"、"**Attacker must recompute dictionary hashes for** [each user]"
+E 与 MAC 的一线之隔：E 有逆 D（s 当 key 就能剥壳），MAC 不可逆。
+
+
+**四、背 or 懂**：背三问 + 两套判定（0910: 2/3/4/6 ❌；1314: iii/iv/vi ❌、ii ✅）。
+
+**五、cheatsheet**：
+- `8-methods: strip test — s as E-key → D_s(y)=pw ❌;` 
+- `H(s) XORed → cancel ❌;` 
+- `else s inside one-way mix ✅. 0910: ✗{2,3,4,6};` 
+- `1314: ✗{iii,iv,vi}, ii H(s,pw)⊕pw ✓;` 
+- `MAC key= salt ✅ one-way; read notation first!`
+；迭代这些格式 D:\Projects\one2oneTutorial\cityU\CS5285\QuestionTypes
