@@ -1,0 +1,31 @@
+Additional Questions for Practice
+
+You can get feedback and the answers if you make a serious attempt at answering the questions, and
+send your answers to me.
+
+Symmetric Crypto
+
+
+
+
+Integrity
+
+One
+
+
+
+
+Two (SHA is SHA-1 with hash output length 160, and MD5 is hash length 128)
+Authentication/Key Management
+
+
+
+
+Network Security
+
+One
+
+For this question – what is the effort for active attacker to get correct SRES for specific mobile phone?
+Assume active attacker can interact with phone and network.
+Computer Security
+

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS5285 Final Cheat Sheet v2</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm 7mm 6mm 7mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.06; margin: 0; color: #000; }
+  .bar { background: #1a3d5c; color: #fff; font-size: 11pt; font-weight: bold; padding: 1.5pt 5pt; margin-bottom: 3pt; }
+  .bar span { float: right; font-weight: normal; font-size: 9.6pt; }
+  .side { column-count: 2; column-gap: 5mm; }
+  h2 { font-size: 10.6pt; margin: 3.5pt 0 1pt 0; padding: 1pt 4pt; background: #d7e3ee; border-left: 3pt solid #1a3d5c; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 2pt 0 0.5pt 0; color: #1a3d5c; break-after: avoid; }
+  ul { margin: 0.5pt 0 1.5pt 0; padding-left: 9pt; }
+  li { margin: 0.4pt 0; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 10pt; line-height: 1.05; margin: 1pt 0 1.5pt 0; padding: 1pt 3pt; background: #f2f4f6; border-left: 2pt solid #99a; white-space: pre; break-inside: avoid; }
+  .how { font-size: 9.6pt; background: #fff6d8; border: 0.5pt solid #d8c37a; padding: 1pt 3pt; margin: 1pt 0 2pt 0; break-inside: avoid; }
+  .how b { color: #8a5b00; }
+  .foot { font-size: 9.2pt; margin-top: 2pt; color: #333; border-top: 0.5pt solid #999; padding-top: 1.5pt; break-inside: avoid; }
+  .tag { font-size: 9.2pt; color: #666; }
+  .hd { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================ SIDE A ============================ -->
+<div class="bar">CS5285 FINAL &mdash; CHEAT SHEET (A4, double-sided) <span>SIDE A &nbsp;|&nbsp; Q1 25 marks &nbsp;+&nbsp; Q2 26 marks &nbsp;+&nbsp; Q5 8 marks</span></div>
+<div class="side">
+
+  <div class="hd"><h2>Q1 &middot; SYMMETRIC ENCRYPTION (25)</h2>
+  <div class="how"><b>HOW TO ANSWER:</b> (1) write the mode's equations &rarr; (2) error propagation &rarr; (3) name the attack + who wins &rarr; (4) recommend a mode and justify.</div></div>
+
+  <h3>A. Mode equations</h3>
+  <ul>
+    <li><b>CBC</b> enc C_i = E(K, P_i &oplus; C_{i-1}), C_0 = IV | dec P_i = D(K, C_i) &oplus; C_{i-1}</li>
+    <li><b>CTR</b> C_i = P_i &oplus; E(K, IV+i) | dec P_i = C_i &oplus; E(K, IV+i) &rarr; parallel, random access, no padding</li>
+    <li><b>OFB</b> O_i = E(K, O_{i-1}), C_i = P_i &oplus; O_i, O_0 = IV</li>
+    <li><b>CFB</b> C_i = P_i &oplus; E(K, C_{i-1}), C_0 = IV | dec P_i = C_i &oplus; E(K, C_{i-1})</li>
+    <li><b>ECB</b> C_i = E(K, P_i) &rarr; equal plaintext blocks &rarr; equal ciphertext; splicing undetected</li>
+    <li>2020 paper's modes: <b>M1</b> C_i = P_i &oplus; E(K,IV+i) | <b>M2 = CBC</b> C_i = E(K, C_{i-1} &oplus; P_i) | <b>M3</b> C_i = P_i &oplus; E(K &oplus; C_{i-1},IV+i)</li>
+  </ul>
+
+  <h3>B. Error propagation (one bit wrong in C_i)</h3>
+  <ul>
+    <li>CBC: block i <b>garbled</b> + bit j of block i+1 <b>flipped</b> &rarr; <b>2 blocks</b> | CTR / CFB / OFB: only bit j of block i &rarr; <b>1 block</b> (XOR layer), CTR is best; a lost/reused counter kills 2 blocks</li>
+    <li>mode choice: MAC over data &rarr; CBC chain | random access to records &rarr; CTR | one small block &rarr; ECB</li>
+  </ul>
+
+  <h3>C. Custom mode (teacher's practice Q) &mdash; 2-step method</h3>
+  <pre>C_1 = IV XOR E(K,P_1)
+C_i = C_{i-1} XOR E(K,P_i)</pre>
+  <ul>
+    <li>decryption: <b>P_1 = D(K, C_1 &oplus; IV)</b>; <b>P_i = D(K, C_i &oplus; C_{i-1})</b></li>
+    <li>weakness 1: C_i enters <b>two</b> D's &rarr; an error garbles <b>2 blocks</b> (worse than CBC)</li>
+    <li>weakness 2: <b>C_i &oplus; C_{i-1} = E(K,P_i) is computable by anyone</b> &rarr; equal plaintext blocks give equal values = raw-ECB pattern leak</li>
+    <li>method: (1) count how many E/D swallow C_i &nbsp; (2) XOR two ciphertext blocks &rarr; do you get E(K,P_i)? do the i=1 case first, then generalise</li>
+  </ul>
+
+  <h3>D. CBC block n &amp; tampering</h3>
+  <ul>
+    <li>P_n needs only C_n and C_{n-1} &rarr; <b>one D call</b>; draw D, then XOR with C_{n-1} side-fed</li>
+    <li>change C_n &rarr; re-encrypt C_n ... C_end (chain) = 1 + 2&times;(end &minus; n) encryptions; CTR: a block inserted after n shifts every later keystream position</li>
+  </ul>
+
+  <h3>E. "Encrypt + authenticate" schemes &mdash; always run these 2 questions</h3>
+  <ul>
+    <li>(1) <b>Is M actually transmitted and recoverable?</b> &nbsp; (2) <b>Can the attacker recompute the tag?</b></li>
+    <li>E(K, M||H(M)) &check; | E(K,M)||H(C) &cross; (H is keyless &rarr; the attacker recomputes it) | E(K,H(M)) alone &cross; (M never sent) | E(K,M)||E(K,H(M)) &check; (the tag needs the key)</li>
+    <li>the two exam variants are mirror images &mdash; run the 2 questions, never reuse an old conclusion</li>
+  </ul>
+
+  <h3>F. Brute force</h3>
+  <ul>
+    <li>worst = space / rate, <b>avg = space / (2 &times; rate)</b>; 2^56 @ 10^9/s &asymp; 20,000 h (avg ~10,000 h); min key 80 bit, use 128 bit (AES block 128 bit)</li>
+  </ul>
+
+  <div class="hd"><h2>Q2 &middot; PUBLIC KEY CRYPTO &amp; MESSAGE INTEGRITY (26)</h2>
+  <div class="how"><b>HOW TO ANSWER:</b> (1) name the hardness assumption &rarr; (2) give the formula &rarr; (3) for integrity, name the LEVEL (detect / origin-auth / non-repudiation) &rarr; (4) say who can forge what.</div></div>
+
+  <h3>A. RSA</h3>
+  <ul>
+    <li>n = pq, &phi;(n) = (p&minus;1)(q&minus;1); pick e with gcd(e,&phi;)=1; d = e^-1 mod &phi; (check e&middot;d = k&middot;&phi; + 1)</li>
+    <li>enc C = M^e mod n; dec M = C^d mod n; <b>sign S = M^d mod n</b>; verify M = S^e mod n; PK = (n,e), SK = d</li>
+    <li>security = <b>factoring</b>; modulus &ge; 1024 bit; the signature depends on M mod n only &rarr; m + k&middot;n has the same signature</li>
+    <li>e = 3 and M &lt; n^(1/3) &rarr; C = M^3 with no modular reduction &rarr; take the integer cube root</li>
+  </ul>
+
+  <h3>B. ElGamal &amp; Diffie-Hellman</h3>
+  <ul>
+    <li>pub y = g^x mod p; enc: r random, A = g^r, B = M&middot;y^r &rarr; C = (A,B)</li>
+    <li>dec: s = A^x = g^(rx), <b>M = B &middot; s^-1 mod p</b>; security = <b>DLP</b> (x = log_g y); moduli &ge; 1024 bit</li>
+    <li>DH: K = g^(ab) &rarr; <b>key agreement only</b>, never encryption; active MITM unless the DH values are signed/certified</li>
+  </ul>
+
+  <h3>C. Hash functions &amp; the 3 integrity levels</h3>
+  <ul>
+    <li>levels: detect (accidental) &rarr; <b>data-origin authentication (MAC)</b> &rarr; <b>non-repudiation (signature)</b></li>
+    <li>hash: one-way / second-preimage / collision resistance; birthday: collision <b>2^(n/2)</b>, preimage 2^n; MD5 (128) &rarr; 2^64, SHA-1 (160) &rarr; 2^80</li>
+    <li>MAC tag t bits &rarr; forge <b>2^(t/2)</b> (the tag length decides, the key length is irrelevant)</li>
+    <li><b>H(x) = SHA(MD5||MD5||MD5): the inner MD5 is the bottleneck</b> &rarr; collide MD5 once (2^64) &rarr; identical SHA input &rarr; <b>2^64, NOT 2^192</b> (the 3 copies are not independent bits)</li>
+  </ul>
+
+  <h3>D. Signature vs MAC</h3>
+  <ul>
+    <li><b>MAC</b>: symmetric, both parties hold K, fast, <b>no non-repudiation</b>, no PKI | <b>Signature</b>: asymmetric, <b>publicly verifiable</b>, non-repudiation, slow, needs PKI</li>
+    <li>encrypt+sign &ne; authenticate+encrypt &rarr; use MAC-then-encrypt / encrypt-then-MAC or AEAD (GCM); sign long messages: hash first</li>
+    <li>a signed value is <b>public</b> &rarr; never sign a secret that must stay secret</li>
+  </ul>
+
+  <div class="hd"><h2>Q5 &middot; SECURITY ENGINEERING (8) &mdash; open design question</h2>
+  <div class="how"><b>PER THREAT:</b> 1 asset + adversary + what they can do 2 the services needed (confidentiality / integrity / entity auth incl. freshness / non-repudiation / availability) 3 a mechanism for each 4 who holds which key, how it is established and confirmed 5 the residual risk.</div></div>
+  <ul>
+    <li>one line per threat: <b>Threat &rarr; Service &rarr; Mechanism</b></li>
+    <li>payment card: authenticate the card = sign with the card's private key + card certificate (the terminal holds the bank's CA key) | authenticate the user = PIN | key management = shared symmetric key card&harr;terminal and terminal&harr;bank | sign the transaction = integrity + non-repudiation | TLS for the channel</li>
+    <li>"Which proposal is better?" &rarr; name the missing service (<b>freshness!</b>): a signed static statement can be recorded and replayed for ever &rarr; put a fresh nonce/timestamp inside the signed content; passwords: <b>hash</b>, never encrypt (with encryption there is always a key holder who can leak it)</li>
+    <li>if unsure: write any relevant mechanism, name the service it provides, state the assumption &mdash; partial credit; never leave it blank</li>
+  </ul>
+
+</div>
+
+<!-- ============================ SIDE B ============================ -->
+<div class="bar">CS5285 FINAL &mdash; CHEAT SHEET (A4, double-sided) <span>SIDE B &nbsp;|&nbsp; Q3 20 marks &nbsp;+&nbsp; Q4 21 marks</span></div>
+<div class="side">
+
+  <div class="hd"><h2>Q3 &middot; KEY MANAGEMENT &amp; AUTHENTICATION (20)</h2>
+  <div class="how"><b>DESIGNING A PROTOCOL &mdash; 5 steps:</b> 1 who must authenticate to whom? 2 a fresh challenge from the <b>verifier</b> (nonce / timestamp / counter) 3 the response = an operation <b>only the prover can do</b> 4 bind identity + direction into the tag 5 name what breaks (replay / reflection / masquerade) and the fix.</div></div>
+
+  <h3>A. Four symmetric challenge-response methods <span class="tag">(B authenticates A; K shared &mdash; if the exam says <b>A authenticates B</b>, mirror the arrows: A-&gt;B: N, B-&gt;A: response, and put the responder's name in the tag)</span></h3>
+  <pre>1) B-&gt;A: N         A-&gt;B: MAC(K,N)
+2) B-&gt;A: N         A-&gt;B: E(K,N)
+3) B-&gt;A: E(K,N)    A-&gt;B: N
+4) B-&gt;A: N         A-&gt;B: MAC(K,N||"Alice")</pre>
+  <ul>
+    <li>reason (one sentence each): the response covers the <b>fresh</b> N and can only be produced by a holder of K; method 3 works because only the K-holder can decrypt the challenge and return N</li>
+  </ul>
+
+  <h3>B. Public-key challenge-response &mdash; only two exist</h3>
+  <pre>sig:     B-&gt;A: R     A-&gt;B: [R]_A
+decrypt: B-&gt;A: {R}_A   A-&gt;B: R</pre>
+  <ul>
+    <li>both are <b>reflection-immune</b> (reflection is a symmetric disease: the verifier's own tag comes back); {X}_A proves <b>nothing</b> about the sender (anyone can encrypt) &rarr; seal the challenge <b>to the responder</b></li>
+  </ul>
+
+  <h3>C. Freshness, replay, reflection</h3>
+  <ul>
+    <li>nonce (provider-unique, no clock) | timestamp (clock sync + window, replay inside the window) | counter (n &gt; N_AB); reflection fix: MAC(K,R||"Alice") &ne; MAC(K,R||"Bob")</li>
+    <li>triage: no freshness &rarr; replay, no direction binding &rarr; reflection, no origin auth &rarr; masquerade; <b>never XOR the key with the nonce</b> (k = resp &oplus; n leaks it in one exchange)</li>
+    <li>DB-backed C-R: store h(pw) + response h(h(pw)||N) &rarr; DB theft = impersonation; a session key must be <b>fresh AND secret</b> ([X]_A is public &rarr; a signed key leaks)</li>
+  </ul>
+
+  <h3>D. Key management terms</h3>
+  <ul>
+    <li>establishment / <b>agreement</b> (neither side controls the value, e.g. DH) / <b>transport</b> (the chooser controls it) / <b>confirmation</b> (the other party holds the key); implicit vs explicit (K unused vs K used in a message)</li>
+    <li><b>PFS &rArr; DH</b>: session key = g^(ab) from ephemeral a,b (discarded); never transport the session key under a long-term key; KDC = the centre generates the key, KTC = the centre forwards it (A chose it) &rarr; 1 long-term key each</li>
+  </ul>
+
+  <h3>E. Certificates &amp; PKI</h3>
+  <ul>
+    <li>Cert = (ID, PK, expiry, Sign_CA); verify with the <b>issuer's</b> key (not the cert's own key) &rarr; expiry &rarr; chain to a root &rarr; revocation; the presenter must prove private-key possession</li>
+    <li>revocation: CRL (periodic &rarr; staleness gap) vs OCSP (timely, CA = bottleneck); trust: browser = Structured/Oligarchy (rogue-CA risk), PGP = Anarchy, org = Monopoly; a malicious CA mints a cert for the domain &rarr; MITM</li>
+  </ul>
+
+  <h3>F. IKE Phase 1 &mdash; "write the protocol" <span class="tag">(6 variants = 3 mechanisms x main/aggressive)</span></h3>
+  <pre>1. A-&gt;B: g^a mod p, {"Alice"}_Bob
+2. B-&gt;A: g^b mod p, {"Bob"}_Alice, proof_B
+3. A-&gt;B: proof_A
+proof = h(g^ab, g^a, g^b, "ID")</pre>
+  <ul>
+    <li><b>challenge</b> = the part only the peer can process ({ID}_peer public-key envelope); <b>response</b> = the proof (only the holder of the secret exponent can compute g^ab); <b>R_A / R_B can be deleted</b> &mdash; g^a and g^b are freshly random every session, so they ARE the nonces</li>
+    <li>if signatures are used: a legal user C can re-offer A's g^a, obtain [g^a]_Bob and play it back to A &rarr; cause: the signature binds only the DH value &rarr; fix: sign the DH values <b>and both identities</b>; properties: sig-main &gt; sig-aggressive in identity protection + g,p negotiation; anonymity: sig-main, pk-main, pk-aggressive; plausible deniability: the pk variants (proofs are MACs)</li>
+  </ul>
+
+  <h3>G. SSL &mdash; "the protocol was modified, is it worse?" <span class="tag">(DoS)</span></h3>
+  <pre>1. A-&gt;B: R_A
+2. B-&gt;A: Cert_B, R_B
+3. A-&gt;B: {S}_B, PRF(K,h(msgs))
+4. B-&gt;A: PRF(K,h(msgs))
+5. A-&gt;B: Data enc. under K
+K = h(S, R_A, R_B)</pre>
+  <ul>
+    <li><b>DoS test: who does the expensive operation FIRST?</b> The server's private-key decryption is the expensive one. If the change makes the client's <b>first</b> message {X}_B (self-contained: it needs only Bob's public key), an <b>anonymous attacker can blind-flood</b> and burn the server's CPU &rarr; <b>yes, more susceptible to DoS</b>; fix: cheap exchange first, cost pushed to the client</li>
+    <li>SSL default = <b>server authentication only</b> (one-way) + confidentiality + integrity; Cert_B is in the clear &rarr; not anonymous; msg 4 Finished = key confirmation</li>
+  </ul>
+
+  <h2>Q4 &middot; NETWORK &amp; COMPUTER SECURITY (21)</h2>
+
+  <h3>A. GSM / mobile</h3>
+  <ul>
+    <li>Ki (128 bit) lives only in the <b>SIM and the AuC</b>; the base station gets only the triplet (RAND, XRES = A3(RAND,Ki), Kc = A8(RAND,Ki))</li>
+    <li>flow: AuC &rarr; BS triplet; BS &rarr; M: RAND; M &rarr; BS: <b>SRES = A3(RAND,Ki)</b>; BS accepts iff SRES = XRES; air interface = A5(Kc); IMSI once &rarr; TMSI</li>
+    <li><b>SRES = 32 bit</b> (response &rarr; online guess, probability <b>2^-32</b>) | <b>RAND = 128 bit</b> (challenge &rarr; anti-replay)</li>
+    <li>3G fixes: mutual auth, separate integrity key IK, no key reuse, no triple replay (SQN), AES, encryption to the base-station controller; GSM + 3G common: user auth, air-interface confidentiality, identity anonymity (IMSI)</li>
+  </ul>
+
+  <h3>B. Malicious programs &mdash; type = HOW IT SPREADS</h3>
+  <ul>
+    <li>needs a host program: trapdoor/backdoor, logic bomb, Trojan horse, virus | host-independent: bacteria, worm</li>
+    <li>worm = spreads over the network; virus = needs a host file; bacteria = local copies only; the payload (spyware, ransomware) is a separate axis</li>
+  </ul>
+
+  <h3>C. Password file &amp; dictionary attack</h3>
+  <ul>
+    <li>store y = h(pw, s) with a random salt s (s is <b>not</b> secret) &rarr; the attacker must redo the dictionary per user; the salt defeats <b>precomputed</b> tables, not a per-user online attack</li>
+    <li><b>strip test</b>: s used as an E-key &rarr; D_s(y) = pw &cross;; s XORed outside &rarr; it cancels &cross;; s inside a one-way mix &check;; MAC(pw, s) &check; (key = salt); E(s, pw) &cross; (peelable); guesses: no feedback &rarr; space/2, per-character feedback &rarr; len &times; alpha/2</li>
+  </ul>
+
+  <h3>D. Factors, OTP, phishing</h3>
+  <ul>
+    <li>know (password/PIN) / have (card, phone OTP, token) / are (biometric); 2FA = 2 of 3; <b>OTP = HAVE, not ARE</b>; authentication = who, authorisation = what</li>
+    <li>challenge-response OTP: the server sends R, the token shows H(R,K), K only in token+server &rarr; authenticates possession + PIN; TOTP: H(T,K), T = unix/30, needs clock sync &rarr; the token only; phishing-resistant = one-time credentials + a 2nd factor HAVE</li>
+  </ul>
+
+  <h3>E. Firewalls</h3>
+  <ul>
+    <li>packet filter (network layer, fastest, stateless, blind to content) / stateful (connection table, drops orphan ACKs, stops ACK scans) / application proxy (rebuilds packets, deep filtering, hides the network, slowest)</li>
+    <li>TTL trick: the packet dies one hop <b>behind</b> the filter &rarr; "time exceeded" = open (a proxy resets the TTL &rarr; Firewalk blind); placement: internet-facing &rarr; DMZ</li>
+  </ul>
+
+  <div class="foot">
+    SIDE B &mdash; Q3 key management &amp; authentication (20) &middot; Q4 network &amp; computer security (21).
+    Two-minute protocol template: a fresh challenge + an operation only the prover can do = entity authentication. Marks 25+26+20+21+8 = 100 in 2 hours.
+  </div>
+
+</div>
+
+</body>
+</html>

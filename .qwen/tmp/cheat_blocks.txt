@@ -1,0 +1,120 @@
+==============================================================================
+### 认证协议答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `sym C-R ×4: MAC(K,N) / E(K,N) / [B→A: E(K,N); A→B: N] / MAC(K,N‖"A"); reason: covers fresh N, only K-holder produces`
+2. `pub-key C-R ×2: sig [R]_A or decrypt {R}_A→R; both reflection-immune (reflection = symmetric disease)`
+3. `pub-enc {X}_A proves NOTHING about sender (anyone can encrypt); fix: seal challenge to responder {R_A}_B`
+4. `[X]_A = signature: PUBLIC verifiability, ZERO confidentiality → signed values (incl. K) leak; session key must be fresh AND secret`
+5. `C-R response needs one-way/KPA-resistant transform; XOR response leaks key: k = resp ⊕ n (one exchange = game over)`
+6. `DB value = credential? stored h(pw) + response h(h(pw)‖N) → DB theft = impersonation (also offline dict on unsalted h(pw))`
+7. `freshness: nonce (provider-unique, no clock) / timestamp (sync clocks + window + log; replay-in-window) / counter (n>N_AB; preplay)`
+8. `reflection: verifier's own MAC sent back (symmetric + bidirectional shape); fix MAC(K,R‖"Alice")≠MAC(K,R‖"Bob"); triage: replay=no freshness / reflection=no direction binding / masquerade=no origin auth`
+9. `analysis: per msg — whose nonce + whose key-op → auth direction; no key-op = no auth; session key = fresh+secret material (long-term ≠ session)`
+
+==============================================================================
+### 块模式答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `CTR: P_i=C_i⊕E(K,IV+i) | CBC: P_i=D(K,C_i)⊕C_{i-1} | M3: P_i=C_i⊕E(K⊕C_{i-1},IV+i); error: XOR位→bit flip, E/D肚子里→whole block; CTR best`
+2. `CBC decrypt P_n: need C_{n-1}+C_n, ONE D (ciphertext chain, no prior blocks); draw: [D]→⊕ with C_{n-1} side-fed`
+3. `CBC modify block n → re-encrypt C_n..C_end (chain); Mode3 modify: 1 + 2×(end−n) ops (decrypt with old chain, re-encrypt with new; file stores only ciphertext)`
+4. `CTR insert after n → new + all shifted blocks re-encrypt (counter tied to position): 79/80 case → 22 blocks`
+5. `custom mode: count C_i entries inside E/D (garbled blocks) + check if XOR of ciphertexts yields E(K,P_i) (pattern leak); write i=1 case first`
+6. `combined scheme: check (1) is M actually sent/recoverable? (2) can attacker recompute the tag? E(K,M‖H(M)) ✓; E(K,M)‖H(C) ✗ (H keyless); E(K,H(M)) alone ✗ (M never sent)`
+7. `clear h(m) + small msg space = instant codebook; fix: mic = h(IV‖m) with fresh IV (salt for the MIC)`
+8. `mode choice: MAC→CBC(chain) / disk arbitrary update→CTR(1-block independent) / single small key low-bw→ECB(no IV, no patterns in one block)`
+9. `CBC-MAC: T=E(K,E(K,E(K,m1)⊕m2)⊕m3), final block only; other auth type = digital sig; MAC = fast, no PKI; HMAC(SHA-1)=160b, faster than CBC-MAC`
+10. `ECB problems: repeated blocks visible + block splicing undetected; CTR>CBC: parallel, random access, no padding, precomputable keystream`
+11. `IV flips P_1's same bit(s) only (P_1=D(K,C_1)⊕IV); blocks 2+ unaffected`
+12. `brute force: worst=space/rate, avg=space/(2·rate); 2^56@1e9/s→20016h; >100y avg@1e9/s→63 bits`
+13. `H(x)=g^x mod p: periodic (g^(p−1)=1) → H(x)=H(x+p−1), fails weak+strong collision; find ord(g) via power table; 64-bit hash: collide 2^32 → inadequate`
+
+==============================================================================
+### 网络协议安全答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `SSL default: server auth (one-way) + confidentiality + integrity; website scenario → SSL, not ESP (family first)`
+2. `SSL server NOT anonymous: Cert_B cleartext; fix: anonymous DH first (g^a, g^b only) → K → {Cert_B}_K`
+3. `SSL DoS test: who does the expensive op first? {X}_B self-contained → blind flood burns server CPU; defense = push cost to client, cheap exchange first`
+4. `SSL RSA: dec = c^d → split → r = 2nd⊕H(1st) → m = 1st⊕G(r); e=p? NO (p|φ=4pq); e=3 & M<320b<n^(1/3) → cube root; |m|≤768 (n=1024, r=256), G out=|m|, H out=256`
+5. `IKE: sig main > sig aggr: ID protection + g,p negotiation; anonymity: sig main, pk main, pk aggr (NOT sym main — IP ID); deniability: pk main+aggr (proofs=MACs not sigs)`
+6. `IKE aggr: challenge={ID}_peer pk envelope; response=proof=h(g^ab,g^a,g^b,ID); R_A/R_B removable — g^a,g^b ARE nonces`
+7. `simplified aggressive MITM: C (legal user) re-offers A's g^a, gets [g^a]_Bob, plays it back to A; cause: sig binds DH value only; fix: [g^a,g^b,IDs]_signer`
+8. `IPSec modes: host-host → transport (tunnel possible); host-GW → tunnel; GW-GW → tunnel (whole packet becomes payload)`
+9. `AH: auth incl. IP header (immutable fields; tunnel = whole inner header), NO confidentiality; ESP: encrypts payload, auth covers ESP hdr+ciphertext+trailer only (never outer IP hdr)`
+10. `auth-incl-header only → AH+transport [IP][AH][data]; +confidentiality → ESP+tunnel [new IP][ESP][Enc(old IP+data)][auth] (old header inside ciphertext); transport-only both → [IP][AH][ESP][encr data][trailer][auth]`
+11. `tunnel: inner = original hosts (A→B, protected); outer = tunnel endpoints (GW interfaces); host-host tunnel = same addrs both layers`
+12. `multi-SGW: inner = 1.1.1.23→8.8.8.72 forever; each tunnel's outer = its 2 SGW interfaces; strip/re-add per hop, or nest layers [outer][ESP][mid][ESP][inner][data]`
+13. `DoS = third party blocks authorized use → Availability; bandwidth (flood/smurf) + state (SYN/disk/lockout); DDoS = coordinated botnet sources, harder to trace/filter`
+14. `SSL: Bob auth to Alice BY msg4 Finished (cert only delivers key); Finished = key confirmation + h(msgs) anti-tamper; new connection reuses S, zero pubkey ops`
+
+==============================================================================
+### 计算机安全答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `8-methods: strip test — s as E-key → D_s(y)=pw ❌; H(s) XORed → cancel ❌; else s inside one-way mix ✅. 0910: ✗{2,3,4,6}; 1314: ✗{iii,iv,vi}, ii H(s,pw)⊕pw ✓; MAC key= salt ✅ one-way; read notation first!`
+2. `pwd calc: space=∏choices; no feedback avg=space/(2·rate) (62^8→1263d @1e6/s); per-char feedback avg=len×alpha/2 (8×62/2=248 tries)`
+3. `salt dict: public s → total table = pwd_space × 2^|s|; secret s → same table, but per-guess cost ×2^|s| (try all salts)`
+4. `malware tree: replicates? network→worm / files→virus / local copies→bacteria. else: secret entry→trapdoor / date-trigger→logic bomb / disguised hidden function→trojan(spyware); type = HOW IT SPREADS, payload irrelevant`
+5. `worm vs bacteria: network vs local-only replication; virus vs worm: needs host vs standalone self-propagating`
+6. `3 factors: know(pwd/PIN) / have(card, phone-OTP, token) / are(biometric); 2FA = leak one ≠ break in; OTP = HAVE not are; authn=who, authz=what`
+7. `copied 'have' factor: possession ≠ person; broken assumption = token proves presence; fix = bind to person (are/know/liveness)`
+8. `phishing-resistant login: one-time credentials (OTP/challenge-response) + 2nd factor HAVE; phished OTP expired on replay; education = extra`
+9. `ACL steps: outbound row → RETURN row (Outside|Inside|svcPort|>1023|TCP|ACK) → inside row → deny; ACK = only replies of internally-initiated conns; internal svc needs no return row`
+10. `ACK scan + Firewalk = probe firewall's open ports; stateful PF: table, orphan ACK dropped; TTL = hops+1 (die one hop BEHIND filter → time exceeded = open); proxy: new packet, TTL reset → Firewalk blind`
+11. `firewalls: PF (net layer, fastest, stateless+blind to data) / stateful (+conn table, stops ACK scan) / proxy (app layer, rebuilds packets, deep filter+hide net, slowest); PF ≠ all intrusions: no content, no state, allowed-port attacks pass`
+12. `placement: internet-reachable services (web, RAS) → DMZ (outside interior FW); VPN gateway replaces dial-in RAS: local ISP call + encrypted tunnel`
+13. `OTP ×2: challenge-resp (server sends R, token shows H(R,K); K only token+server; auth = possession+PIN) / TOTP (H(T,K), T=unix/30; needs clock sync; auth = token control ONLY)`
+
+==============================================================================
+### 密钥管理答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `5 terms: establishment / control (who CHOOSES the value) / agreement (joint, DH, control=NOBODY) / transport (chooser has control) / confirmation (OTHER party possesses); implicit = K unused, explicit = K used in a msg`
+2. `PFS ⇒ DH: session key = g^(ab) from ephemeral a,b (discarded); NEVER transport the session key under a long-term key; sigs/encs only authenticate the DH values`
+3. `DH: g^a,g^b → K=g^ab; MITM: Trudy swaps both values, shares g^au with A and g^tb with B (values unauthenticated); fix = sign/certify the DH values; small-order param = tiny keyspace (5^4≡1 mod 13)`
+4. `KTC: A picks key, centre forwards (transport, control=A); KDC: centre generates (control=TTP); storage: 1 long-term key each; design: honour EVERY constraint, check each sender holds the key used, new key = fresh random under long-term key OR DH`
+5. `RSA = factoring; ElGamal = DLP; DH = DLP; moduli ≥ 1024 bits; DLP solver (x = log_g y) ⇒ ElGamal broken`
+6. `Cert = (ID, PK, expiry, Sign_CA(...)); verify: issuer's pk (NOT the cert's key!) → expiry → chain to root → revocation; cert PUBLIC → presenter must prove private-key possession`
+7. `revoke: (1) serial → CRL (2) CA signs & publishes at fixed intervals (staleness detectable); CRL gap = revoked-yet-valid; OCSP = timely but CA = bottleneck + SPOF`
+8. `trust models: browser=Structured/Oligarchy (many roots, any-rogue risk) / small group=Anarchy (PGP, no scale) / closed org=Monopoly (mandated single CA, all-eggs)`
+9. `PGP legitimate ⇔ trusted/X + usually/Y ≥ 1 (2/3+2/5=16/15 ✓); cases: own key / self-signed / threshold met`
+10. `hybrid: sign once + E_K(m) once + {K} per recipient → 1 sym + n asym (+1 sig); strength = weakest link: IDEA 2^55×100 ops ≈ 10^5 mips-years`
+11. `hierarchy: master(protect)→KEK→session(data); rule: strong as what distributes it (56b DES wraps 256b AES ⇒ 2^55); often-used keys change often`
+12. `subsidiary with another CA → cross-certification (CAs sign each other; no re-issue); root self-signed cert = trust anchor: install out-of-band verified, else fake-root attack; critical extension = understand-or-reject`
+13. `NS: S→A yes (N_A under KAS) / S→B no / B→A NOT REALLY (only B builds msg4, A can't check N_B fresh) / A→B yes (msg5 answers fresh N_B); control=S, explicit (K used msgs 4-5)`
+14. `malicious CA: intercept → mint cert for the domain → in trust list → accepted → MITM forwards; cause: trust ANY built-in CA's signature; PKI: KGF(keypair)→RA(vouch)→CA(issue)→Directory(publish)`
+15. `no session key ⇔ all randomness public; fix = fresh random K′ delivered under long-term key (E_K(R_1, K′) / E_K(R_2, K′)); fresh AND secret both required`
+
+==============================================================================
+### 无线与计算扫尾答题框架.md
+==============================================================================
+## cheatsheet 汇总（⑤ 集中誊抄区，按条目号）
+
+1. `Ki(128b): SIM + AuC ONLY; BS/BSC/VLR receive only triplet (RAND, XRES, Kc)`
+2. `GSM: AuC→BS triplet(RAND, XRES=A3(RAND,Ki), Kc=A8(RAND,Ki)); M→BS SRES=A3(RAND,Ki); BS checks; air = A5(Kc); IMSI once → TMSI`
+3. `SRES 32 (response; guess 2^−32) / RAND 128 (challenge; anti-replay)`
+4. `Mutual: M→BS: R_M(128b); BS→M: h(Kc,R_M)(64b); M verifies with own Kc = A8(RAND,Ki)`
+5. `3G fixes: mutual auth / msg auth (IK) / no key reuse / no triple replay (SQN) / AES (CK+IK 128b) / encryption to BSC`
+6. `Common GSM+3G: user auth / air-interface confidentiality / user identity anonymity (IMSI)`
+7. `WEP: RC4 + static 40-bit manual key + CRC-32 (linear, forgeable); 24-bit IV cleartext`
+8. `WEP broken 2001: IV 24b repeats → same keystream; 1st plaintext byte always 0xAA; weak IVs leak key`
+9. `IV reuse: KS = C′⊕M′; M″ = C″⊕KS (= C″⊕C′⊕M′)`
+10. `WEP: RC4 / static 40b / CRC-32 ｜ WPA: RC4+TKIP / dynamic 128b (~10^4 pkts) / Michael ｜ WPA2: AES-CCMP / session keys / CBC-MAC`
+11. `e=3, n≡2 (mod 3) → {p,q} mod 3 = {1,2} → 3 | φ(n) → gcd(e,φ)=3 → NO d (invalid)`
+12. `fixed pts: M ≡ 0/±1 (mod p AND q) → 3×3 = 9 incl 0; p=7,q=11: {0,1,21,22,34,43,55,56,76}`
+13. `sign: S = M^d mod n depends on M mod n only → m ± kn same signature`
+14. `e=3 & M < n^(1/3) → C = M³, no reduction → take cube root`
+15. `collision 2^(n/2) / preimage 2^n / MAC → 2^(t/2) (tag only, key irrelevant)`
+16. `H = SHA(MD5‖MD5‖MD5): collide MD5 once (2^64) → same SHA input → same H. NOT 2^192`
+17. `φ(n) = (p−1)(q−1); e = min{e>1: gcd(e,φ)=1}; d: e·d ≡ 1 (mod φ) → check e·d = k·φ + 1`
+18. `DLP: list g^i mod p. ElGamal: x = log_g(y); s = A^x mod p; M = B·s^−1 mod p`
+19. `perfect = unbounded attacker learns nothing (OTP: random, msg-length, once); computational = practical infeasible (AES)`
+
+（冷门备用一行：ECC——y² = x³ + ax + b (mod p)，点加用弦/切线公式，−P = (x, p−y)。仅 0708 旧卷出现过。）

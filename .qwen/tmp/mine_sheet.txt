@@ -1,0 +1,1763 @@
+A
+
+CS5285
+
+A1
+
+Q1 对称加密与模式 / Symmetric ciphers
+
+A2
+
+Classical ciphers & OTP
+古典密码与一次一密
+Shift. C=P+k, P=C−k and k=C−P (mod m). English has 26
+移位 A=0
+shifts including zero.
+负数加 m
+Substitution has 26! keys. Each letter always maps to the
+代换 正查加密
+same symbol, so frequencies and repeated patterns
+反查解密。频率
+与重复模式不变
+survive. Transposition only reorders letters.
+
+练1
+
+Letter
+频率 %
+
+E
+12.7
+
+ex02 减 3
+代换见题表
+一次一密 真随机
+均匀独立至少等长
+一次使用，分发贵
+
+中英速查
+
+T
+9.1
+
+Q1 Symmetric encryption 25
+
+A
+8.2
+
+O
+7.5
+
+I
+7.0
+
+N
+6.7
+
+异或 不同为 1
+字母 A…P 编为
+0…15，每个 4 位
+
+L⊕D=1011⊕0011=1000=I. x⊕x=0. HELLO⊕ABCDE=HFJIK.
+Decrypting the same ciphertext with FOBEL gives CLIMB.
+
+流密码 不重用流
+异或不防篡改
+
+Stream. Reuse gives C⊕C′=P⊕P′. Encryption alone is
+malleable. Authenticate the payee, amount and
+transaction ID with a MAC or AEAD.
+
+DES
+AES
+3DES
+穷举 算法公开
+仅密钥保密
+平均搜索一半
+
+Key bits
+56 + 8 parity
+128 · 192 · 256
+112 or 168
+
+Rounds
+16
+10 · 12 · 14
+3 × 16
+
+Kerckhoffs. Assume the algorithm is public. A uniform k-bit
+key has 2k candidates. At r trials/s, expect 2k−1/r seconds.
+
+3DES 双钥复用
+首钥，全同退化
+名义与有效
+先看题目问法
+白化 掩码各一块
+双钥 3AES 轮多
+
+AES 首加轮钥
+末轮省列混合
+
+EDE. C=E₃(D₂(E₁(P))). Two-key 3DES sets K₃=K₁. With all keys
+equal it reduces to DES.
+Brute force (ex03) averages 2111 trials over 2112 keys.
+Effective strength (L2) is about 80 bits for two keys or 112
+bits for three.
+DESX uses W₂⊕EK(P⊕W₁). AESX-192 uses
+128+192+128=448 bits. Two-key 3AES and AES-256 have
+2256 keys but cost 30 vs 14 rounds per trial.
+Start with AddRoundKey. Each round uses SubBytes,
+ShiftRows, MixColumns and AddRoundKey. Omit
+MixColumns in the final round.
+
+Feistel 一轮
+
+Reverse the subkeys
+
+L
+
+R
+
+R′=L⊕F
+
+五种模式
+
+L′=R
+
+R=L′ and L=R′⊕F(L′,Kᵢ). Use the round keys in reverse
+order. Check the final swap.
+
+整块反馈
+
+Mode
+ECB
+CBC
+CFB
+OFB
+CTR
+
+F=Cᵢ₋₁, C₀=S₀=IV
+
+Encrypt Cᵢ
+E(Pᵢ)
+E(Pᵢ⊕F)
+Pᵢ⊕E(F)
+Pᵢ⊕Sᵢ
+Pᵢ⊕E(ctrᵢ)
+
+解密也用 E
+OFB 反馈密钥流
+CTR 计数不重复
+填充 整块也补
+流式可截短
+
+Decrypt Pᵢ
+D(Cᵢ)
+D(Cᵢ)⊕F
+Cᵢ⊕E(F)
+Cᵢ⊕Sᵢ
+Cᵢ⊕E(ctrᵢ)
+
+CFB 反馈密文
+
+C₁
+
+P₂
+
+C₂
+
+E
+
+E
+
+E
+
+S₂
+
+IV
+D
+P₁
+弱点一
+相等明文泄露
+换 IV 仍可比
+弱点二
+位置和顺序未绑定
+改 IV 只影响首块
+
+标准 CBC 解密
+
+解密仍反馈 C
+
+D
+
+D
+
+P₂
+
+P₃
+
+先 D 后异或
+
+C₂
+
+D
+
+C₃
+
+D
+C₂
+
+P₁
+顺序相反
+D 不能分配到异或
+
+P₂
+
+初值 不可预测
+或不得重复
+
+丢 Cⱼ 必丢 Pⱼ
+CBC、CFB 和练 1
+下一块错，再恢复
+未知缺口 流错位
+已知则跳至正位
+丢一位先看边界
+
+S₃
+
+IV=12 翻 C₃
+
+C₃
+
+For decryption, XOR E(Cᵢ₋₁) with Cᵢ to get Pᵢ. Always feed
+back the ciphertext.
+
+PS1 余数链
+用等式验正负号
+欧拉函数 每个
+不同质因子一次
+
+P₃
+
+Pⱼ
+Garbled
+Garbled
+Same bit
+Same bit
+Garbled
+
+Pⱼ₊₁
+OK
+Same bit
+Garbled
+OK
+Garbled
+
+From Pⱼ₊₂
+OK
+OK
+OK
+OK
+OK
+
+i
+17i mod 23
+
+建钥 p、q 不同
+e 与 φ 互素
+核对 ed=1+tφ
+
+A changed E or D input corrupts about b/2 bits per b-bit
+block. Direct XOR flips only the same bit. Reject records that
+fail authentication.
+An IV error flips the same bits in CBC block 1, garbles CFB
+block 1 and alters the OFB stream. Wrong counters spoil
+CTR.
+CBC and CFB require unpredictable IVs. Never reuse an OFB
+IV or a CTR input under the same key.
+
+A…P = 0…15
+
+1
+14
+14
+B
+M
+13
+D
+
+2
+1
+0
+D
+A
+14
+P
+
+3
+0
+3
+G
+D
+15
+P
+
+4
+11
+13
+A
+L
+0
+L
+
+5
+8
+8
+L
+G
+1
+J
+
+6
+2
+9
+M
+H
+2
+A
+
+7
+4
+8
+L
+G
+3
+H
+
+Flipping the top bit of C₃ changes 6 to 14. P₃′=11⊕3=8 and
+P₄′=13⊕14=3, giving BOBIDICE. Losing C₃ gives
+P₄′=13⊕3=14, hence BOBOICE.
+
+CTR
+
+ctrᵢ=c₀+i
+
+Inverse
+
+Same index
+
+2
+13
+
+4
+8
+
+8
+18
+
+ex05 先加密 9
+再签 15 并验签
+解密例 先求 d
+再分解 27
+
+i
+13i mod 55
+复核 7³≡13
+正确性 分别模
+p、q，再用 CRT
+分解 n 可求 d
+范围 0 至 n−1
+
+16
+2
+
+27=16+8+2+1. Reduce 2·18·13·17 mod 23 in steps, 2→
+13→8→21.
+191=4·46+7. Thus 39¹⁹¹≡7·17·39≡35 (mod 47).
+Textbook RSA
+
+Choose distinct primes p,q. Set n=pq, φ=(p−1)(q−1).
+Choose 1<e<φ coprime to φ. Compute d=e⁻¹ mod φ.
+Publish (e,n) and keep d,p,q secret.
+
+mod n
+Encrypt
+Sign
+
+Block loss & access
+
+Loss of Cⱼ removes Pⱼ. Later ECB blocks decrypt correctly.
+CBC, full-block CFB and the custom mode lose one more
+block, then resynchronise.
+OFB and CTR stay out of step if the loss is unnoticed. If the
+gap is known, skip one OFB output or restore the correct
+counter. A single lost bit may destroy block alignment.
+ECB reveals equal blocks. CBC and CFB encrypt serially, so
+updating Pⱼ requires re-encrypting the suffix. Decryption can
+run in parallel given each preceding ciphertext block.
+OFB can precompute its stream serially. CTR allows parallel
+processing and random access. Never reuse a keystream
+across versions.
+
+0
+1
+13
+A
+H
+12
+N
+
+拆指数再连乘
+每步取余
+
+a mod m=a−⌊a/m⌋m. To divide by b, multiply by b⁻¹. An
+inverse exists iff gcd(b,m)=1.
+EEA. Divide m=qa+r and repeat with (a,r). The last
+nonzero remainder is the gcd. Back-substitute to get
+xa+ym=1. Then a⁻¹≡x (mod m). For instance, 20=2·7+6
+and 1=7−6=3·7−20, so 7⁻¹≡3 (mod 20).
+For r=xa+ym, start with (0,1) for m and (1,0) for a. Apply
+the same subtraction to both coefficients. Read x at r=1.
+5285, 2019 → 1247, 772, 475, 297, 178, 119, 59, 1.
+Since 1=89·2019−34·5285, the inverse is 89. Both 360
+and 555 share the factor 5, so no inverse exists.
+291452, 108809 → 73834, 34975, 3884, 19, 8, 3, 2, 1.
+Check 107381·108809−40089·291452=1. Thus
+108809⁻¹≡107381 (mod 291452).
+φ(n)=n∏(1−1/p) over distinct primes. φ(pᵏ)=pᵏ⁻¹(p−1).
+φ(83)=82. Since 1210=2·5·11², φ(1210)=440.
+Euler. If gcd(a,n)=1, aφ(n)≡1 (mod n). Fermat. For prime
+p∤a, ap−1≡1 (mod p). If X≡−1, XX gives 1 for even X and
+−1 for odd X.
+Square and multiply. Use b−1 squarings and w−1 other
+products. Exponents 255 and 257 cost 14 and 9 modular
+multiplications respectively.
+1
+17
+
+Send
+C=Me
+S=md
+
+Recover or verify
+M=Cd
+Se ≟ m
+
+p=3, q=11, e=7 ⇒ n=33, φ=20, d=3. Since 9²≡15 and
+9⁴≡27, 9⁷≡27·15·9≡15. Sign 15 to get 15³≡9. Check
+9⁷≡15.
+p=5, q=11, e=3 ⇒ n=55, φ=40. From 1=40−13·3, d=27.
+Encrypt 7 to obtain 7³≡13.
+1
+13
+
+2
+4
+
+4
+16
+
+8
+36
+
+16
+31
+
+13²⁷≡31·36·4·13 mod 55 gives 31→16→9→7.
+If p divides M, Med≡M≡0 mod p. Otherwise Fermat gives
+Med≡M since p−1 divides ed−1. Repeat mod q and apply
+CRT. Factoring n reveals φ and hence d.
+Require 0≤M<n. Larger inputs recover only M mod n.
+For a long message, sign an encoded digest.
+
+ElGamal 与 DH
+
+All powers mod p
+
+加密 私钥 x
+公钥 y，每次换 r
+解密乘共享值的逆
+
+ElGamal. Publish y=gx. Pick fresh r and send (A,B)=(gr,
+M·yr). Since K=Ax=yr, recover M=B·K⁻¹. Encryption alone
+does not authenticate the sender.
+g=3, x=6, r=5 ⇒ y=15, A=5, K=15⁵≡5⁶≡2. For M=7 send
+(5,14). Recover 14·9 mod 17=7.
+
+PS1 p=17
+共享值为 2
+
+左栏中文要点 / 右栏英文作答
+
+A4
+Modular arithmetic
+
+RSA 求逆模 φ，运算模 n
+
+E(x)=(x+3) mod 16, D(x)=(x−3) mod 16. CBC encrypts Pᵢ⊕Cᵢ₋₁.
+从 0 编号
+先异或再移位为 CBC CTR encrypts the counter first, then XORs the result with Pᵢ.
+Index
+BOBALICE
+XOR, IV 12
+CBC, IV 12
+CBC, IV 5
+CTR stream
+CTR, c₀=9
+
+不互素无逆
+
+平方乘 首位起算
+b 位中有 w 个 1
+
+One bit of Cⱼ flips
+
+Mode
+ECB
+CBC
+CFB
+OFB · CTR
+练 1 变式
+
+错 IV CBC 同位
+CFB 首块乱
+OFB 流全错
+
+ex04 余数链
+2019 的逆为 89
+
+CBC. Pᵢ=D(Cᵢ)⊕Cᵢ₋₁. Undo the outermost operation first. In
+general D(x⊕y)≠D(x)⊕D(y).
+
+密文一位翻转
+
+乱 约半块错
+同位 仅翻一位
+逐块代入坏密文
+
+取模 乘完即约
+除法须有逆元
+
+指数约化 先验
+互素。素数减一
+
+D
+
+C₁
+
+IV
+
+练 3 复合哈希 → A4
+
+Q2 数论与公钥 / Public key
+
+系数表 上上行
+减 q 倍上一行
+
+Standard CBC
+
+练 2 加密摘要 → A4
+
+手算先写模数
+
+扩展欧几里得
+辗转相除到余 0
+倒代求系数 x
+负数加模数
+
+Equality leakage. Let Δᵢ=Cᵢ⊕Cᵢ₋₁=E(Pᵢ). Since E is a
+permutation under a fixed key, Δᵢ=Δⱼ iff Pᵢ=Pⱼ. A fresh IV
+cannot hide this equality.
+No integrity. Each difference is independent of its position.
+Reordering the differences reorders plaintext blocks.
+Changing the IV affects only P₁. Authenticate the IV,
+ciphertext and order.
+
+C₁
+
+最高位，或丢 C₃
+
+C₂
+
+C₃
+C₂
+
+PS1 四位移位例题
+
+P₃
+
+C₁
+
+C₁
+
+C₂
+C₁
+
+并行 CTR 可定位
+OFB 流须顺推
+
+Full-block CFB
+
+IV
+S₁
+
+Custom mode
+
+Given Cᵢ=Cᵢ₋₁⊕E(Pᵢ), cancel the outer XOR first. P₁=D(C₁⊕IV),
+Pᵢ=D(Cᵢ⊕Cᵢ₋₁).
+
+先异或再解密
+首块用 C₀=IV
+
+随机读写 ECB
+泄露重复。CBC
+与 CFB 改后缀
+
+CFB, OFB and CTR use E in both directions. OFB sets
+Sᵢ=E(Sᵢ₋₁). CTR uses a unique nonce–counter pair, e.g.
+ctrᵢ=IV+i−1 for i≥1.
+PKCS#7. For b-byte blocks, append t=b−(len mod b) copies
+of byte t, even for aligned input. Stream modes can
+truncate the keystream.
+
+P₁
+
+A3
+
+Q1 逆推与差错 / Modes & errors
+
+整块丢失与随机访问
+
+F(R,Kᵢ)
+
+逆推 无需求 F⁻¹
+
+练 1 自定义模式 → A2
+
+自定义模式解密
+
+Block size vs key size
+
+Block (b)
+64
+128
+64
+
+算法
+
+Q2 Public key & integrity 26
+
+S
+6.3
+
+LFDPHLVDZLFRQTXHUHG → I CAME I SAW I CONQUERED.
+The table maps ecommerce to EFYLLESFE and decodes
+JKLLEPSTF as symmetric.
+One-time pad. C=P⊕K, P=C⊕K. Perfect secrecy requires
+an independent uniform key at least as long as the
+message, used only once. Distributing it is costly.
+
+分组长度、密钥与代价
+
+/
+
+Alice
+
+Bob
+
+Q2 消息完整性 / Message integrity
+
+谁能生成与核对
+H(M)
+MACK(M)
+Signature
+
+MAC 共享密钥
+收方也能生成
+不能证明发方责任
+签名 私钥签
+可信公钥验
+不保密，不保新鲜
+不可否认 发方签
+来源，收方签回执
+需私钥控制证据
+
+练2
+
+只发加密摘要
+
+改进 验证标签后
+交付，另查重放
+
+哈希三种目标
+
+生日界 50% 与
+首次期望有区别
+k 位强度需 2k 位
+
+Pr(collision)≈1−exp(−q(q−1)/2n+1). For 50% use 1.177·2n/2
+inputs. The mean time to the first collision is 1.253·2n/2.
+Use at least 2k output bits for k-bit collision strength.
+Ideal costs. MD5 → 264, SHA-1 → 280, SHA-256 → 2128,
+SHA-512 → 2256. A 128-bit chaining value limits generic
+collision strength to 64 bits.
+
+理想量级 仅看
+输出长度，非钥长
+
+练3
+
+重复同一摘要
+x
+
+内层碰撞即足够
+拼成 384 位仍仅
+128 位自由度
+答案约 2⁶⁴
+
+短钥补零至块长
+
+SignA(M)
+
+AEADKs
+
+skB unwrap
+
+AEAD verify
+
+Add EncB(Ks)
+pkA verify
+
+SHA-1
+
+G(x)
+
+Let h=MD5(x) and G(x)=SHA-1(h∥h∥h). Any inner collision
+forces identical inputs to SHA-1. Repeating h adds no
+independent bits. About 264 messages suffice in the ideal
+model. SHA-1 alone would cost about 280.
+HMAC & CBC-MAC
+
+Normalize the key to one hash block K′. Hash overlong keys
+first, then zero-pad as needed. The pads repeat 0x36
+(inner) and 0x5C (outer).
+
+Inner
+
+K′⊕ipad
+
+Append M
+
+Hash → V
+
+Outer
+
+K′⊕opad
+
+Append V
+
+Hash → T
+
+补零歧义 改为
+先 1 后 0 或记长度
+
+Send
+
+h 128 bit
+
+认证码、编码与反例
+HMAC 长钥散列
+
+固定长度取末块
+
+Receive
+
+MD5
+
+h 128 bit
+
+CBC-MAC 零初值
+
+Cᵢ⊕Sᵢ=Pᵢ
+
+Nested hash
+h 128 bit
+
+Alice computes Ya and Bob computes Xb. Both get gab.
+Bare DH lacks authentication. Sign both identities and
+shares, then derive keys with a KDF (B1).
+Use B's public key to wrap a fresh session key. Use AEAD
+for the message and sign it separately if third-party
+verification is required.
+
+Pᵢ⊕Sᵢ=Cᵢ
+
+Work
+2n
+2n
+2n⁄2
+
+A fixed target costs about 2n trials. Finding any collision
+costs about 2n/2 since q inputs yield q(q−1)/2 pairs.
+
+Y = gb mod p
+
+Same Sᵢ
+
+Given → find
+h → H(x)=h
+x → y≠x, H(y)=H(x)
+Any x≠y, H(x)=H(y)
+
+原像 固定摘要
+第二原像 固定文
+碰撞 两文任选
+
+2
+
+EK gives Sᵢ
+
+Ideal n-bit hash
+
+Property
+Preimage
+Second preimage
+Collision
+
+X = ga mod p
+
+混合加密 公钥
+包短钥，对称加密
+保护正文
+
+Answer in ≤ 5 sentences
+
+(1) EK(H(M)) (2) EK(M) ∥ EK(H(M))
+Approach 1 is flawed. Bob decrypts it to obtain only H(M).
+A digest cannot recover an arbitrary message. Without M,
+Bob cannot read the secret or recompute its digest.
+Approach 2 delivers M for comparison.
+Use AEAD with a unique nonce or encrypt then MAC the IV,
+ciphertext and context with independent keys. Verify
+before releasing plaintext. Check sequence numbers for
+replay.
+
+方案一有缺陷
+无原文无法重算
+方案二能传原文
+
+1
+
+签名要绑定两人
+与两个公开值
+
+Assurance
+Needs trusted digest
+Integrity + origin
+Public verification
+
+Hash. If M and its digest arrive over the same untrusted
+channel, both can be replaced. A bare hash cannot
+authenticate the sender.
+Bob recomputes MACK(M) and compares it with the
+received tag. Either key holder can produce it, so a valid
+MAC cannot prove to a third party that Alice sent M.
+Signature. Send M, S and CertA. Validate the chain and
+identity, then verify S on the encoded digest with pkA. A
+signature gives neither confidentiality nor freshness.
+Non-repudiation. The sender signs the order. To prove
+delivery, the receiver signs a receipt containing its ID and
+digest. Attribution depends on control of the signing key.
+
+哈希 需要可信
+基准，不能验来源
+
+猜标签 t 位
+独立 q 次
+
+DH 协商 无身份
+
+Security services
+
+Who can compute?
+Anyone
+Both key holders
+Signer only
+
+机制
+
+ex05 前缀后为 T′
+对齐下一块输入
+后缀相同则同标签
+指数哈希 单向
+不代表抗碰撞
+
+A uniform t-bit tag gives success probability 2−t per guess.
+For q independent guesses, 1−(1−2−t)q≈q/2t when q is
+small.
+V₀=0, Vᵢ=EK(Vᵢ₋₁⊕Mᵢ). Return the last state. Basic CBC-MAC
+needs fixed lengths. Otherwise bind the length or use
+CMAC.
+Let M₀∥M₁ give T′ and M₂∥M₃∥M₄ give T″. After the first
+prefix, T′⊕X=M₂ when X=T′⊕M₂. Both chains then have
+the same state and suffix, so T‴=T″.
+For H(x)=gx mod p, inversion can be a hard discrete log, yet
+H(x+p−1)=H(x). For p=19, g=7, both 1 and 19 give 7.
+TheMessage plus six zeros equals TheMessage0 plus five.
+Append a 1 before the zeros or encode the original length
+so distinct inputs remain distinct.
+
+B
+
+CS5285
+
+B1
+
+Q3 认证与密钥 / Authentication & keys
+
+中英速查
+
+Q3 Keys & authentication 20 / Q4 Network & host 21 / Q5 Engineering 8 练 4 单向认证 → B1
+
+验证身份要看本次交互
+实体认证 来源
+加新鲜性。旧签名
+不能证明在线
+符号 K 预共享
+E* 表示认证加密
+F 绑定方向与用途
+
+Origin authentication identifies the source of a message.
+Entity authentication also needs freshness. An old signature
+does not prove that B is present now.
+A verifies B. N is A's nonce, T is B's time and s is B's sequence
+number. Use authenticated encryption E* and encode
+F(x)=B∥A∥direction∥purpose∥x unambiguously.
+
+练 4 另写四种单向认证
+
+Alternatives to H(K,N)
+
+Message
+A→B N
+B→A E*K(F(N))
+B→A E*K(F(T))
+B→A T, MACK(F(T))
+B→A s, MACK(F(s))
+
+方法
+
+1 挑战
+应答
+
+2 时间
+3 时间
+4 序号
+验标签与新鲜值
+N 随机，单次使用
+T 查时钟并去重
+s 查窗口后再推进
+
+MAC 不可逆
+需另传时间或序号
+
+ex06 反射与预测
+响应绑定方向
+明文回传须随机
+网站 签挑战
+令牌 单键用时间
+键盘可输入挑战
+
+B2
+
+Entity vs origin
+
+A checks
+Store unused N
+Decrypt, match N
+Decrypt, check T
+Verify tag and T
+Verify tag and s
+
+Verify the proof and freshness. Consume N once.
+Synchronise clocks and reject duplicates within the time
+window. Advance s only after verification.
+A can decrypt an encrypted T. With a MAC, send T or s
+alongside the tag unless A already knows the value.
+Use distinct directions, keys or signatures to prevent
+reflection. If B sends E*K(N,A) and A returns N, a predictable
+N proves nothing about decryption.
+A server can sign a fresh challenge without sharing a secret
+with every client. A one-button token can use time. A keypad
+can accept a challenge.
+
+双向认证
+
+Mutual authentication
+
+A
+
+B
+
+A , NA
+
+1
+2
+
+B , NB , MACK( B→A ∥ D )
+
+3
+
+MACK( A→B ∥ D )
+
+传送 一方选钥
+协商 各方贡献
+控制权 谁能决定
+两两共享 每人 n−1
+中心式 只需 n 把
+
+In key transport, one party selects the key and sends it
+securely. In key agreement, both contribute and neither
+controls the entire value.
+n parties need n(n−1)/2 pairwise keys or n long-term keys
+with a trusted centre. A KTC translates a user's key. A KDC
+generates the key.
+
+T KDC
+
+Alice
+
+Bob
+
+Leaf
+
+验链 用签发者公钥
+验握手用主体公钥
+域名核 SAN
+
+PS2 作业例子
+直接签发者 WE2
+PGP 信任网
+全信任计 1/2
+边际计 1/3
+达到 1 通过
+签名加密邮件
+收方私钥解封
+发方公钥验签
+
+Intermediate
+Issuer keys
+
+Request A, B
+
+2
+
+E*AT( t, Ks, B ), U
+U = E*BT( t, Ks, A )
+
+3
+
+B cannot contact T. A forwards ticket U. Each party shares a
+long-term key with T, checks the peer and timestamp, and
+rejects replays. A 56-bit DES wrapping key limits AES-256 to
+核对身份时间与重放
+about 255 trials on average.
+Implicit key authentication excludes outsiders. Explicit
+隐式 排除外人
+authentication adds proof of possession. Here B selects a
+显式 再确认持钥
+下图 B 选新钥
+fresh Ks and A confirms receipt in step 3.
+A
+
+B
+
+A , R₁
+
+2
+
+R₂ , E*K( R₁ , R₂ , Ks , A , B )
+
+3
+
+MACKs( A , B , R₁ , R₂ , confirm )
+
+签名认证 DH
+
+Sign M with skA. Encrypt M and its signature under Ks, then
+wrap Ks with pkB. Bob unwraps with skB, authenticates the
+ciphertext and verifies the signature with pkA.
+
+Q4 课件简化握手
+
+TLS · RSA model
+
+A Client
+
+B Server
+
+1
+
+A , X = ga
+
+2
+
+B , Y = gb , CertB , SignB( B→A ∥ D )
+
+3
+
+CertA , SignA( A→B ∥ D )
+
+D=A∥B∥X∥Y∥ctx. Verify certificates, shares and signatures.
+身份与份额全签
+长期秘密为签名私钥 Derive keys via KDF(gab,D). The signing keys are long-term
+临时指数使用后销毁 secrets. Erasing fresh a,b supports forward secrecy.
+
+四种包结构
+
+从左向右画
+
+AH 传输
+
+IP*
+
+AH
+
+Old IP
+
+TCP
+
+IP
+
+ESP
+
+TCP
+
+Data
+
+Tail
+
+Tag
+
+ESP 隧道
+
+New IP
+
+Data
+
+Tail
+
+Tag
+
+AH 不加密
+认证含外 IP 固定项
+不含 TTL 等可变项
+ESP 头 SPI、序号
+加密从头后到 Tail
+认证另含 ESP 头
+不含外 IP 或标签
+只认证 四种
+加密 两种
+传输 无额外 IP 头
+隧道 整包封装
+隐藏原地址选 ESP
+
+4
+
+FinishedB
+
+5
+
+Protected application records
+
+PS2 网关 VPN
+内层 H₁→H₂
+外层 G₁→G₂
+
+散列用于派生密钥
+与握手记录
+五套件 省 TLS_
+CCM 标签 16 B
+CCM_8 为 8 B
+
+保护止于网关
+
+SA 单向 双向两条
+重放窗口验后更新
+
+EK(h(msgs∥K)) proves possession of K. Client identity remains
+unknown. Omitting it costs B early key confirmation but
+preserves server authentication and key setup.
+
+练 5 GSM 认证
+
+KAB and both nonces can derive K, but provisioning pairs
+scales poorly. Static RSA lacks forward secrecy.
+
+1
+
+Main mode
+
+Responder
+
+Data
+
+New IP*
+
+Host H₁
+
+TLS_AES_128_CCM_SHA256 uses AES-128 with CTR and
+CBC-MAC. AAD is authenticated but visible. SHA-256
+supports HKDF and transcript hashing. The suite does not
+specify key exchange or signatures.
+AES_128_GCM_SHA256, AES_256_GCM_SHA384,
+CHACHA20_POLY1305_SHA256,
+AES_128_CCM_SHA256, AES_128_CCM_8_SHA256.
+
+TCP
+
+AH 隧道
+
+EncpkB(S) , FinishedA
+
+CCM 计数器保密
+CBC-MAC 认证
+
+AH & ESP
+AH
+
+ESP 传输
+
+Selected suite , CertB , RB
+
+ESP
+
+Old IP
+
+TCP
+
+E 和 MAC 首参为钥
+仅按题设判别
+PS2 另卷 1、4 通过
+
+G₂ verifies
+
+2G challenge and response
+
+Network
+
+挑战 128 位 防重复
+响应 32 位 决定
+单次盲猜成功率
+
+The SIM and AuC share a 128-bit Ki. The network compares
+SRES=A3(Ki,RAND) with XRES. A8 derives a 64-bit Kc. A5
+protects the radio link. The phone does not authenticate
+the network.
+A 128-bit RAND reduces challenge repetition. With a
+uniform unknown 32-bit SRES, one blind guess succeeds
+with probability 2⁻³²≈2.33×10⁻¹⁰.
+If live relay is allowed, a genuine response can be relayed
+at constant interaction cost. A longer SRES alone cannot fix
+missing network authentication.
+
+3G 双向认证
+
+X , NA , CA , CB
+
+4
+
+Y , NB , CA , CB
+
+1
+
+5
+
+EK( A ∥ proofA )
+
+2
+
+MAC , RAND
+
+6
+
+EK( B ∥ proofB )
+
+3
+
+RES
+
+A
+
+B
+
+1
+
+EncB( X ∥ A )
+
+2
+
+EncA( Y ∥ B ) , h( Z ∥ Y ∥ X ∥ B )
+
+3
+
+h( Z ∥ X ∥ Y ∥ A )
+
+Mutual authentication · AKA
+
+AuC
+
+BS
+
+MS
+
+RAND , MAC , XRES
+
+手机验网 看 MAC
+与 SQN 新鲜性
+网络验机 比响应
+
+方案
+
+WEP
+WPA
+WPA2
+
+WPA2 四次握手
+重发勿重置计数
+公网上验证 TLS
+顺序计数 等回绕
+随机 IV 用生日界
+同钥每秒一万帧
+
+Cipher
+RC4, 24-bit IV
+RC4 + TKIP
+AES-CCMP
+
+p = password, s = 40-bit salt
+
+Pass
+Yes
+Yes
+No
+No
+Yes
+No
+Yes
+Yes
+
+Reason under the model
+Joint hash
+Salted hash, equal lengths
+Separable public term
+Public encryption key
+Input varies with salt
+Unsalted inner digest
+Salt inside the MAC
+Input varies with salt
+
+防火墙与恶意程序
+
+Firewall & malware
+
+Allow outbound HTTP, HTTPS and SMTP with matching
+无状态 一进一出
+return rules. Deny everything else. A stateless filter checks
+最后默认拒绝
+回程端口不证明状态 fields, whereas a stateful filter tracks connections.
+Source IP
+Inside
+Outside
+Inside
+Outside
+Inside
+Outside
+Any
+病毒 依附宿主
+蠕虫 自行传播
+木马 伪装功能
+分段限传播
+
+Dest. IP
+Outside
+Inside
+Outside
+Inside
+Outside
+Inside
+Any
+
+Src port
+*
+80
+*
+443
+*
+25
+*
+
+Dst port
+80
+*
+443
+*
+25
+*
+*
+
+Q5 安全工程案例
+先列资产与参与者
+威胁对应服务与措施
+说明谁查、失败处理
+与证据如何保留
+离线卡 终端发挑战
+卡签金额、币种
+商户、交易号等
+
+Wi-Fi & IV reuse
+
+Key or integrity
+Static key, unkeyed CRC
+Rekeying and MIC
+Session key, CTR + MAC
+
+A repeated handshake message must not reinstall the
+same key and reset its counter. On public Wi-Fi, validate
+the TLS certificate or use a trusted VPN.
+For a sequential IV, 2²⁴/10,000≈1,677.72 s≈27.96 min. For
+independent random IVs, a 50% collision needs about
+1.177·2¹²≈4,823 frames, or 0.48 s.
+
+Action
+Allow
+Allow
+Allow
+Allow
+Allow
+Allow
+Deny
+
+A virus needs a host. A worm spreads independently. A
+Trojan hides an unwanted function. A logic bomb waits for a
+trigger. A backdoor bypasses normal checks. Patch, segment
+and restrict privileges.
+Threat → service → check
+
+Encrypt to prevent disclosure. Use a MAC or signature to
+detect changes. Challenge the claimant to resist replay.
+Check permissions per object. Use redundancy for
+availability. Log decisions and reject failed checks.
+Offline. Let D bind the amount, currency, merchant and
+transaction ID. The terminal sends a fresh challenge. The
+card signs the challenge and transaction with its private key.
+
+Terminal
+
+The handset checks MAC=f₁(K,SQN,RAND) and the
+freshness of SQN. The network compares RES=f₂(K,RAND)
+with XRES. CK encrypts, IK protects signalling integrity, and
+coverage extends to the controller.
+
+无线安全与 IV 重复
+
+y
+H(p,s)
+H(s,p)⊕p
+H(s)⊕H(p)
+E(s,p)
+E(p,s)
+E(s,H(p))
+MAC(s,p)
+MAC(p,s)
+
+Under the exercise's cross-salt criterion, i, ii, v, vii and viii
+pass. This is not a deployment recommendation. PS2 lists ii,
+iii, vi and viii in that order, so items 1 and 4 pass.
+A PIN and password are both knowledge. A card adds
+知悉、持有、生物
+possession, a fingerprint inherence. An independent factor
+密码加 PIN 仍同类
+limits damage from phishing. Bind approval to the
+钓鱼用独立因素缓解
+transaction.
+
+SRES 32 bits
+
+3
+
+Selection , CA , CB
+
+不能证实曾解密
+加密新鲜份额
+假定公钥可信
+
+i
+ii
+iii
+iv
+v
+vi
+vii
+viii
+
+RAND 128 bits
+
+2
+
+3
+
+PS2 证明缺挑战
+
+题号
+
+SIM
+
+2
+
+再做昂贵计算
+仍需身份认证
+
+练 6 抵抗跨盐预计算？
+
+RAND , XRES , Kc
+
+允许实时交互
+中继无需穷举
+
+Phase 1. Negotiate an IKE SA, exchange DH shares and
+nonces, then protect IDs and proofs. Aggressive mode uses
+three messages with weaker ID protection. Phase 2 sets up
+IPsec SAs.
+CX=h(KX,IPpeer,t). Verify the cookie and expiry before costly
+DH work. This tests reachability. Identity still requires
+authentication.
+If the proofs omit RA and RB, they do not prove decryption of
+the challenges. In the three-message model below, encrypt
+fresh X=ga and Y=gb with the identities under trusted peer
+keys. Z=gab, K=h(Z).
+
+Host H₂
+
+G₁ selects an outbound SA and wraps H₁→H₂ inside G₁→G₂.
+G₂ looks up its inbound SA using the SPI, checks the
+sequence and tag, decrypts, verifies policy and forwards to
+H₂. Only the gateway link is protected.
+An SA is unidirectional. Reject old or duplicate sequence
+numbers. Update the sliding window only after successful
+authentication.
+
+AuC
+
+单向验手机
+Ki 仅 SIM 与 AuC
+持有。空口加密
+止于基站
+
+Passwords & salts
+
+There are AL equally likely strings with L log₂A bits of
+entropy. For ex09, 62¹⁰≈8.39×10¹⁷≈259.54. Human choices
+tend to be more predictable and have lower entropy.
+A unique public salt limits reuse across accounts without
+每人独立随机盐
+increasing password entropy. Covering D candidates and all
+公开。仅防跨盐复用
+b-bit salts takes D·2b entries. A known salt adds no such
+单条不多 2b 倍
+multiplier to one record.
+Use a slow memory-hard password KDF, independent salts,
+防护 慢速派生
+rate limits and MFA. A 16-bit salt gives about 275.54 entries
+在线限速和多因素
+for the full ex09 space.
+字符集 A，长度 L
+均匀独立才有此熵
+人选口令常有偏好
+
+G₁ encapsulates
+
+Proposals , CA
+
+第一阶段 建 IKE SA
+协商、DH、护身份
+第二阶段 建 IPsec
+
+Data
+
+Q4 主机安全 / Q5 Security engineering
+
+口令空间与盐
+
+AH provides integrity and origin authentication without
+confidentiality. IP* includes immutable or predictable
+fields. Mutable fields such as TTL are excluded.
+With both services on, ESP encrypts the payload and
+trailer. Authentication also covers the ESP header (SPI and
+sequence number), but excludes the outer IP header and
+tag. Padding aligns data and can obscure length.
+Both modes allow AH or ESP with null encryption and
+authentication. Only ESP can encrypt.
+Transport keeps the original IP header and saves
+overhead. Tunnel adds a new outer header. Encrypted ESP
+tunnel mode hides the original addresses while the new
+header remains routable.
+
+1
+
+Cookie 先验地址
+
+B
+
+Wi-Fi protects the device–AP link. IPsec protects IP packets
+between its peers. TLS protects records between TLS
+endpoints. Protection ends where the protocol terminates.
+
+3
+
+PS2 · Cipher suites
+
+B4
+
+Scope of protection
+
+终点不同
+网关后另分析
+
+2
+
+TLS 1.3 套件拆解
+
+左栏中文要点 / 右栏英文作答
+
+Q4 网络与移动通信 / Network security
+
+Versions , suites , RA
+
+A checks B's chain and hostname. Both derive K=h(S,RA,RB).
+验证服务器
+绑定协商与握手记录 Finished authenticates the transcript, so changes to the
+篡改使校验失败
+negotiated parameters are detected.
+
+练 6 口令与盐 → B4
+
+保护的起止点
+
+1
+
+SA
+
+Authenticated DH
+
+A
+
+Trust anchor
+
+Web of trust (ex08). The threshold is 1. Two full (1) or one
+full plus two marginal (7/6) pass. Two marginal (2/3) or one
+of each (5/6) fail.
+
+Initiator
+
+KDC 由 A 转票
+各自信任 T 且对时
+
+Leaf
+
+The RA checks identity and key possession. The CA signs the
+binding. A root is trusted because it is preinstalled as a trust
+anchor, not merely self-signed.
+Check issuer signatures, hostname (SAN), dates, CA
+constraints, key usage and revocation (CRL or OCSP). Verify
+the handshake with the leaf key.
+GTS Root R4 → WE2 → mail.google.com. WE2 issued the
+leaf. The number of trusted roots depends on the trust store.
+
+IKEv1 主模式六条
+
+1
+
+1
+
+公钥、身份与用途
+根信任来自预置
+
+全对称 预置难
+静态 RSA 缺乏
+前向保密性
+
+Key establishment
+
+Root CA
+
+验链
+
+CA 签发 绑定
+
+证明持钥而非实名
+删去缺早期确认
+
+谁选密钥，谁得到密钥
+
+Public key infrastructure
+
+签发
+
+ex10 第 3 条
+
+D=A∥B∥NA∥NB∥ctx. A authenticates B in step 2 and B
+authenticates A in step 3. Public nonces alone do not
+establish a new secret.
+
+第 2 条验 B
+第 3 条验 A
+未建新密钥
+
+B3
+
+Q3 证书 / Q4 TLS & IKE
+
+证书与信任链
+
+练 5 GSM → B3
+
+Card
+
+1
+
+NT , D
+
+2
+
+Certcard , Signcard( NT ∥ D ∥ ctx )
+
+Verify the chain, signature, unused nonce and exact
+终端验链与签名
+payment fields. Static proofs allow replay. A card signature
+卡参与不等于人批准
+proves participation by the card. Check the PIN and user
+静态证明可重放
+approval separately.
+Online. The card sends D, ctr and MACK(req,D,ctr) via the
+在线卡 银行验标签
+terminal. The issuer checks the tag, counter and limit. Its
+计数与限额。回执
+必须绑定同笔交易
+authenticated reply binds the decision to D and ctr.
+EMV examples use two-key 3DES or AES and pad with 0x80
+EMV 阅读 先补 80
+then zeros. Contact uses ECB/CBC and contactless uses
+再按需补 00
+CTR/CBC in the reading.
+Signer. TLS protects transport. A password and phone code
+远程签名 HSM 管钥
+authenticate the user. The HSM holds the key. Display and
+所见即所签所执行
+sign the same fields. Execute once and log the result.
+A collision alone does not prove this photo was altered.
+照片 可信摘要
+Verify the digest, time, origin and chain of custody.
+加时间与保管链
+
+
