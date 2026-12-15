@@ -1,0 +1,1837 @@
+           CS5285
+Introduction to Cyber Security
+
+           Lecture 8
+
+      Prof. Gerhard Hancke
+         CS Department
+  City University of Hong Kong
+
+
+                          1
+
+
+
+
+                                 1
+Reminder of previous lecture
+❑ Key Management
+  o For all crypto we need keys (most important)
+  o Symmetric key management
+     ▪ Looked at protocols for key establishment
+     ▪ Key control (agreement or transport?)
+     ▪ Explicit key authentication?
+  o Asymmetric key management (Certificates)
+     ▪ We considered PKI architecture
+     ▪ CAs, and Certificates chains
+
+
+
+
+                                        2
+
+
+
+
+                                                   2
+                         Today’s Lecture
+❑ Aspects of Computer/Network Security
+  o Authentication (passwords)
+  o Access control
+  o Firewall
+  o Malware
+❑ CILO1,CILO2 and CILO4
+ (Organisational requirements, impact on security
+ and regulations)
+ Credit to Keith Martin RHUL (borrowing few slides from his lecture notes)
+
+
+
+                                                                             3
+
+
+
+
+                                                                                 3
+Computer Security
+
+
+
+
+                    4
+                        Access Control
+    ❑ Two parts to access control
+    ❑ Authentication: Who goes there?
+        o Determine who can access a system
+        o Authenticate human to machine
+        o Authenticate machine to machine
+    ❑ Authorization: Are you allowed to do that?
+        o Once you have access, determine how much you can access
+        o Enforces limits on actions
+
+
+
+
+                                                                    5
+
+
+
+
+You should know the difference and relationship between
+authentication (who are you) and authorisation (what are you
+allowed to do).
+Authentication+authorisation = Access Control
+
+
+
+
+                                                                        5
+                    Who Goes There?
+    ❑ How to authenticate a human to a machine?
+    ❑ Can be based on…
+        o Something you know
+            ▪ For example, a password
+        o Something you have
+            ▪ For example, a smartcard
+        o Something you are
+            ▪ For example, your fingerprint
+
+
+
+
+                                                                   6
+
+
+
+
+You should know the three factors of human authentication and be
+able to give an example.
+
+
+Remember that we cannot authenticate a person the same way we
+authenticate a machine (using protocols/shared keys – where the
+person is expected to compute a response based on a key. The
+person can get help to calculate a response if he has a PC, but first
+you need to make sure the person is who you think via one of these
+methods).
+
+
+
+
+                                                                        6
+                 Keys vs Passwords
+
+  ❑ Crypto keys                   ❑ Passwords
+                                  ❑ Suppose passwords are 8
+  ❑ Suppose keys are 64 bits
+                                    characters, and 256 different
+    long
+                                    characters
+  ❑ Then 264 keys                 ❑ Then 2568 = 264 pwds
+  ❑ Choose key at random          ❑ Users do not select
+
+  ❑ Then attacker must try          passwords at random
+    about 263 keys                ❑ Attacker has far less than 263
+                                    pwds to try (dictionary
+                                    attack)
+
+                                                                     7
+
+
+
+
+Only important aspects from slide 7-10 is that people choose
+passwords – so not truly random! This make them less secure than
+keys.
+
+
+
+
+                                                                         7
+The problem with passwords is that we choose them…
+
+
+Personal details used to be ok for passwords…dog, anniversary,
+child birthday…
+What changed? Social network data.
+
+
+For interest
+
+
+
+
+                                                                 8
+     How good are users at pwds?
+    ❑ RockYou – classic social media games
+    ❑ Hacked in 2010 and all user password compromised.
+    ❑ 32 million user passwords made public
+    ❑ Top 10 are ?
+        1.    123456
+        2.    12345
+        3.    123456789
+        4.    Password
+        5.    iloveyou
+        6.    princess
+        7.    rockyou
+        8.    1234567
+        9.    12345678
+        10.   Abc123
+    ❑ Users are not good at choosing strong passwords!
+
+
+
+
+Hey look at the last one – that follows all the good rules lower
+case, upper case, letters and numbers….
+
+
+
+
+                                                                   9
+Historically bad…
+
+
+
+
+           SplashID/SplashData
+
+
+
+
+                                 10
+                Password Experiment
+    ❑    Three groups of users ⎯ each group advised to
+         select passwords as follows
+        o Group A: At least 6 chars, 1 non-letter
+winner o→ Group B: Password based on passphrase
+       o Group C: 8 random characters
+    ❑    Results
+        o   Group A: About 30% of pwds easy to crack
+        o   Group B: About 10% cracked
+            ▪   Passwords easy to remember
+        o   Group C: About 10% cracked
+            ▪   Passwords hard to remember
+                                                         11
+
+
+
+
+Design an awareness…
+
+
+Which one you think is best?
+
+
+
+
+                                                              11
+       Its not only about the pwd
+ ❑ Remember system view of security
+ ❑ Even if password is strong think about
+   entry and storage….
+ ❑ Software vulnerable to timing attack?
+    o Software exhibits input-dependent timings
+    o We tend to forget the attacker can interact
+      with our system
+    o We tend to think only about the part we are
+      developing and how well it works rather than
+      the system as a whole
+                                               12
+
+
+
+
+We tend to only think about the user? Are there other weak
+points?
+
+
+
+
+                                                             12
+                Attacker Strategy
+    PwdCheck(RealPwd, CandidatePwd) should:
+    ▪Return TRUE if RealPwd matches CandidatePwd
+    ▪Return FALSE otherwise
+
+PwdCheck(RealPwd, CandidatePwd) // both 8 chars
+for i = 1 to 8 do
+ if (RealPwd[i] != CandidatePwd[i]) then Return FALSE
+ else Return TRUE
+❑Attacker can guess CandidatePwds through some standard interface
+❑Naive: Try all 2568 = 18,446,744,073,709,551,616     possibilities
+❑Better: Time how long it takes to reject a   CandidatePasswd.
+❑Then try all possibilities for first character, then second, then
+third,....total tries: 256*8 = 2048
+
+                                                       13
+
+
+
+
+Interest
+
+
+
+
+                                                                      13
+             Comment: Passwords
+ ❑ We discussed password entry issues
+    o Anyone have a Mac?
+ ❑ macOS High Sierra ‘hack’
+    o At login - type ‘root’ as username
+    o Leave password empty
+    o Click ‘unlock’ twice…(or a few more times)
+    o Now you have root access
+    https://www.wired.com/story/macos-high-sierra-hack-
+    root/
+
+
+                                           14
+
+
+In 2017, root as username, unlock twice.
+
+
+
+
+                                                          14
+                      Password File
+    ❑ Bad idea to store passwords in a file
+    ❑ But need a way to verify passwords
+    ❑ Cryptographic solution: hash the passwords
+        o Store y = h(password)
+        o Can verify entered password by hashing
+        o If attacker obtains password file, he does not obtain
+          passwords
+        o But attacker with password file can guess x and check
+          whether y = h(x)
+        o If so, attacker has found password!
+
+                                                                  15
+
+
+
+
+Slides 15-17 are important.
+Why do we need to store passwords? Otherwise we cannot
+authenticate users….
+
+
+Why do we not store plaintext passwords? What if it is stolen?
+What if someone within organisation looks at it?
+This means we store the hash of the password.
+
+
+Why a hash? It is one way, once we store the hash we cannot work
+back and get the input.
+
+
+Why not encryption? Who has the key?
+
+
+If the password is hashed client side, you still need to compare the
+hashes in "length-constant" time. If you compare the first 8 bits,
+next 8 bits, etc. and fail as soon as wrong then you basically have
+the same problem as slide 13. Ensure all checks take same amount
+of time whether correct or incorrect.
+
+
+
+
+                                                                       15
+                   Dictionary Attack
+    ❑ Attacker pre-computes h(x) for all x in a
+      dictionary of common passwords
+    ❑ Suppose attacker gets access to password file
+      containing hashed passwords
+        o Attacker only needs to compare hashes to his pre-
+          computed dictionary
+        o Same attack will work each time
+    ❑ Can we prevent this attack? Or at least make
+      attacker’s job more difficult?
+    ❑ Off the shelf tools
+        o Hashcat 86,000,000 hash c/s
+                                                                      16
+
+
+
+
+The easiest way for an attacker to try and find a password is to
+choose a number of passwords and then calculate the hash of
+these passwords.
+
+
+This selections of passwords is his ‘dictionary’ – a password along
+with the hash is stored. If he then gets a password file the can
+see if any of his hash results matches the content of password
+file. If so he knows the password.
+
+
+
+
+                                                                           16
+                       Password File
+     ❑ Store hashed passwords
+     ❑ Better to hash with salt
+     ❑ Given password, choose random s, compute
+                 y = h(password, s)
+       and store the pair (s,y) in the password file
+     ❑ Note: The salt s is not secret
+     ❑ Easy to verify password
+     ❑ Attacker must recompute dictionary hashes for
+       each user ⎯ lots more work!
+                                                                     17
+
+
+
+
+We can prevent his by storing a salt (random number) with each
+password hash (we stored username, salt and h(password, salt)).
+
+
+Example: If the total number of possible passwords is 1000, then
+the dictionary size for attack on slide 14 is 1000. If we now add a
+salt to each value it is still easy for legitimate system to verify but
+it means that a standard dictionary no longer works – the attackers
+needs one for each possible salt value.
+
+
+So for any given password he needs the hash of the combination of
+every password and every single salt value. So if our salt has 100
+possible value he now need 100*1000 dictionary entries.
+
+
+
+
+                                                                          17
+   What goes wrong with passwords?
+       Example: Email phishing
+     ❑ Attacker masquerades as a trustworthy
+        entity
+         o Attempts to fraudulently acquire sensitive
+           information
+           (usernames, passwords and credit card details)
+         o Convince user to perform some other actions
+     ❑ Social engineering attack
+         o Phishing email makes an effort to look legitimate
+         o Possibly redirects to web site that looks
+           legitimate
+     ❑ Phisher uses information in further attacks
+     ❑ Difficult to prevent – most effective
+        countermeasure is user education!
+                                                  18
+
+
+
+For Phishing (18-24) you do not need to know all the details and
+stats but you must be able to explain what a phishing attack is and
+what the important aspects of successfully executing this attack
+is.
+
+
+Failure of authentication in itself…
+
+
+Spam is also an ideal vehicle for phishing attacks, but only a very
+very small percentage of spam is actually phishing attempts - about
+0.05%
+
+
+Phishing is a combination of fishing and phreaking (old school
+telephone network experimentation) – play on the fact that you
+lure or bait the victim.
+
+
+Earliest occurrences were attackers trying to get AOL login
+credentials in the 90s.
+
+
+Asks to send details by email, more commonly directs to a website.
+
+
+
+
+                                                                      18
+Phishing can also convince the user to install a program or open
+attachment.
+
+
+Social engineering
+
+
+Phishing emails might even come form a legitimate source whose email
+account has been compromised.
+
+
+Phisher used this information for committing further crimes
+
+
+
+
+                                                                       18
+                   Phishing targets
+
+
+
+
+                       Source: Kasperksy Labs(2018),
+                       Phishlabs (2023)
+                                                       19
+
+
+
+Targets of phishing – according to Kaspersky labs the top phishing
+targets fall under several categories. Some recent stats released
+by them shown on the right – there are some clear winners.
+
+
+
+Global internet portals = gmail/qq/yahoo. Large internet
+companies/providers - this category included search engines where
+services were affected by registered phishing attacks. This is any
+service offered by search engines, including email.
+
+
+
+Financial and e-pay organizations, banks. As the name suggests,
+this category includes banks whose clients have become victims of
+phishing attacks. It also includes e-pay systems such as Visa,
+MasterCard, PayPal.
+
+
+E-pay systems. Independent of banks – e.g.
+cryptocurrency…Ethereum most popular
+
+
+
+
+                                                                     19
+Online stores and e-auctions. User accounts in many online stores are
+aligned with their credit cards and contain personal information.
+
+
+Social networking sites. User accounts on social networks remain a nice
+target for fraudsters because they are in great demand on the black
+market.
+
+
+IT companies. Many software and hardware vendors have web services
+which can be accessed (to pay for the services or grocery orders or to
+download updates) only after registration. In order to make the
+purchasing process easier for the user, financial information such as
+bank card details are often stored on the service account. For example,
+Office 365.
+
+
+IMS. IMS accounts are also among phishers’ targets due to their
+popularity on the black market.
+
+
+Government organizations. Accounts of users registered on the sites of
+government organizations. These attacks have a seasonal character. For
+example, most of them are launched when tax returns are due to be filed
+
+
+
+
+                                                                          19
+                                                  20
+
+
+Example of a phishing email. Obviously more thought goes into this
+– logo, styling and cover story (warns you to be secure, wary of
+schemes – evil phishers will of course not do that). Put some
+pressure on the victim (closing your account), usually important
+part of social engineering.
+
+
+Really the email is key – recent study with online banking has shown
+that very few people follow the email link (about 1%), but then half
+of those that do click end up entering their details.
+
+
+
+
+                                                                       20
+    Moving away from simple email…
+
+
+
+
+                  Kaspersky Labs; M. Brennan, WeChat
+                  accounts hacked in phishing scam
+                                                       21
+
+
+Use social media, IM. Use the system options.
+
+
+Make fake complaint again popular user (many friends/followers)
+Gave option to type complaint (text entered by attacker) (notice
+comes from valid source!)
+Hijack account – phish
+Hacker’s message: A reward is here, click her to unlock
+
+
+
+
+                                                                   21
+                                  Phishing website
+❑ The payoff (e.g. get paid)
+❑ Needs to look like a
+   legitimate site
+ o Spoof the brand
+   “hsbcbankupdate.co.hk”
+ o Visual spoofing/URL
+   obfuscation
+❑ Punycode (allows Unicode
+characters in domain) bugs
+ "xn–pple-43d.com" displays as
+   "аpple.com“
+ uses Cyrillic "а"not ASCII "a"
+
+
+
+
+   Source: X.Zheng (Phisphing with Unicode Domains),I. Butler Visual Phishing with
+   Whatsapp;Kasperky Labs;Checkpoint 2023 Q3 Phishing Trents                         22
+
+
+The purpose of the email is to get the user to click through to a
+phishing website….this gathers the data. It should also look like a
+legitimate site.
+
+
+Once again made up to look like a real site. Once again there are
+tools available that help you set up sites.
+
+
+         Strong brand- register copycat
+         brand name at domain provider,
+         for example
+         “hsbcbankupdate.co.hk”
+         Visual spoofing – replace certain
+         components of a user’s browser
+         with fake copies in the form of
+         images, for example, the
+         address and status bars
+
+
+                                                                                          22
+URL obfuscation – disguise true
+URL bar content
+
+
+
+
+                                  22
+                Phishing websites (2)
+
+
+
+
+                                                             APWG
+      ❑ Phishing sites are difficult to find and take
+        down
+         o   Redirected through a collection of proxies
+         o   Scam sites are often hosted on compromised servers
+         o   Usually in poorly regulated countries
+         o   There is no direct connection between the phisher and the server
+         o   Sites are only live for a very short time
+                           Kasperksy Labs                   23
+
+
+
+Despite industry efforts phishing sites are difficult to find and
+take down.
+
+
+The link goes through many proxies, once you get through that the
+site in then most likely not an a machine belonging to the phisher,
+but a compromised server.
+
+
+Usually located in poorly regulated countries, difficult to get
+authorities involved.
+
+
+You have the server – no strong link to the phisher.
+Phisher can turn up once, collect data and disappear.
+
+
+Once you have done all this the site is possibly gone anyway
+already.
+
+
+Look at the picture, essentially half the sites are live for less than
+12 hours. This is a combination of phishers moving sites (really it
+has maximum impact soon after email sent), and take down
+
+
+
+
+                                                                                23
+measures becoming more effective.
+
+
+
+
+                                    23
+                Phishing techniques
+      ❑ Conventional Phishing
+           o Discussed up to now….
+      ❑ Spear Phishing
+           o Targeted phishing
+           o Email tailored to specific person
+           o Whaling
+      ❑ Clone Phishing
+           o Constructs phishing messages from
+             previous email
+           o Pretends to be from same sender,
+             similar topic
+
+                                                  24
+
+
+There are some variations on this attack –
+
+
+Phishing – generic email sent out, hope recipient is a customer of
+the site you are targeting.
+
+
+Spear phishing – targeted email at single person (or small group of
+people). Personal references, believable story. Take time to get to
+know the victim, possible background information from previous
+phishing attempts (i.e. social networking – facebook, linked in).
+
+
+Example,
+Someone might send an email around after class saying – this is an
+assignment based on the cybercrime class this morning please open
+attachment and then click here to log into moodle to submit
+answer.
+
+
+Whaling – subset of this where phishing targets senior executives,
+high profile, VIP people.
+
+
+Clone phishing works on observing email, possibly a compromised
+
+
+
+
+                                                                      24
+mail server. If Alice sends Bob an email with an attachment, an attacker
+might then immediately send another email from Alice with a malicious
+attachment saying ‘ oops, attached the wrong file please open this one).
+‘Bob’ might respond – Hi, Alice here is an attachment for you.
+
+
+
+
+                                                                           24
+                   Targets change
+
+
+
+
+     ❑ Phishing brands/topics change with time
+     ❑ Attackers keep things up to date and relevant.
+                        Redmarlin Labs/INKY
+                                                   25
+
+
+2020 left. 2022 right
+
+
+Difficult to judge (depends on where data is collected.
+
+
+Use hot topics like FIFA 2018 World Cup, bitcoin
+
+
+What is currently the most phished brand? Difficult to say –
+gather data more in certain countries
+2019 *North America*
+Microsoft (365,Outlook,Skype, Xbox Live)
+Netflix
+PayPal
+
+
+In some places, better ways than phishing…
+
+
+Lottery scams…
+
+
+
+
+                                                               25
+                    Final example
+
+
+
+
+Example of phishing email.
+
+
+Its from weird accounts.googlemail.com account….
+
+
+
+
+                                                   26
+            2-factor Authentication
+    ❑   Requires 2 out of 3 of
+        1. Something you know
+        2. Something you have
+        3. Something you are
+    ❑   Examples
+        o Password + Security Token
+        o ATM: Card and PIN
+        o Password + Cellphone (e.g. SMS)
+
+
+
+                                                                 27
+
+
+
+
+Why is two-factor better than single factor? If one fails then
+there is another measure in place.
+
+
+Can you think if a real example?
+
+
+For example, if I lose my payment card it cannot be used to
+withdraw money without the PIN. If someone sees my PIN they
+still need my card.
+
+
+
+
+                                                                      27
+        Something You Have and Know
+   ❑ Most common 2FA
+        o Password + something in your possession
+   ❑ Online and remote connection
+        o Increasingly for corporate login/remote work
+        o Password and one-time password/mobile app
+        o Google/Microsoft Authenticator
+        o Company-specific apps
+
+
+                                                                 28
+
+
+
+
+What can we do more than passwords?
+
+
+Study
+
+
+You must be able to explain both challenge-response and time
+based OTP generation.
+You must also be able to explain why OTP are a good security
+measure if compared to standard password…(used only once, even
+if compromised a new password is used next time so does not
+matter).
+
+
+
+
+                                                                      28
+                   Password Generator
+                                        1. “I’m Alice”
+             3. PIN, R
+                                             2. R
+         4. H(R,K)
+ Password                                   5. H(R,K)
+ generator               Alice                                          Bob
+   ❑ Alice gets “challenge” R from Bob
+   ❑ Alice enters R into password generator
+   ❑ Alice sends “response” back to Bob
+   ❑ Alice has pwd generator and knows the PIN
+   ❑ K is only known to Bob and Password Generator, but not to Alice!
+
+
+
+                                                                              29
+
+
+
+
+Does this protocol authenticate Alice? Yes, with the PIN.
+
+
+
+
+                                                                                   29
+              Dynamic Password Token
+       (a.k.a. Time-Based One-Time Password or T-OTP)
+
+                                         1. “I’m Alice”
+
+           2. H(T,K)
+   Token
+                                             3. H(T,K)
+                        Alice                                          Bob
+
+   ❑ Timestamp T is the “challenge” (yes, the Token has an internal clock)
+   ❑ K is only known to Bob and the Token, but not to Alice, or we say “not
+     necessary for Alice to know”
+   ❑ Alice sends “response” H(T,K) back to Bob
+   ❑ Alice has the Token
+   ❑ Time synchronization between the token and Bob is required.
+                                                                              30
+
+
+
+
+Does this protocol authenticate Alice? No, only that ‘Alice’ has
+control of the token.
+
+
+
+
+                                                                                   30
+                                            1. “I’m Alice”
+
+            2. H(T,K)
+   Token
+                                                   3. H(T,K)
+                           Alice                               Bob
+
+
+ In practice, how a Dynamic Password Token is implemented?
+ RFC 6238: TOTP: Time-Based One-Time Password Algorithm
+ https://tools.ietf.org/html/rfc6238
+ •contains reference code in Java
+
+ further reference
+ Google Authenticator
+ https://code.google.com/p/google-authenticator/
+ •based on RFC 6238 and more
+ •contains implementations, e.g. Android, iOS
+
+ More details about RFC 6238: P.T.O.
+                                                                     31
+
+
+
+
+For interest only, enough detail for you on previous two slides.
+
+
+
+
+                                                                          31
+                                               1. “I’m Alice”
+
+             2. H(T,K)
+   Token
+                                                    3. H(T,K)
+                           Alice                                                    Bob
+
+ Timestamp T:
+ •T is an integer and represents the number of time steps from a time reference.
+ •time step X = 30 seconds (by default)
+ •time reference R is the midnight UTC of January 1, 1970
+
+ •T = (Current Unix Time – R) / X where the default floor function is used in the
+ computation.
+
+ •Current Unix Time is the number of seconds elapsed since R.
+
+ •For example, if (Current Unix Time -R )= 59 seconds, then T = 1; and if Current Unix Time =
+ 60 seconds, then T = 2.
+
+                                                                                            32
+
+
+
+
+For interest.
+
+
+Potential generation of timestamp. the
+
+
+
+
+                                                                                                 32
+           Authorization
+   (brief note on Access Control)
+
+
+
+
+                                                      33
+
+
+
+
+No need to study Authorisation – for interest only.
+
+
+
+
+                                                           33
+                Authentication vs
+                 Authorization
+    ❑ Authentication ⎯ Who goes there?
+        o Restrictions on who (or what) can access system
+    ❑ Authorization ⎯ Are you allowed to do that?
+        o Restrictions on actions of authenticated users
+    ❑ Authorization is a form of access control
+    ❑ Authorization enforced by
+        o Access Control Lists
+        o Capabilities Lists
+    ❑ Mandatory vs Discretionary Access Control
+                                                                    34
+
+
+
+
+Mandatory is set by central authority, users do not control their
+own data.
+Discretionary means users can set/control access to their data.
+
+
+Zero Trust
+https://www.crowdstrike.com/en-us/cybersecurity-101/zero-
+trust-security/
+
+
+
+
+                                                                         34
+    Lampson’s Access Control Matrix
+    ❑ Subjects (users) index the rows
+    ❑ Objects (resources) index the columns
+                     Accounting Accounting Insurance   Payroll
+              OS      program      data      data       data
+
+
+      Bob     rx        rx         r        ---        ---
+
+    Alice     rx        rx         r        rw          rw
+
+     Sam     rwx       rwx         r        rw          rw
+Accounting
+  program     rx        rx        rw        rw          rw
+                                                                   35
+
+
+
+
+You can have an Access Control List or a Capability List
+-One is stored with the resource and specifies rights of users.
+Each time a user wants access to the resource we see if the user
+is on the resource’s list.
+-Second is attached to the user – specified his rights to resources.
+So each time a user want a resource we see if the resource is on
+his list.
+
+
+
+
+                                                                        35
+       Role-Based Access Control
+    ❑ No longer just linking subjects and objects
+    ❑ Roles assigned access rights to objects
+    ❑ Subjects are assigned roles
+
+
+
+
+                  Credit:https://thorteaches.com/cissp-certification-rbac/   36
+
+
+
+
+In practice we do not define access control like this anymore. We
+use other models that makes it easier such as role-based access
+control. Instead of Bob, Alice and Sam we have engineering,
+administration, finance we then assign these roles to Alice and Bob
+as needed (For example if bob is an engineering responsible for
+department admin he gets two role’s rights.
+
+
+
+
+                                                                                  36
+          Attribute-Based Access
+                  Control
+   ❑ User: ID, clearance, group
+   ❑ Environment: Location, device, network
+   ❑ Data: Type, security classification
+
+
+
+
+                  Credit:https://www.archtis.com/attribute-based-access-control-security-model/   37
+
+
+
+
+Where RBAC divided people based on role, ABAC allows for finer
+grained control. Taking into account the user, the environment and
+the resource.
+This allows right people to access right data at say the right time.
+
+
+
+
+                                                                                                       37
+Firewalls
+
+
+
+
+            38
+
+
+
+
+                 38
+                         Firewalls
+
+
+
+                                         Internal
+        Internet              Firewall   network
+
+    ❑ Firewall must determine what to let in to
+      internal network and/or what to let out
+    ❑ Access control for the network
+
+                                                    39
+
+
+
+
+Recognise where a Firewall is usefull
+
+
+
+
+                                                         39
+            Firewall as Secretary
+    ❑ A firewall is like a secretary
+    ❑ To meet with an executive
+        o First contact the secretary
+        o Secretary decides if meeting is reasonable
+        o Secretary filters out many requests
+    ❑ You want to meet chair of CS department?
+        o Secretary does some filtering
+    ❑ You want to meet President of *country*?
+        o Secretary does lots of filtering!
+
+                                                       40
+
+
+
+
+Interest only
+
+
+
+
+                                                            40
+             Firewall Terminology
+    ❑ No standard terminology
+    ❑ Types of firewalls
+        o Packet filter ⎯ works at network layer
+        o Stateful packet filter ⎯ transport layer
+        o Application proxy ⎯ application layer
+        o Personal firewall ⎯ for single user, home
+          network, etc.
+
+
+                                                                    41
+
+
+
+
+You must know each of the firewall types – be able to give basic
+description, know what they can and cannot do and be able to give
+an advantage and disadvantage of each approach.
+
+
+
+
+                                                                         41
+                    Packet Filter
+    ❑ Operates at network layer
+                                                  application
+    ❑ Can filters based on
+        o Source IP address                        transport
+        o Destination IP address
+        o Source Port                              network
+        o Destination Port
+                                                      link
+        o Flag bits (SYN, ACK, etc.)
+                                                   physical
+
+
+                                                                   42
+
+
+
+
+Remember that although there is Transport Layer info here
+SYN,ACK etc. the decision making is still at network layer – the
+firewall can look at these flags but it does not understand what
+they mean.
+
+
+
+
+                                                                        42
+            Packet Filter
+❑ Advantage                      application
+  o Speed
+                                 transport
+❑ Disadvantages
+  o No state                      network
+
+  o Cannot see TCP connections      link
+  o Blind to application data
+                                  physical
+
+
+
+                                               43
+
+
+
+
+                                                    43
+                       Packet Filter
+    ❑ Configured via Access Control Lists (ACLs)
+           o Different meaning of ACL than previously
+              Source    Dest     Source    Dest               Flag
+  Action        IP       IP       Port     Port    Protocol   Bits
+
+   Allow      Inside   Outside    Any      80       HTTP      Any
+
+   Allow     Outside   Inside     80      > 1023    HTTP      ACK
+
+   Deny        All       All      All      All       All       All
+
+
+    ❑ Intention is to restrict incoming packets to
+       Web responses
+                                                                     44
+
+
+
+
+What does this allow? What is the importance of the ‘ACK’ bit in
+the flag field?
+
+
+
+
+                                                                          44
+                   TCP ACK Scan
+    ❑ Attacker sends packet with ACK bit set,
+      without prior 3-way handshake
+    ❑ Violates TCP/IP protocol
+    ❑ ACK packet pass thru packet filter firewall
+        o Appears to be part of an ongoing connection
+    ❑ RST sent by recipient of such packet
+    ❑ Attacker scans for open ports thru firewall
+
+
+
+
+                                                        45
+
+
+
+
+44 and 45 interest only.
+
+
+
+
+                                                             45
+                    TCP ACK Scan
+         ACK dest port 1207
+
+         ACK dest port 1208
+
+         ACK dest port 1209
+
+
+Trudy                                           RST             Internal
+                                 Packet
+                                                                Network
+                                 Filter
+
+   ❑ Attacker knows port 1209 open thru firewall
+   ❑ A stateful packet filter can prevent this (next)
+        o Since ACK scans not part of established connections
+
+                                                                       46
+
+
+
+
+                                                                            46
+    Stateful Packet Filter
+❑ Adds state to packet filter    application
+❑ Operates at transport layer
+                                 transport
+❑ Remembers TCP connections
+  and flag bits                   network
+
+❑ Can even remember UDP             link
+  packets (e.g., DNS requests)
+                                  physical
+
+
+
+                                               47
+
+
+
+
+                                                    47
+    Stateful Packet Filter
+❑ Advantages                       application
+  o Can do everything a packet
+                                   transport
+    filter can do plus...
+  o Keep track of ongoing           network
+    connections
+                                      link
+❑ Disadvantages
+  o Cannot see application data     physical
+  o Slower than packet filtering
+
+                                                 48
+
+
+
+
+                                                      48
+       Application Proxy
+❑ A proxy is something that
+                               application
+  acts on your behalf
+❑ Application proxy looks at   transport
+  incoming application data     network
+❑ Verifies that data is safe
+  before letting it in            link
+
+                                physical
+
+
+
+                                           49
+
+
+
+
+                                                49
+          Application Proxy
+❑   Advantages
+                                       application
+    o Complete view of connections
+      and applications data            transport
+    o Filter bad data at application
+      layer (viruses, Word macros)      network
+
+❑   Disadvantage                          link
+    o Speed
+                                        physical
+
+
+
+                                                   50
+
+
+
+
+                                                        50
+        Application Proxy
+❑ Creates a new packet before sending it
+  thru to internal network
+❑ Attacker must talk to proxy and convince
+  it to forward message
+❑ Proxy has complete view of connection
+❑ Prevents some attacks stateful packet
+  filter cannot
+
+
+
+                                             51
+
+
+
+
+                                                  51
+                          Firewalk
+    ❑ Tool to scan for open ports thru firewall
+    ❑ Known: IP address of firewall and IP
+       address of one system inside firewall
+        o TTL set to 1 more than number of hops to
+          firewall and set destination port to N
+        o If firewall does not let thru data on port N, no
+          response
+        o If firewall allows data on port N thru firewall,
+          get time exceeded error message
+
+
+                                                             52
+
+
+
+
+50 and 51 for interest only
+
+
+It’s a node that does not use TCP (like a router).
+
+
+
+
+                                                                  52
+        Firewalk and Proxy Firewall
+                                     Packet
+                                      filter
+Trudy       Router       Router                     Router
+
+
+         Dest port 12343, TTL=4
+         Dest port 12344, TTL=4
+         Dest port 12345, TTL=4
+         Time exceeded
+
+
+    ❑ This will not work thru an application proxy
+    ❑ The proxy creates a new packet, destroys old TTL
+
+
+                                                                  53
+
+
+
+
+We might not know a specific address, so we guess an address in
+the right range.
+
+
+
+
+                                                                       53
+                 Personal Firewall
+    ❑ To protect one user or home network
+    ❑ Can use any of the methods
+        o Packet filter
+        o Stateful packet filter
+        o Application proxy
+
+
+
+
+                                                                     54
+
+
+
+
+The only difference is that personal firewall usually only protect
+one host or very small network.
+
+
+
+
+                                                                          54
+   Firewalls and Defense in Depth
+     ❑ Example security architecture
+
+                                DMZ
+
+                                             FTP server
+             WWW server
+
+                                             DNS server
+
+
+
+
+                                                          Intranet with
+                       Packet         Application           Personal
+  Internet             Filter           Proxy               Firewalls
+
+                                                                          55
+
+
+
+
+This picture is important for you to think about what type of
+firewall is useful where – if you are going to have lots of traffic
+then maybe application proxy is not the best approach and basic
+packet filter is OK (all this traffic is going to carefully controlled
+server you configure).
+
+
+However all traffic going to personal machines goes through a
+secondary firewall (application proxy).
+
+
+
+
+                                                                               55
+                      Malicious Programs
+
+
+           Requires A Host Program
+           • Trapdoor/Backdoor
+           • Logic bombs
+           • Trojan horses
+           • Viruses
+
+           Independent of Host Programs
+           • Bacteria
+           • Worms
+
+
+
+
+                                                                   56
+
+
+
+
+Viruses and Worms are the most well known.
+
+
+You must be able to name and briefly describe and also identify
+each type of malware if given a description of its behaviour.
+
+
+Make it simple for yourself by working out a scheme for yourself
+stating what the main differences are…
+
+
+- Is it trying to replicate?
+If yes – could be worm, virus, bacteria
+
+
+If no, it could be backdoor, logic bomb, trojan horse
+
+
+How is it trying to replicate? Over network (worm), spread to
+other files (virus), or just launching more instances(bacteria)?
+
+
+
+
+                                                                        56
+                     Trapdoor/Backdoor
+
+  • A secret, undocumented entry point into a program
+  • Usually inserted during code development for testing,
+    debugging and/or for future modification
+  • Developers forget to remove trapdoor when done
+  • Developers intentionally keeps the trapdoor for future
+    modification or for accessing unauthorized information
+
+  Countermeasures
+  • Open source
+  • Develop your own program
+
+
+
+
+                                                                   57
+
+
+
+
+You can also get hardware backdoors (the idea is the backdoor is
+built in hardware chips)
+See example, search for: Clipper chips
+
+
+
+
+                                                                        57
+                          Logic Bombs
+  • Code embedded in a legitimate program that is set to
+    ‘explode’ when certain conditions are met
+  • ‘Explosion’ = modify files, delete files, shut down the
+    system, etc.
+
+  An example of a logic bomb:
+  • Reported in 2024 in Poland
+  • Railway operator purchase trains from manufacturer
+  • Operator has trains serviced by another company
+  • Trains break down during servicing
+      • Do not run
+      • Report faulty components
+  • Software found that would disable trains in specific
+    locations, if there for several days.
+      • Locations of workshops of servicing company
+                                                                    58
+
+
+
+
+Note this is in legitimate program – similar behavior could be in
+virus or worm as payload.
+
+
+https://badcyber.com/dieselgate-but-for-trains-some-
+heavyweight-hardware-hacking/
+
+
+
+
+                                                                         58
+    Trojan Horses, Viruses, Bacteria and Worms
+  Trojan Horses
+  • A hidden code that performs a hidden function in addition to its
+    stated function.
+     • e.g. Collect passwords of a user, collect web browsing
+       information of a user
+  Viruses
+  • A program that can ‘infect’ other programs by modifying them.
+     • can cause geometric growth of infection
+  Bacteria
+  • A program that does not explicitly destroy any program or file. Its
+    sole purpose is to replicate themselves to create resource
+    starvation – availability attack.
+  Worms (network extension of viruses)
+  • It makes use of network management mechanism, identifies a free
+    machine on the net, passes the worm program to other machines.
+
+                                                                          59
+
+
+
+
+Hardware trojans (sort of like backdoor too).
+
+
+
+
+                                                                               59
+                            Virus Stages
+  1. Dormant Stage
+      • Activated by some predetermined condition
+      • e.g. date, execution of certain part of a program
+  2. Propagation Stage
+      • Places a copy of itself to another program or system areas
+  3. Triggering Stage
+      • Triggered by some condition in the system and started
+        performing the function it intends to
+  4. Execution Stage
+      • The function performed could be harmless or damaging
+
+  In the past, viruses usually infect .exe and .com executable files. Nowadays, more and
+      more viruses make use of macro to distribute and infect computers. Thousands of
+      viruses are embedded inside macros of MsWord and MsExcel because those macros
+      are easy to write. For example, someone can use Visual Basic to code a macro virus
+      easily and email it to others.
+
+
+
+
+                                                                                       60
+
+
+
+
+Macro virus is very powerful, think of it as code within another
+application….
+Macro viruses infect documents and use the build in programming
+routines of document applications (say Word or Excel) to spread
+and do harm.
+See : https://support.microsoft.com/en-
+hk/help/211607/frequently-asked-questions-about-word-macro-
+viruses
+
+
+
+Viruses and Worms are malware that spreads – but their payloads
+could be anything ransomware like wannacry,cryptolocker or just
+delete all your files,
+
+
+
+
+                                                                                            60
+                         Virus Propagation
+
+
+
+
+  Viruses spread as files and storage moves
+  • Example: First PC virus was Brain 1986
+  • Overwritten boot sector of floppy disk
+  • Disk infects PC >> infects other disks…
+  • Effectively spread worldwide
+
+                                                                   61
+
+
+
+
+Virus infects the machine and then tries to copy itself to other
+files/drives…
+
+
+Two brothers from Pakistan wrote Brain to prevent people from
+copying their software (they ran a software business). Brain was
+supposed to track illegal copies.
+
+
+The design had a flaw in that is ended up propagating much better
+than expected.
+
+
+The virus contained and displayed their context details – they only
+realized what had happened once they started getting calls from
+worldwide asking them to fix systems.
+
+
+“Welcome to the Dungeon © 1986 Basit & Amjads (pvt). BRAIN
+COMPUTER SERVICES 730 NIZAMBLOCK ALLAMA IQBAL
+TOWN LAHORE-PAKISTAN PHONE: 430791,443248,280530.
+Beware of this VIRUS.... Contact us for vaccination...”
+
+
+
+
+                                                                        61
+                           Worms Stages
+  1. Dormant stage
+  2. Propagation stage
+      • Search for free systems by examining host tables or remote system
+        addresses (e.g. /etc/hosts)
+      • Establish a connection with a remote system (e.g. rsh)
+      • Copy itself to the remote system
+  3. Triggering stage
+  4. Execution stage
+  Damages Done
+  • Usually exploit weaknesses in an operating system or inadequate system
+    management
+  • Usually results in brief but spectacular outbreaks, resulting in complete
+    network shutdown
+  Counterattack
+  • Access control: identification and authentication protocols are needed
+  • Intrusion detection: statistics of user behavior
+  • Firewalls
+
+
+
+                                                                                62
+
+
+
+
+So what is different between virus and worm?
+
+
+
+
+                                                                                     62
+                              Worm Propagation
+
+ Worms spread via a network
+
+ Propagation via email
+ • Example: ILOVEYOU (May 2000)
+ • Infected 10% of all Internet-connects PCs
+ • Simple email saying I Love You with LOVE-LETTER-FOR-YOU.txt.vbs file
+ • Only displays as txt file but script executed if opened
+ • Overwrite files, send to all Outlook contacts in address book
+ Propagation via other network vulnerabilities
+ • Vulnerabilities in network software (server OS/web), weak passwords (ssh)
+ • Example: Slammer (January 2003)
+ •   Single UDP packet, exploits buffer overflow Microsoft's SQL Server
+      • Known weakness (6 months old), servers not patched.
+ •   Get server to start sending out attack packet to random IP address
+ •   Started 12:30 am EST, by 12:33 AM slave servers doubles every 8.5 seconds
+ •   Estimated to infect only 75,000 servers but generated so much traffic it disabled
+     most others
+
+
+
+                                                                                         63
+
+
+
+
+ILOVEYOU Originated in Philippines – with interesting spread
+pattern starting in Hong Kong following from East to West as
+people woke up.
+
+
+Slammer – the worm that crashed the Internet in 15 minutes
+It started with a single packet. Generated so much network traffic
+it crashed systems worldwide
+-5 of 13 root name servers crashed
+-PC generally not effected as few had database products – data
+centres/corporate servers.
+- Secondary traffic cause non-vulnerable systems to fail (as links
+got congested routing updates were so numerous that routers also
+crashed).
+https://www.wired.com/2003/07/slammer/
+
+
+
+
+                                                                                              63
+                              Ransomware
+
+
+
+
+Encrypts user data an asks for payment to restore original
+   •   Often mentioned with malware
+   •   Strictly not type of malware (it is a payload for malware, e.g. spread by worm)
+   •   Also results of conventional hacking
+   •   Some mitigation by addressing malware as it stops ransomware being delivered
+
+                                                                                         64
+
+
+
+
+Wannacry
+May 2017
+Unpatched older systems., eg.
+Windows XP (2001, end support 2008) (hospitals UK NHS,
+everyday information systems at train station/airport displays.
+
+
+
+
+                                                                                              64
+ The end!
+
+
+
+
+    ?
+Any questions…
+                 65
+
+
+
+
+                      65
+

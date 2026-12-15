@@ -1,5 +1,11 @@
+？？？ 原流程呢？靠我脑补？
 
-1. A→B: 'Alice', 'Bob', g^a mod p
-2. 
-3. B→A: 'Bob', 'Alice', g^b mod p, [g^a mod p]_Bob
-4. A→B: 'Alice', 'Bob', [g^b mod p, g^a mod p]_Alice
+(a) for certB is sent in clear in message 2 
+(b) 
+
+A <- B : {certB}_Alice
+剩下的照旧
+
+(c)
+inner:  Src 1.1.1.1  Dest 2.2.2.2 
+outer:  Src GW1Ip  Dest GW2Ip
