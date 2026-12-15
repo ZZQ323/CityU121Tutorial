@@ -52,7 +52,7 @@
 C_i = C_{i-1} XOR E(K,P_i)</pre>
   <ul>
     <li>decryption: <b>P_1 = D(K, C_1 &oplus; IV)</b>; <b>P_i = D(K, C_i &oplus; C_{i-1})</b></li>
-    <li>weakness 1: C_i enters <b>two</b> D's &rarr; an error garbles <b>2 blocks</b> (worse than CBC)</li>
+    <li>weakness 1: C_i enters <b>two</b> D's &rarr; an error garbles <b>2 blocks</b> (worse than CBC) &mdash; a weakness = a <b>security consequence</b>, not &quot;slow&quot;</li>
     <li>weakness 2: <b>C_i &oplus; C_{i-1} = E(K,P_i) is computable by anyone</b> &rarr; equal plaintext blocks give equal values = raw-ECB pattern leak</li>
     <li>method: (1) count how many E/D swallow C_i &nbsp; (2) XOR two ciphertext blocks &rarr; do you get E(K,P_i)? do the i=1 case first, then generalise</li>
   </ul>
@@ -189,7 +189,7 @@ K = h(S, R_A, R_B)</pre>
   <ul>
     <li>Ki (128 bit) lives only in the <b>SIM and the AuC</b>; the base station gets only the triplet (RAND, XRES = A3(RAND,Ki), Kc = A8(RAND,Ki))</li>
     <li>flow: AuC &rarr; BS triplet; BS &rarr; M: RAND; M &rarr; BS: <b>SRES = A3(RAND,Ki)</b>; BS accepts iff SRES = XRES; air interface = A5(Kc); IMSI once &rarr; TMSI</li>
-    <li><b>SRES = 32 bit</b> (response &rarr; online guess, probability <b>2^-32</b>) | <b>RAND = 128 bit</b> (challenge &rarr; anti-replay)</li>
+    <li><b>SRES = 32 bit</b> (response &rarr; online guess, probability <b>2^-32</b>) | <b>RAND = 128 bit</b> (challenge &rarr; anti-replay); the short one = the <b>response</b></li>
     <li>3G fixes: mutual auth, separate integrity key IK, no key reuse, no triple replay (SQN), AES, encryption to the base-station controller; GSM + 3G common: user auth, air-interface confidentiality, identity anonymity (IMSI)</li>
   </ul>
 
