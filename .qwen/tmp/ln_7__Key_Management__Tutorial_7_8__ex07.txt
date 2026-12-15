@@ -1,0 +1,50 @@
+ CS5285:                                                                               Autumn, 2026
+ Exercise 7
+
+
+Questions:
+
+  1. Key Establishment 1 The following protocol establishes a new key KAB between A and
+     B using a trusted third party S. What type of key establishment is this and what is S
+     called?
+
+                                   A    →   S       :       EKAS (KAB , B)
+                                   B    ←   S       :       EKBS (KAB , A)
+
+  2. Key Establishment 2 Consider the following protocol, where E is a symmetric key
+     encryption scheme and K is a long-term symmetric key shared between A and B.
+
+                                    A   →       B       :    “Alice”, R1
+                                    A   ←       B       :    R2 , EK (R1 )
+                                    A   →       B       :    EK (R2 )
+
+     Does the scheme support session key establishment? If not, modify the protocol so that
+     it does.
+
+  3. Asymmetric Key Exchange Consider the following protocol, where E is a symmetric
+     key encryption scheme, and K is computed as K = g ab mod p. [message]name means
+     message signed by name.
+
+                 A    →    B   :   “I’m Alice”, g a mod p
+                 A    ←    B   :   “Bob”, g b mod p, EK ([g a mod p, g b mod p]Bob )
+                 A    →    B   :   “Alice”, EK ([g a mod p, g b mod p]Alice )
+
+     What is the long-term secret of this scheme?
+
+  4. Trusted Third Party Key Exchange
+
+     i) Design a protocol that will use a key distribution centre to set up a shared key K
+     between Alice and Bob. You should use timestamps for freshness and assume that Bob
+     cannot talk directly to the KDC. Alice and Bob does not need to be authenticated to each
+     other and there is no need for explicit key authentication. State all your assumptions.
+
+     ii) What is the key hierarchy in this protocol?
+
+     iii) If KAT and KBT are 56-bit DES keys and K is a 256-bit AES key what is the effective
+     security of key K?
+
+
+
+
+                                                    1
+

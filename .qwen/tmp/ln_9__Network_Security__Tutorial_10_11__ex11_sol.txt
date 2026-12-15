@@ -1,0 +1,174 @@
+CS5285 Exercise 11
+    Gerhard Hancke
+         Authentication Header (AH) Protocol
+• Original IP packets
+
+
+
+
+• Transport Mode AH
+  • Host-to-host
+    authentication
+
+
+
+• Tunnel Mode AH
+  • Host-to-host
+  • Host-to-router (i.e.
+    remote access)
+  • Router-to-router
+      Encapsulating Security Payload (ESP) Protocol
+• Transport Mode ESP
+
+
+
+
+• Tunnel Mode ESP
+                AH and ESP
+• Authentication Header (AH)
+   • Provides message authentication.
+   • Next header: TCP, UDP, etc.
+
+
+
+
+• Encapsulating Security Payload (ESP)
+   • Provides confidentiality and
+     authentication. Either is optional.
+   • Either encryption or authentication
+     (or both) must be enabled
+                Question 1(a)
+(a) How many different methods are there if two hosts
+would like to authenticate packets between them?
+Solution:
+There are 4 methods:
+  (1) AH in transport mode
+  (2) AH in tunnel mode
+  (3) ESP with NULL encryption in transport mode
+  (4) ESP with NULL encryption in tunnel mode
+How many modes if hosts want to encrypt messages?
+
+Only 2 (ESP(3+4))
+                 Question 1(b)
+(b) Can you think of an advantage of transport mode over
+tunnel mode if only authentication is required?
+Solution:
+• Transport mode has a slightly lower bandwidth overhead
+  over tunnel mode.
+                  Question 1(c)
+(c) Can you think of a reason why in transport mode AH
+could be slightly better for authentication than ESP?
+Solution:
+• AH provides somewhat stronger protection than ESP
+  because it also protects the actual IP header fields.
+                 Question 1(d)
+(d) What is the purpose of padding when using ESP?
+Solution:
+The padding in ESP has several purposes:
+  1. If the encryption algorithm used is a block cipher and
+     not a stream cipher then the padding is used to
+     expand the plaintext to a multiple of the block size.
+  2. Padding may also be used to conceal the actual length
+     of the payload by adding a certain amount of padding.
+                    Question 1(e)
+(e) Discuss advantages/disadvantages to IKE main and
+aggressive mode.
+Solution:
+Main mode advantages:
+  1. The main mode protects the identity of the two entities involved
+     in the exchange. An eavesdropper cannot learn the identities in
+     the exchange.
+  2. The system parameters such as 𝑔 and 𝑝 can be negotiated, thus
+     there is no need to pre-share the parameter.
+Aggressive mode advantage:
+  1.   The main mode obviously requires twice as many messages to
+       complete.
+                                    WEP
+•   WEP encipherment block diagram
+
+
+
+
+•   Secret Key: 40 bits or 104 bits
+     • Distributed to communicating entities (wireless stations and access points)
+       via external key management service (e.g. manually key in)
+•   Integrity Algorithm
+     • CRC-32
+•   WEP PRNG
+     • RC4
+     • Initialized by Seed
+     • Outputs a long binary stream called Key Sequence
+                    Question 2(a)
+(a) You are using WEP to secure your WiFi connection.
+  (i). Attackers can gain knowledge about the plaintext of the
+  message if the keystream happens to repeat. You are sending
+  10,000 new WEP messages, on average, every second. How long
+  does the attacker need to wait for the keystream to repeat?
+
+Solution:
+  • WEP uses RC4 stream cipher. Keystream is function of what?
+  • IV and K (K stays the same, IV changes each message)
+  • IV is a 24-bit counter. How many possible values?
+  • Only 2^24 = 16.7 million
+  • If we send 10,000 message each second counter will start repeating
+  after 0.5 hours.
+  • (2^24 /10,000)/60/60 = 0.466 hours
+                    Question 2(a)
+(a) You are using WEP to secure your WiFi connection.
+   (ii). An attacker knows the plaintext of one of your messages. How
+       can he modify the message so the receiver receives and
+       accepts his new message?
+
+Solution:
+   • Standard stream cipher problem
+   • M= text||CRCM, attacker has A= attacktext||CRCA
+   • RC4 generates keystream KS
+   • C= M ⊕ KS, attacker recovers KS by KS = C ⊕ M
+   • Attacker makes C’ = A ⊕ KS
+   • Receiver recovers M’= C’ ⊕ KS instead of M
+                 Question 2(b)
+(b) You wish to use public WiFi at the shopping mall but it
+  is set up to use WEP. What can you do to ensure you
+  have improved security for you connection?
+Solution:
+  1. Use a Virtual Private Network (VPN) using something like
+     IPSec (safest)
+  2. Make sure of TLS/SSL (https) connection (not guaranteed as
+     some traffic can still be seen – like initial visit to website)
+             Question 3(a)
+(a) What basic security services does a 2nd generation
+   mobile network provide?
+Solution:
+   1. Authentication of mobile station (phone)
+   2. Encryption (only between phone and base station)
+
+Note: Uses proprietary cryptography A3/A5/A8
+             Question 3(b)
+(b) What basic security services does a 3rd generation
+   mobile network provide?
+Solution:
+   1. Mutual authentication
+   2. Encryption (plus integrity check MAC)
+      Ø Extends to base station controller
+
+Note: Uses standard cryptography based on AES
+                   Question 3(c)
+(c)    Consider the simplified 3G system shown. Construct a suitable
+      protocol and explain how mutual authentication is achieved.
+                        Question 3(c)
+(c)    Consider the simplified 3G system shown. Construct a suitable
+      protocol and explain how mutual authentication is achieved.
+
+
+
+
+  Solution:
+        1.   In this simplified system SQN is a logical timestamp (counter kept by AuC and Mobile Station)
+        2.   MAC, XRES and RAND passed to base station
+                      BS (Base Station) -> MS (Mobile Station) : MAC, RAND (MS calculates XMAC and RES)
+                      MS (Mobile Station) -> BS (Base Station) : RES
+        3.   If MS (Mobile Station) matches XMAC to MAC then network authenticated
+              Ø SQN is the freshness, f1 (K,SQN,RAND) is the origin authentication
+        4.   If RES matches XRES then BS (Mobile Station) authenticated
+              Ø RAND is the freshness and f2(K,RAND) is the origin authentication
+

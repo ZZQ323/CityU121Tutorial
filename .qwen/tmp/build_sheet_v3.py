@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Build CS5285 final cheat sheet v3 as a DOCX (raw OOXML, no deps).
+"""Build CS5285 final cheat sheet as a DOCX (raw OOXML, no deps).
+
 Layout: A4 portrait, 1 sheet double-sided (2 pages), 5 columns,
 7.5pt (六号) 微软雅黑/Arial, fixed line spacing 8pt, condensed 0.5pt,
 margins 0.1 cm, column spacing 0.5 char.
+
+Content rule (2026-12-15): no standalone 句式/术语/数值 blocks.
+Every formula, English template and terminology line lives INSIDE the
+question section it belongs to.
 """
 import zipfile, html, os, sys
 
@@ -16,6 +21,7 @@ YELLOW = "FFF6D8"
 YBRD = "C9A93A"
 GREY = "F2F4F6"
 RED = "C00000"
+BROWN = "8A4B00"
 GREEN = "1E6B33"
 
 
@@ -23,11 +29,12 @@ def esc(t):
     return html.escape(t, quote=False)
 
 
-def runs(text, base_sz=SZ, base_color=None, mono=False, bold_all=False):
+def runs(text, base_sz=SZ, base_color=None, mono=False, bold_all=False,
+         italic_all=False):
     """mini markup: **bold**, //italic//, ^^red^^"""
     out = []
     i = 0
-    bold, color, ital = bold_all, base_color, False
+    bold, color, ital = bold_all, base_color, italic_all
     buf = []
 
     def flush():
@@ -99,309 +106,278 @@ def add(kind, text):
 
 
 # ============================== 内容 ==============================
-add("title", "CS5285 期末考场速查 · A4 一页正反 · 六号字 5 栏 · **蓝条=考题分区 / 黄框=答题顺序 / 红字=踩过的坑 / 等宽=照抄的英文**")
-add("plain", "**先认题，再动笔**：见「identify the flawed one」→ 先跑组合方案两问；见「which is secure against」→ 剥盐三问；见「probability」→ 分清单次成功率 vs 总工作量；见「modify this protocol」→ 协议五步；见「give the equations」→ 只写加密侧；见「explain why」→ 写**安全后果**不写现象。")
+# 每块 = 一个「真题问法」：题干信号 -> 答题骨架 -> 可抄英文/公式 -> 易错点
+add("title", "CS5285 期末考场速查 · A4 一页正反 · 六号字 5 栏")
+add("plain", "**蓝条**=考题分区 ｜ **黄框**=答题骨架 ｜ **红字**=踩过的坑 ｜ **灰底**=照抄的英文 ｜ 中文=帮你推演，英文=抄进卷子")
+add("plain", "2 小时 100 分：Q1 25′ / Q2 30′ / Q3 25′ / Q4 20′ / Q5 10′，最后 10′ 只检查不新开题 ｜ **每问都答，空着 = 0 分** ｜ 先写结论再补理由 ｜ 术语按语境记：保密 confidentiality、完整性 integrity、认证 authentication、不可否认 non-repudiation、可用性 availability、新鲜性 freshness；重放 replay、反射 reflection、冒充 masquerade、中间人 MITM")
 
+add("h", "题型 → 动作（先认题再动笔，题目换皮也走这张表）")
+add("b", "「identify the flawed one / which is flawed」→ **组合方案两问**（M 发出没 / 认证值能重算吗）")
+add("b", "「which is secure against (precomputed) dictionary attack」→ **剥盐三问**")
+add("b", "「what is the probability」→ 先分**单次成功率 vs 总工作量**，再分**在线(有反馈) / 离线**")
+add("b", "「modify this protocol」→ 协议**五步** + 指出破坏了什么 + 怎么修")
+add("b", "「give the equations」→ 写**加密侧** + 说错误传播 + 说攻击谁赢")
+add("b", "「explain why」→ 写**安全后果**（不写现象、不写性能）")
+add("b", "「identify two problems」→ 服务（保密/完整性/认证/不可否认/新鲜性）+ 机制 + 攻击者能力")
+add("b", "「compare / which is better」→ 先说**缺哪个服务**（多半是新鲜性）")
+add("b", "「list which of the methods are secure」→ 先给判定标准，再逐条给理由")
+add("b", "「what is the purpose of X」→ 一句定义 + 一个用途 + 一个为什么（例：SRES 的作用）")
+
+# ---------------- Q1 ----------------
 add("bar", "Q1 · 对称加密（25 分）")
-add("how", "**怎么答**：① 写出模式的方程 → ② 说清一个 bit 错会坏几块 → ③ 说出攻击 + 谁赢 → ④ 要「推荐」再给建议并证明。")
-add("h", "A. 模式与方程（只记加密侧，解密自己 30 秒能推）")
-add("b", "**CBC**  C_i = E(K, P_i ⊕ C_{i-1}), C_0 = IV；链式 + 自带完整性校验")
-add("b", "**CTR**  C_i = P_i ⊕ E(K, IV+i)；并行、无错误传播，但**计数器重用 = 灾难**（密钥流重复）")
-add("b", "**OFB**  O_i = E(K, O_{i-1}), O_0 = IV, C_i = P_i ⊕ O_i；无错误传播")
-add("b", "**CFB**  C_i = E(K, C_{i-1}) ⊕ P_i；**自同步**（丢块后自己恢复）")
-add("b", "**ECB**  C_i = E(K, P_i)；相同明文块 → 相同密文块（模式泄露）")
-add("h", "B. 错一个 bit 坏几块（老师爱问）")
-add("b", "**CBC**：当前块整块乱 + 下一块对应位翻 1 bit → 共 2 块（比 CTR 差）")
-add("b", "**CTR / CFB / OFB**：只坏 1 块；CTR 最干净")
-add("b", "通用：**链式依赖 = 错误传播**（C_i 同时进 P_i 和 P_{i+1} 的 D）")
-add("h", "C. 自定义模式（老师练习第 1 题，今天练过）")
-add("code", "C_1 = IV ⊕ E(K, P_1);   C_i = C_{i-1} ⊕ E(K, P_i)")
-add("b", "**弱点两步法**：① 数 C_i 进了几个 D 的肚子 → 错传播几块（这里 2 块，比 CBC 差）② 两块密文 XOR → 拼出 E(K,P_i) 吗？→ 拼得出 = **E(K,P_i) 公开可算** → 明文重复模式像裸 ECB 泄露 + 白送已知明文对")
-add("b", "^^弱点必须是安全后果，不能写「慢 / 不能并行」（今天写错过）^^")
-add("b", "解密：密文喂进 D 再异或前一块密文（照葫芦画瓢，别背）")
-add("h", "D. CBC 第 n 块与篡改")
-add("b", "第 n 块只需 **1 次** D 调用；篡改 C_n → C_{n+1}…C_end 链式全乱 → **1 + 2×(end−n)** 次加密")
-add("h", "E. 加密 + 认证 组合方案（今天错在这）")
-add("b", "**先跑两问**：① M 到底发出去了吗（Bob 能还原吗）② 认证值攻击者能重算吗")
-add("b", "E(K,M‖H(M)) ✅ ｜ E(K,M)‖H(E(K,M)) ❌（H 无钥匙，人人能重算）｜ **E(K,H(M)) 单独发 ❌（M 根本没发出去）** ｜ E(K,M)‖E(K,H(M)) ✅（E 要钥匙，剥不掉）")
-add("b", "^^两个卷子互为镜像，别套旧结论^^")
-add("h", "F. 暴力破解")
-add("b", "worst = 空间 ÷ 速率；**avg = 空间 ÷ (2×速率)**；2^56 @10^9/s ≈ 20,000 小时；AES 块 = 128 位")
+add("how", "**骨架**：**what**＝这是什么/干什么（一句定义）｜ **why**＝为什么安全或为什么不行（写**安全后果**，不写性能）｜ **how**＝方程/流程/步骤。本题顺序：写模式方程 → 错传播 → 攻击谁赢 → 要「推荐」再给模式并证明。")
 
+add("h", "A. 三模式方程 + 错传播（2020Q1 / 0809Q1f）")
+add("qa", "「Write down the equations for decrypting block P_i for each mode」+「A single bit error occurs in C_51. Explain the error propagation for each mode. Which mode is best?」")
+add("code", "CTR: P_i = C_i ⊕ E(K, IV+i)\nCBC: P_i = D(K, C_i) ⊕ C_{i-1}\nM3 : P_i = C_i ⊕ E(K ⊕ C_{i-1}, IV+i)")
+add("b", "**口诀**：C_i 在 XOR 位上 → 对应位翻；C_i 在 E/D 肚子里 → 整块乱")
+add("b", "CTR 只翻 P_51 一位（best）；CBC → **P_51 整块乱 + P_52 对应位翻**；M3 → P_51 位翻 + **P_52 整块乱**")
+add("b", "画图（0809Q1f）：CTR = [E_K]→⊕（计数器喂密钥流）｜ CBC = [D_K]→⊕（C_{i-1} 侧进）")
+add("b", "答「best」句：**CTR is the best mode because a transmission error affects only one plaintext bit, and encryption and decryption can be performed in parallel.**")
+add("b", "已知明文时的定向篡改：Mode 1 下翻密文第 j 位 → 明文第 j 位必翻（流密码**可塑性 malleability**）；换句话说 CTR 的完整性要靠 MAC，不能只靠密文")
+
+add("h", "B. 只解第 n 块 / 改第 n 块 / CTR 插块（1112Q2b,c / 1314Q4b,c）")
+add("qa", "「How many blocks of ciphertext do you actually need to decrypt? Which?」/「You want to modify the 50th block — how many re-encrypt?」/「insert one new block between the 79th and 80th block in CTR」")
+add("b", "解第 n 块：只需 **C_{n-1} 与 C_n，1 次 D**（解密吃**密文链**，明文从不进链）→ 50 块那题答 2 块")
+add("b", "改第 n 块：CBC → **C_n…C_end 全部重加密**（100 块改第 50 块 = **51 块**）；Mode3 型 = **1 + 2×(end−n)**（文件只存密文，明文中间值不在文件里）")
+add("b", "CTR 插块：计数器**绑位置** → 第 80 块起全部位移 → 新块 + 21 块重算 = **22 块**")
+add("b", "数块题先分清**改 / 插 / 删**三种动作再算")
+
+add("h", "C. 自定义模式：解密式 + 两个弱点（1314Q4d）")
+add("qa", "「Give the equations of the corresponding decryption, and identify two weaknesses」")
+add("code", "C_1 = IV ⊕ E(K, P_1);  C_i = C_{i-1} ⊕ E(K, P_i)\nP_1 = D(K, C_1 ⊕ IV);  P_i = D(K, C_i ⊕ C_{i-1})")
+add("b", "弱点1（C_i 进**两个** D 的肚子）→ 1 bit 错 → **P_i 与 P_{i+1} 整块乱**（比 CBC 还差一档）")
+add("b", "弱点2 → **C_i ⊕ C_{i-1} = E(K, P_i) 人人可算** → 相同明文块给出相同值 = 裸 ECB 式模式泄露 + 白送已知明文对")
+add("b", "^^弱点必须是**安全后果**，不能写「慢 / 不能并行」^^　先写 i=1 特例再写一般式")
+
+add("h", "D. 加密 + 认证 组合方案：先跑两问（1112Q2a / 1314Q4a）")
+add("qa", "「Identify the flawed one」+「Describe an attack against the flawed approach」（≤5 句）")
+add("b", "**两问**：① M 真发出去了吗（Bob 能还原吗）② 认证值攻击者能重算吗")
+add("b", "E(K,M‖H(M)) ✓ ｜ E(K,M)‖H(E(K,M)) ✗（H 无钥匙，人人重算）｜ E(K,H(M)) 单独发 ✗（M 根本没发出去）｜ E(K,M)‖E(K,H(M)) ✓（E 要钥匙，剥不掉）")
+add("b", "攻击写法：flip bits in E(K,M) → 重算 H → Bob 校验通过 = **no message authentication**")
+add("b", "^^1314 版与 1112 版互为镜像，先跑两问再下结论^^")
+
+add("h", "E. 模式选择 / ECB 问题 / CTR 优点（0910Q2b / 1011Q3b / 0809Q1d,e）")
+add("qa", "「identify the most suitable operation mode」+「explain why the other two are not desirable」/「two problems of ECB」/「one advantage of CTR over CBC」")
+add("b", "MAC → **CBC**（链式使 tag 依赖整条消息；ECB 露重复块可剪切，CTR 可塑无认证）")
+add("b", "磁盘任意改 → **CTR**（单块独立，改一块只重加密一块；CBC 从改处链到末尾；ECB 露模式）")
+add("b", "单块小密钥低带宽 → **ECB**（不需 IV，单块无模式泄露）")
+add("b", "ECB 两问题：相同明文块→相同密文块（模式可见）+ **块拼接不被察觉**；CTR 优于 CBC：并行、随机访问、无填充、密钥流可预计算")
+
+add("h", "F. MAC vs 签名 / CBC-MAC 图 / HMAC（0809Q1g / 0809Q2d / 0910Q4b / 1011Q5b）")
+add("qa", "「Draw a diagram of an AES-CBC based MAC」/「other type of algorithm for message authentication」/「advantage of MAC」/「output length of HMAC with SHA-1」")
+add("code", "CBC-MAC:  T = E(K, E(K, E(K, m1) ⊕ m2) ⊕ m3)   → 只输出最后一块")
+add("b", "另一类认证算法 = **digital signature**（非对称）；MAC 优势 = **much faster and needs no public-key infrastructure**")
+add("b", "两个具体 MAC：**HMAC**（HMAC-SHA-1 = **160 bit**）与 **CBC-MAC**；HMAC 更快（hash 比分组密码快）")
+add("b", "签名给**不可否认性**，MAC 不给（双方都能造 MAC）；签名公开可验 → 签过的值会泄露 → 会话密钥必须 fresh **且** secret")
+
+add("h", "G. 小消息空间 + IV 补救（0304Q4a）")
+add("qa", "「describe a major weakness if the number of possible messages is small」+「remedy it using initialization vectors」")
+add("b", "mic = h(m) 明文走 → 消息空间小 → 攻击者**一次预计算 h(m′) 全表** → 每条消息秒破（码本）")
+add("b", "改法：**mic = h(IV ‖ m)**，协议 A → B: k(m), IV, mic；IV 每条新随机 → 预计算表作废（salt for the MIC）")
+
+add("h", "H. 数值题：暴力破解 + 口令空间（1011Q3a / 0910Q1b,c / 0809Q5a / 1011Q2a,b）")
+add("b", "worst = 空间 ÷ 速率；**avg = 空间 ÷ (2×速率)**；2^56 @10^9/s = **20,016 小时**；要求平均 > 100 年 → **最短 63 位**")
+add("b", "口令空间 = ∏每位可选；无反馈 avg = space/(2×rate) → 62^8 @10^6/s ≈ **1263 天**；逐字符反馈 avg = 长度×字符集/2 = 8×62/2 = **248 次**")
+add("b", "答案句：**the expected number of trials is space/(2×rate); with per-character feedback each position is searched independently.**")
+
+add("h", "I. 短题速答（IV 翻转 / hash 构造）")
+add("b", "IV 翻第一位 → **只翻 P_1 的第一位**（P_1 = D(K,C_1) ⊕ IV），块 2+ 不受影响（0102Q4a,b）")
+add("b", "H(x)=g^x mod p 有周期 g^(p−1)=1 → H(x)=H(x+p−1) → 弱/强碰撞都**不抗**；找 ord(g) 用幂表（0910Q4c / 1314Q2b）")
+add("h", "J. 换数就抄：三个计算范例")
+add("code", "RSA: p=5,q=7 → n=35, φ=24; e=5 (gcd=1), d=5 (5×5=24+1)\n     M=2 → C=2^5 mod 35=32; 验: 32^5 mod 35=2 ✓\nElGamal: p=7, g=3, x=2 → y=2; M=4, r=3 → A=3³ mod 7=6, B=4×2³ mod 7=4\n     s=A^x=1; M=B·s⁻¹=4 ✓\nDH: p=7, g=3, a=2 → g^a=2; b=3 → g^b=6; K=g^ab=2³ mod 7=1")
+add("b", "固定点（M ≡ 0/±1 mod p 且 mod q → 3×3 = 9 个含 0）：p=7,q=11 → {0,1,21,22,34,43,55,56,76}")
+add("b", "e=3 且 n ≡ 2 (mod 3) → {p,q} mod 3 = {1,2} → 3 | φ(n) → gcd(e,φ)=3 → **不存在 d**（这条是 0714 讲义点）")
+
+# ---------------- Q2 ----------------
 add("bar", "Q2 · 公钥密码与消息完整性（26 分）")
-add("how", "**怎么答**：① 点名困难假设（factoring / DLP）→ ② 写公式 → ③ 完整性题必须说**级别**（检测 / 来源认证 / 不可否认）→ ④ 说清谁能伪造（谁都不行 / 持钥者 / 全体）。")
-add("h", "A. RSA")
-add("b", "n = pq，φ(n) = (p−1)(q−1)；选 e 使 gcd(e,φ)=1；d = e^(−1) mod φ")
-add("b", "加密 C = M^e mod n；解密 M = C^d mod n；签名 S = M^d mod n；验签 M = S^e mod n")
-add("b", "安全 = **分解 n**；n ≥ 1024 位（建议 2048）")
-add("b", "e = 3 且 M < n^(1/3) → **直接开立方根**（无模约简）")
-add("h", "B. ElGamal / Diffie-Hellman")
-add("b", "公钥 y = g^x mod p；加密：r 随机, A = g^r, B = M·y^r → C = (A,B)；解密 s = A^(x−1), M = B·s^(−1)")
-add("b", "安全 = **DLP**；DH: K = g^(ab) → **只能密钥协商**，不能加密")
-add("h", "C. 哈希与三级完整性")
-add("b", "三级：检测（偶然损坏）→ 数据来源认证（MAC）→ 不可否认（签名）")
-add("b", "生日界：碰撞 ≈ **2^(n/2)**；MD5(128)→2^64；SHA-1(160)→2^80；原像 2^n")
-add("b", "MAC tag t 位 → 伪造 **2^(t/2)**（由 tag 长度决定，与密钥长度无关）")
-add("b", "★ **H(x) = SHA(MD5‖MD5‖MD5)：内层 MD5 是瓶颈** → 撞一次 MD5 (2^64) → SHA 输入相同 → 必撞 → **2^64**；不是 2^80 也不是 2^192（三段不是独立 bit）")
-add("h", "D. MAC vs 签名 / 组合方式")
-add("b", "MAC：对称、双方持 K、快、无不可否认性、不能公开验证 ｜ 签名：非对称、慢、可公开验证、可不可否认")
-add("b", "**加密+认证 ≠ 认证+加密**；优先 MAC-then-encrypt 或 **AEAD(GCM)**")
-add("b", "签过的值是公开的 → **永远别签必须保密的东西**")
+add("how", "**骨架**：**what**＝定义（建立在哪个困难问题上）｜ **why**＝完整性**级别**（检测 / 数据来源认证 / 不可否认）+ **谁能伪造**（谁都不行 / 持钥者 / 全体）｜ **how**＝公式与步骤。数学题：**先写前提再代数字，最后一句给结论**。")
 
+add("h", "A. 三个困难问题 + 模长（0809Q2b / 0910Q3c / 1011Q4c / 2020Q2）")
+add("qa", "「Name the number theoretic problem that the security is based on」+「at least how long should n or p be」")
+add("b", "**RSA = integer factoring ｜ ElGamal = DLP ｜ DH = DLP**；n 或 p **≥ 1024 bit**（实际用 2048）")
+add("b", "答「攻击者要会什么」：**an attacker who could solve the discrete logarithm problem (find x = log_g y) could compute s = A^x = g^(rx) = y^r and decrypt every ciphertext.**")
+
+add("h", "B. 手撕 RSA 一条龙（0809Q2c / 1011Q7 / 0910Q1）")
+add("qa", "「choose e, compute d, encrypt and verify」")
+add("code", "φ(n) = (p−1)(q−1)\ne = min{e>1 : gcd(e,φ)=1};  d: e·d ≡ 1 (mod φ);  验算 e·d = k·φ+1\n加密 C = M^e mod n；解密 M = C^d mod n；签名 S = M^d mod n；验签 M = S^e mod n")
+add("b", "e = p? **No**（φ(n)=4pq，p | φ → gcd(e,φ)≠1 → d 不存在）")
+add("b", "e = 3 且 M < n^(1/3) → **无模约简，直接开立方根**（M ≤ 320 bit、n = 1024 → 320 < 341）")
+add("b", "签名只依赖 M mod n → **M ± kn 同签名**；固定点 M ≡ 0/±1 (mod p 且 mod q) → 3×3 = **9 个（含 0）**")
+
+add("h", "C. ElGamal / DH 手算（0102Q1 / 2020Q2）")
+add("code", "ElGamal 加密: r 随机, A = g^r, B = M·y^r → C = (A,B)\n解密: s = A^(x−1) (=A^x), M = B·s^(−1) mod p\nDH: K = g^(ab) = (g^b)^a = (g^a)^b mod p")
+add("b", "DH 例（p=13,g=7,a=9,b=3）：ord(7)=12 → 7^27 ≡ 7^3 ≡ **5**；g=5 坏：5^4≡1 (mod 13) → 只有 4 种密钥，秒破")
+add("b", "DH 的 MITM：Trudy 换掉两边值（与 A 共享 g^(au)、与 B 共享 g^(tb)）→ **根因 = DH 值无认证** → 修：签名/认证 DH 值")
+add("b", "ElGamal 每次必须用**新随机数 r**；DH 只能**协商**不能加密")
+
+add("h", "D. 哈希与三级完整性（0809Q1g / 0304Q2a / 1314Q2c）")
+add("qa", "「Name the three levels of integrity」/「probability that X signs a different document」/「is a 64-bit hash adequate」")
+add("b", "三级：**检测**（偶然损坏）→ **数据来源认证**（MAC）→ **不可否认**（签名）")
+add("b", "碰撞 2^(n/2)（MD5 128→2^64，SHA-1 160→2^80，256→2^128）；原像 2^n；**MAC tag t 位 → 伪造 2^(t/2)**（只由 tag 长度决定，与密钥无关）")
+add("b", "SHA(MD5‖MD5‖MD5)：**内层 MD5 是瓶颈** → 撞一次 MD5 (2^64) → SHA 输入相同 → 必撞 → **2^64**（不是 2^192）")
+add("b", "64 位哈希签名不够用：单文档命中 2^−64；找碰撞 2^32 → **not adequate**")
+
+add("h", "E. 容易混的四处（背一句即可）")
+add("b", "MAC：对称、快、无 PKI、只有持钥者可验、**无不可否认性** ｜ 签名：非对称、慢、可公开验证、可不可否认")
+add("b", "签过的值是公开的 → **永远别签必须保密的东西**（含会话密钥）")
+add("b", "{X}_A 公钥加密**不证明发送者**（人人能加密）→ 挑战要封给响应者 {R_A}_B；没有认证的 DH → **MITM**")
+add("b", "perfect secrecy（OTP：无界攻击者也学不到任何东西）vs computational security（AES：算力不可行）")
+
+# ---------------- Q3 ----------------
+add("bar", "Q3 · 密钥管理与认证（20 分）")
+add("how", "**骨架**：**what**＝协议提供什么（认证方向 / 会话密钥 / 新鲜性）｜ **why**＝破坏了什么（重放 / 反射 / 冒充 / 无不可否认）｜ **how**＝消息序列 + 每步谁持什么钥 + 每步为什么能防住。**每写完一条协议，最后补三句**：谁认证谁、防住了什么、怎么修。")
+
+add("h", "A. 对称 C-R 四法（0809Q3a / 0910Q6b / 1011Q6b / 1314Q5d —— 四卷最高频）")
+add("qa", "「describe four other methods using only symmetric key techniques」（让 Bob 认证 Alice / 不许用 timestamp）")
+add("code", "1) B→A: N        A→B: MAC(K,N)\n2) B→A: N        A→B: E(K,N)\n3) B→A: E(K,N)   A→B: N        ← 题面给 D 就因为它\n4) B→A: N        A→B: MAC(K,N‖\"Alice\")")
+add("b", "理由照抄：**the response covers the fresh N and can only be produced by a holder of K.**")
+add("b", "题目若说「让 A 认证 B」→ **箭头镜像** + 身份串换 \"B\"；第 4 法就是防反射")
+add("b", "第 3 法为什么合法：挑战被加密 → **只有持钥者能解密并回出 N**")
+
+add("h", "B. 公钥 C-R 两法（1112Q4a）")
+add("qa", "「Illustrate a signature-based challenge-and-response protocol for one-way authentication」")
+add("code", "sig:     B→A: R      A→B: [R]_A\ndecrypt: B→A: {R}_A   A→B: R")
+add("b", "都**抗反射**（反射是对称病）；{X}_A 不证明发送者 → 挑战要封给响应者")
+add("b", "签名性质：**公开可验、零保密** → 签的值会泄露（R、K）→ 不能当会话密钥")
+
+add("h", "C. 三消息公钥协议：方向 / 攻击 / 修复（2020Q3b）")
+add("qa", "「which party is authenticated to which, by which message」+「show an attack」+「modify so that only the impersonated party can produce message 2」")
+add("b", "认证方向只有 **A→B**（msg3：A 只有用私钥解 msg2 才拿得到 R_B）")
+add("b", "攻击（**Bob 全程不出现**）：Trudy 用 **Alice 的公钥**自造 msg2 = {R_A+1, R_T} → Alice 以为在跟 Bob 说话")
+add("b", "修复（不许加新机制）：msg1 改成 **{R_A}_B** → 只有 Bob 能开箱 → 只有 Bob 能造 msg2")
+
+add("h", "D. 新鲜性 / 防重放 / 防反射 / 协议五步（L6 + 0809Q3b-d）")
+add("b", "nonce（provider 唯一、无时钟）/ timestamp（时钟同步 + 窗口 + 日志）/ counter（n > N_AB，可 preplay）")
+add("b", "防反射（讲义原话）：**include an identifier which states who is being identified by whom** → MAC(K,R‖\"Alice\") ≠ MAC(K,R‖\"Bob\")")
+add("b", "三攻击分诊：replay = 缺 freshness ｜ reflection = 缺方向绑定 ｜ masquerade = 缺来源认证")
+add("b", "签名协议三问（0809Q3b-d）：msg2 = Bob 对 A 的 fresh R 的签名 → **能认证 Bob**；msg3 = A 对 R+1 与 K 的签名 → **能认证 A**；**不支持会话密钥**（K 公开泄露 → 大家都知道的值不能当秘密）")
+add("b", "分析五步：每条消息问「nonce 是谁的 + 密钥运算是谁的」→ 定认证方向；**没有密钥运算 = 零认证**；会话密钥 = fresh **且** secret")
+
+add("h", "E. 五术语 + PFS + DH（2020Q3a / 1314Q5a,b）")
+add("qa", "「Show key transport」/「Show key agreement」/「Who has key control?」/「two-message protocol achieving PFS」")
+add("b", "establishment ｜ **control（谁定这个值）** ｜ agreement（共同决定 → control = **nobody**，DH）｜ transport（选方有 control）｜ confirmation（**对方**已持有）；implicit = K 没被用，explicit = K 出现在消息里")
+add("b", "**PFS ⇒ DH**：会话密钥 = 临时 a,b 算出的 g^(ab)（用完即弃）；**绝不能用长期密钥传会话密钥**；签名/加密只用来认证 DH 值")
+add("code", "1314Q5(b) 改法: 1. A→B: \"I'm Alice\", R, g^a\n              2. B→A: [R, g^b]_Bob\n              3. A→B: [R+1, g^a]_Alice   → 会话密钥 g^(ab)，不引入新长期密钥")
+add("b", "KDC vs KTC：**KTC** = A 生成、中心只转发 → transport，control 在 A；**KDC** = 中心生成 → control 在 TTP；每方只存 1 把长期密钥")
+add("b", "设计题三铁律：① **逐条满足约束**（禁 nonce 就全靠 timestamp，并写明 clocks synchronised）② 每条消息自问「发的人有这把钥匙吗」③ 新密钥 = 长期密钥下的新随机值 或 DH")
+
+add("h", "F. 证书 / PKI / 撤销 / 信任模型（0809Q2e / 0304Q4b / 0910Q5a,c / 2020Q5）")
+add("qa", "「List four items a certificate must contain」/「how to decide it is valid」/「can you be sure the presenter is Bob」/「two steps to revoke」/「which trust model」")
+add("code", "Cert = (ID, PK, expiry, Sign_CA(...))\n验证: 签发者 CA 的公钥验签 → 查有效期 → 链到根 → 查撤销(CRL/OCSP)")
+add("b", "证书是**公开的** → 任何人都能拿 Bob 的证书 → 出示者还要**证明持私钥**（签或解一个挑战）")
+add("b", "撤销两步：把**序列号**加进 CRL → CA **签名并定期发布**；定期发布 = 让「过期」变成可检测事件（缺一期就出事）；CRL 空窗期 → 已撤销仍有效；**OCSP 实时但 CA 是瓶颈 + 单点故障**")
+add("b", "信任模型：浏览器 = **Structured/Oligarchy**（多个 root，任一作恶全网遭殃）/ 小团体 = **Anarchy/PGP**（人人是 CA，不扩展）/ 封闭组织 = **Monopoly**（强制单一 CA，全押一个）")
+add("b", "恶意 CA：拦截连接 → 当场给域名造证书用自己的钥签 → 在信任列表里 → 被接受 → 转发全部流量读明文；**根因 = 只看签发者不问身份**")
+add("b", "PKI 实体流水线：**KGF**（生成密钥对）→ **RA**（核身份担保）→ **CA**（签发）→ **Directory**（发布）；一实体可兼多角")
+add("b", "PGP 合法性：**trusted/X + usually/Y ≥ 1**（2/3 + 2/5 = 16/15 ✓）；三种情形：自己的键 / 自签 / 达阈值")
+add("b", "子公司用别的 CA → **cross-certification**（互签，不用重发证书）；根自签证书 = 信任锚 → 装机必须带外验证")
+
+add("h", "G. IKE：写协议 + 性质题（0809Q4b,c / 0910Q7b,d / 1112Q5d,a / 1314Q3b,c）")
+add("qa", "「Name two properties of signature main mode not supported by aggressive」/「which supports anonymity」/「plausible deniability」/「identify the challenge and response components」/「show the MITM」")
+add("code", "1. A→B: g^a mod p, {\"Alice\"}_Bob\n2. B→A: g^b mod p, {\"Bob\"}_Alice, proof_B\n3. A→B: proof_A\nproof = h(g^ab, g^a, g^b, \"ID\")")
+add("b", "sig main 比 sig aggr 多：**身份保护**（ID 用 K 加密）+ **g,p 协商**；匿名 = sig main / pk main / pk aggr（**sym main 不算**，IP ID 暴露）；可否认 = pk 变体（proof 是 MAC 不是签名）")
+add("b", "挑战 = 只有对方能处理的东西（信封只有对方私钥拆得开）；响应 = 只有持秘密指数者算得出的（proof 掺 g^ab）")
+add("b", "R_A/R_B 可删：**g^a、g^b 每次随机 → 它们本身就是 nonce**")
+add("b", "简化 aggressive 的 MITM：合法用户 C 拿 A 的 g^a 以**自己身份**重开一轮 → 拿到 B 对 g^a 的签名 → 冒充 B 回给 A；**根因 = 签名只绑 DH 值不绑身份** → 修：[g^a, g^b, \"Alice\", \"Bob\"]_signer")
+
+add("h", "H. SSL：写协议 + 改协议（0809Q4a / 1112Q5b / 1314Q3a / 0910Q7a / 1011Q7）")
+add("qa", "「what three security features does SSL provide」/「why can the server not remain anonymous」/「is the revised protocol more susceptible to DoS」/「describe the SSL decryption」")
+add("code", "1. A→B: R_A\n2. B→A: Cert_B, R_B\n3. A→B: {S}_B, PRF(K, h(msgs))\n4. B→A: PRF(K, h(msgs))\n5. A→B: Data enc under K      K = h(S, R_A, R_B)")
+add("b", "三服务：**服务器认证（默认单向）+ 保密 + 完整性**；网站场景 → **SSL 不是 ESP**（先选家族）")
+add("b", "**Bob 由 msg4 Finished 认证**（证书只负责送密钥）；Finished = 密钥确认 + h(msgs) 防篡改；新连接复用 S = **零次公钥运算**")
+add("b", "匿名性：**Cert_B 明文 → 藏不住**；改法：**先匿名 DH**（只发 g^a, g^b）→ K → **{Cert_B}_K**")
+add("b", "DoS 判据：**谁先做昂贵运算** + 消息是否自包含；{S‖h(msgs)}_B 挪到 client 第一条 → **匿名盲 flood 烧服务器 CPU**；防御 = 先便宜交换再贵运算")
+add("b", "SSL 里的 RSA：解密三步 **c^d → 拆两半 → r = 2nd ⊕ H(1st) → m = 1st ⊕ G(r)**；e=p? No（p|φ=4pq）；e=3 & M<320b → 立方根；|m| ≤ 768（n=1024, r=256），G 输出 |m| 位、H 输出 256 位")
+
+add("h", "I. 三消息 KDC 协议五问 + 会话密钥判据（讲义定调 / ex07Q2）")
+add("code", "1. A→S: A, B, N_A\n2. S→A: {N_A, B, K_AB, {K_AB, A}_KBS}_KAS\n3. A→B: {K_AB, A}_KBS        (the ticket)\n4. B→A: {N_B}_KAB\n5. A→B: {N_B − 1}_KAB")
+add("b", "五问：S→A **Yes**（msg2 带 A 自己的 fresh N_A）｜ S→B **No**（msg3 无新鲜性可验）｜ B→A **Not really**（只有 B 造得出 msg4，但 A 无法验 N_B 新鲜）｜ A→B **Yes**（msg5 回答 fresh N_B）；control = S，explicit")
+add("b", "会话密钥判据：**所有随机量都是公开的 → 没建立会话密钥**；修法 = 一方新选 fresh random K′，用长期密钥加密送入（E_K(R_1, K′) / E_K(R_2, K′)）→ fresh **且** secret 缺一不可")
+add("b", "KDC 标准五消息（2020Q3 设计题骨架）：M1 A→B: R_B ｜ M2 A→T: R'_A‖R_B‖B ｜ M3 T→A: E_KAT(...)‖E_KBT(...) ｜ M4 A→B: E_KBT(...)‖E_KAB(R_A‖R_B) ｜ M5 B→A: E_KAB(R_B‖R_A) —— **nonce 互换**，否则 B 只是把 M4 原样送回")
+add("b", "混合加密计数：签一次 + E_K(m) 一次 + 每个接收者一次 {K} → **1 次对称 + n 次非对称 + 1 次签名**；强度取最弱环节（56-bit IDEA ≪ 2048-bit RSA → 破 IDEA 约 **10^5 mips-years**）")
+add("b", "密钥层级 master(保护)→KEK→session(数据)；**强度 = 分发它的那把**（56b DES 包 256b AES ⇒ 只有 **2^55**）；用得越勤换得越勤")
+
+# ---------------- Q4 ----------------
+add("bar", "Q4 · 网络与计算机安全（21 分）")
+add("how", "**骨架**：**what**＝是什么机制/类型/模式 ｜ **why**＝安全后果或特征差异（**两边都要写**）｜ **how**＝包格式、配置表、步骤、算式。计算题：**先写公式再代数**；判断题：**先给标准再逐条理由**。")
+
+add("h", "A. IPSec：模式 / AH vs ESP / 封装 / 地址（0809Q4d,e / 0910Q7c,e / 2020Q4a,b / 1112Q5c / 1011Q1a）")
+add("qa", "「what mode for host-to-host / host-to-gateway / gateway-to-gateway」/「two differences between AH and ESP」/「show the encapsulation」/「inner and outer addresses」")
+add("b", "模式：host-host → **transport**（tunnel 也可）；host-GW → **tunnel**；GW-GW → **tunnel**（整包变载荷）")
+add("b", "AH vs ESP 两差异：ESP **加密**载荷，AH **完全不加密**；AH 的 ICV 覆盖 **IP 头不可变字段**（tunnel 时含整个内层头），ESP 的认证只覆盖 **ESP 头+密文+trailer**（不含外层 IP 头）")
+add("code", "只认证 → AH+transport:  [IP][AH][data]\n认证+保密 → ESP+tunnel: [new IP][ESP hdr][Enc(old IP+data)][trailer][auth]\n只许 transport 两者都要 → [IP][AH][ESP hdr][encr data][trailer][auth]")
+add("b", "隧道地址：**内层 = 原主机**（A→B，受保护）；**外层 = 隧道两端**（网关接口）；host-host tunnel 内外同址")
+add("b", "多网关：**内层永远是 1.1.1.23→8.8.8.72**；每过一台网关剥一层加一层")
+
+add("h", "B. DoS / DDoS（2020Q4c）")
+add("b", "DoS = 第三方阻断授权使用 → 破坏 **Availability**；两类：**bandwidth**（flood / smurf 放大）+ **state**（SYN / 磁盘 / 锁定）")
+add("b", "DDoS = **协调的僵尸网络多源** → 更难追查与过滤；协议级不对称 = 攻击者成本极低 / 受害者算力昂贵")
+
+add("h", "C. 恶意代码：按行为定类型（1314Q1a,c / 2020Q5 / 0809Q5e / 0910Q8c）")
+add("qa", "「identify the type of malicious program」/「one difference between worm and bacteria」")
+add("b", "决策树：复制自己吗？走网络 → **worm**；感染文件 → **virus**；只在本机开副本 → **bacteria**")
+add("b", "不复制 → 秘密入口 → **trapdoor/backdoor**；日期/条件触发 → **logic bomb**；伪装+隐藏功能 → **trojan**（spyware 属此）")
+add("b", "**类型看怎么传播，payload 不改类型**（wannaCry 仍是 worm）；差异题**两边都要写**：worm 过网络 / bacteria 只本机；virus 需宿主 / worm 独立自传播")
+
+add("h", "D. 口令文件八法 + salt（1314Q1b / 0910Q8d / 0809Q5b / 2020Q5）")
+add("qa", "「List which of the methods are secure against (precomputed) dictionary attack」/「how many dictionary entries」")
+add("b", "**剥盐三问**：① s 能被剥掉吗（s 当 E 的 key → D_s(y)=pw；H(s) 被异或 → XOR 抵消）② 剥掉后剩无盐 pw / 无盐 H(pw) → **通用预计算表可跨用户复用** ③ 剥不掉 → 只能 per-user 重算 → 安全")
+add("b", "1314 卷：安全 **i, ii, v, vii, viii**；不安全 **iii, iv, vi**（ii 安全因 salt 在单向 hash **里面**，异或对象是 pw 不是 s）")
+add("b", "0910 卷：安全 1,5,7,8；不安全 2,3,4,6（差别只在 ii：0910 的 2 = H(s)⊕pw 不安全）")
+add("b", "salt 字典：公开 salt → 总表 = 密码空间 × 2^|s|；保密 salt → 表一样大，但**每次试一个候选要试全部 salt**（×2^|s|）")
+
+add("h", "E. 三因素 / 2FA / QR 复制 / 防钓鱼（2020Q5）")
+add("qa", "「Give your own example of two-factor authentication」/「what security assumption does this attack break」/「how to resist phishing」")
+add("b", "**know**（口令/PIN）/ **have**（卡、手机 OTP、token）/ **are**（生物特征）；**OTP = HAVE 不是 ARE**；2FA = 泄一个不等于进；认证 = 你是谁，授权 = 你能干什么")
+add("b", "QR 被复制：破坏的假设 = **「持有的凭据证明本人在场」**；修法 = 绑到人（活体生物 / PIN / 不可复制设备属性）")
+add("b", "防钓鱼：**一次性凭据**（OTP / 挑战应答）+ 第二因素 HAVE；钓到的 OTP 重放时已过期；静态口令钓一次用一辈子")
+
+add("h", "F. 防火墙 / ACL / 扫描（1112Q6 / 0910Q8a / 0304Q1a,b / 0809Q5c,d）")
+add("qa", "「Construct an ACL」/「common purpose of ACK scan and Firewalk」/「can packet filtering solve all intrusions」")
+add("b", "三型：包过滤（网络层最快、无状态、看不见数据）/ 状态化（+连接表、**挡 ACK scan**）/ 应用代理（应用层、重建包、深过滤、藏内网、最慢）")
+add("b", "**包过滤不能解决全部入侵**：不看内容、不看状态、允许端口上的攻击照过")
+add("b", "ACK scan + Firewalk = 探测防火墙放行哪些端口；状态化防火墙：孤儿 ACK 被丢；**TTL = 跳数+1**（1112: 3 跳→4）；代理重建包 TTL 重置 → Firewalk 打瞎")
+add("code", "ACL 四步: 出站行 → 回程行(Outside|Inside|svcPort|>1023|TCP|ACK) → 内网行 → deny\nACK 只放行内部发起连接的回包；内网服务不需回程行")
+add("code", "0910Q8(a) 范例（≤4 行，默认 deny）:\nAllow | Inside  | Outside | Any | 443 | TCP | Any\nAllow | Outside | Inside  | 443 | >1023 | TCP | ACK\nAllow | Inside  | Inside  | Any | 80  | TCP | Any\nAllow | Inside  | Inside  | Any | 22  | TCP | Any")
+add("b", "摆放：**对外可达服务（web、RAS）→ DMZ**（内层防火墙之外）；VPN 网关取代拨号 RAS：本地 ISP 拨号 + 加密隧道")
+add("b", "0304Q1(a) 答法：web server 放 **DMZ**（能被外层防火墙保护、又在内层防火墙之外，被攻破也不能进内网）；RAS 同样放 DMZ（拨入用户不可信）")
+add("b", "0304Q1(a)(ii) 过滤表：外层 Allow | Outside | Bastion(200.205.95.12) | Any | 443 | TCP | Any；内层放行 内→外 80/443 + 其 ACK 回程(>1023) 与 内→边界 的 TCP；其余 deny")
+add("b", "WEP 三条错：**IV 24 位会重复 → 同一密钥流** → 密文 XOR 得明文；**首字节恒为 0xAA**；CRC-32 是校验和不是 MAC → 可伪造")
+add("b", "WEP → WPA → WPA2：RC4+静态 40b+CRC32 ｜ RC4+TKIP+动态 128b+Michael ｜ AES-CCMP+会话密钥+CBC-MAC")
+add("b", "3G 六条修的是 GSM 六个病：假基站→互认证；无完整性→IK；密钥重用→每会话新钥；triplet 重放→SQN；A5 弱→AES；只加密到 BS→到 BSC")
+
+add("h", "G. GSM / WEP（0910Q9a-d / 1314Q5c / 1112Q5a / 1011Q1b）")
+add("qa", "「which parties know Ki」/「purpose of SRES」/「bit lengths」/「probability an active adversary guesses SRES」/「WEP authentication algorithm」")
+add("b", "Ki 只在 **SIM 和 AuC**；BS 只拿 triplet (RAND, XRES=A3(RAND,Ki), Kc=A8(RAND,Ki))；空口 A5(Kc)；IMSI 一次性 → TMSI")
+add("b", "**SRES = 32 bit（回应，会被猜）/ RAND = 128 bit（挑战，防重放）**；猜中概率 **2^−32**；active 攻击者可反复交互 → 在线穷举约 **2^32 次**（不是 2^128 离线打 Ki）")
+add("b", "SRES 的作用：证明 SIM 持有 Ki 而**从不传输 Ki**；active = 能发消息 + 看得到回应（**有反馈 → 在线**）；passive = 只旁听（离线）")
+add("b", "3G 修六条：**双向认证 / 消息认证(IK) / 密钥不复用 / 无三元组重放(SQN) / AES(CK+IK 各 128b) / 加密到 BSC**；GSM+3G 共同目标 = 用户认证 + 空口保密 + 身份匿名")
+add("b", "WEP = **RC4 + 静态 40 位手写密钥 + CRC-32**（线性可伪造）+ 24 位 IV 明文；2001 被破：IV 重复 → 同一密钥流，1st 明文字节恒为 0xAA")
+add("code", "IV 重用: KS = C′ ⊕ M′;  M″ = C″ ⊕ KS = C″ ⊕ C′ ⊕ M′\nWPA = RC4+TKIP+动态128b+Michael ｜ WPA2 = AES-CCMP+会话密钥+CBC-MAC")
+
+add("h", "H. GSM 改互认证（1112Q5a，8 分设计题）")
+add("qa", "「Consider the GSM security protocol … modify it so that the network is also authenticated to the mobile」")
+add("code", "M→BS: R_M (128-bit nonce)\nBS→M: h(Kc, R_M) (64-bit)\nM 用自己的 Kc 验（Kc = A8(RAND,Ki)）")
+add("b", "原 GSM 两个前提让**假基站**成立：BS 从不被认证 + 加密可被要求关闭；本题改的是第一条 → 挑战-响应互认证")
+add("b", "新参数必须标 bit 长度（R_M 128 bit、回应 64 bit）；Kc = A8(RAND,Ki)，与 R_M 无关")
+add("b", "3G 做法：把互认证 + 消息认证密钥 IK 一起进协议")
+
+# ---------------- Q5 ----------------
 add("bar", "Q5 · 安全工程（8 分）· 开放设计题")
-add("how", "**五步**：① 资产 + 威胁 → ② 要哪些安全服务（保密 / 完整性 / 认证 / 不可否认 / 可用性）→ ③ 每个服务配一个机制 → ④ 怎么建立 + 怎么确认 → ⑤ 残余风险。")
+add("how", "**骨架**：**what**＝资产 + 威胁 ｜ **why**＝缺哪个安全服务 ｜ **how**＝机制 + 怎么建立 + 怎么确认 + 残余风险。")
 add("b", "支付卡例：威胁 = 盗刷；服务 = 认证 + 完整性 + 不可否认；机制 = 卡私钥签名 + 证书（CA 签）+ 终端存银行 CA 公钥验签 + 密钥管理（银行侧共享对称密钥，终端→银行）+ 通道 TLS")
-add("b", "「哪个方案更好」→ 先说**缺哪个服务**（多半是新鲜性：可记录可重放）→ 给补法：每次带 fresh nonce / 时间戳")
+add("b", "「哪个方案更好」→ 先说**缺哪个服务**（多半是新鲜性：可记录可重放）→ 补法：每次带 fresh nonce / 时间戳")
 add("b", "口令：**存 hash 不存 encrypt**，要加盐 + 慢函数")
 add("b", "^^不会就写：相关机制 + 服务名 + 假设；绝不空着（空 = 0 分，部分给分）^^")
-
-add("bar", "Q3 · 密钥管理与认证（20 分）")
-add("how", "**设计协议五步**：① 谁认证谁 ② 验证方发**新鲜挑战** ③ 响应 = 只有对方能做的运算 ④ 把身份 + 方向绑进 tag ⑤ 说清被破坏的是什么（重放 / 反射 / 冒充）+ 怎么修。")
-add("h", "A. 对称 C-R 四法（今天只写对 2 个）")
-add("code", "1) B→A: N        A→B: MAC(K,N)\n2) B→A: N        A→B: E(K,N)\n3) B→A: E(K,N)   A→B: N          <- 题目给 D 就因为它\n4) B→A: N        A→B: MAC(K,N||\"Alice\")")
-add("b", "每个理由两句（照抄）：**the response covers the fresh N and can only be produced by a holder of K**")
-add("b", "^^题目若说「让 A 认证 B」→ 箭头镜像（A→B: N，B←A: 响应），身份串换成 \"B\"^^")
-add("h", "B. 公钥 C-R 两法")
-add("code", "sig:     B→A: R     A→B: [R]_A\ndecrypt: B→A: {R}_A   A→B: R")
-add("b", "都**抗反射**（反射 = 对称病）；{X}_A 不证明发送者（人人能公钥加密）→ 挑战要封给响应者")
-add("h", "C. 新鲜性 / 防重放 / 防反射")
-add("b", "nonce（provider 唯一、无时钟）/ timestamp（时钟同步 + 窗口）/ counter（> n > AB）")
-add("b", "防反射：MAC(K,R‖\"Alice\") ≠ MAC(K,R‖\"Bob\")；**不 XOR 密钥与 nonce**（k = resp⊕n 一次泄露就完蛋）")
-add("b", "DB 支撑的 C-R：存 h(pw) + 响应 h(pw‖N)；session key 必须 fresh 且**保密**")
-add("h", "D. 密钥管理术语")
-add("b", "establishment / agreement（双方都没独享控制权）/ transport（选方控制）/ confirmation")
-add("b", "**PFS ⇒ DH**（临时 a,b 算 g^(ab)，用完即弃；长期密钥只用来认证）；KDC 中心发长期密钥，KTC 转发")
-add("h", "E. 证书与 PKI")
-add("b", "Cert = (ID, PK, expiry, Sign_CA)；用**签发者**的公钥验（不是自己的）→ 验证链到根")
-add("b", "撤销：CRL（定期发布 → 有 staleness 窗口）/ OCSP（实时 → CA 在线 = 瓶颈 + 单点）")
-add("b", "信任模型：Hierarchical / Oligarchy(rogue-CA risk) / PGP=Anarchy / org=Monopoly；恶意 CA 给你的域名签自己公钥的证书")
-add("h", "F. IKE Phase 1 —「写协议」（今天的痛点）")
-add("code", "1. A→B: g^a mod p, {\"Alice\"}_Bob\n2. B→A: g^b mod p, {\"Bob\"}_Alice, proof_B\n3. A→B: proof_A\nproof = h(g^ab, g^a, g^b, \"ID\")")
-add("b", "挑战部分只让对端算 g^ab；响应里的 proof 只有持 secret 的人算得出；R_A/R_B 可删（g^a、g^b 每次随机）→ 它们**就是** nonce")
-add("b", "有签名时：法律用户 C 拿 A 的 g^a 以**自己身份**另开一轮 → 拿到 B 对 g^a 的签名 → 冒充 B 回给 A → 根因：**签名只绑 DH 值不绑身份** → 修：签名里放**双方身份 + 两个 DH 值**")
-add("b", "6 变体 = 3 机制 × main/aggressive（sym / pk / …）；pk 变体的 proof 是 MAC → **可抵赖**")
-add("h", "G. SSL —「写协议 / 改协议」（今天的痛点）")
-add("code", "1. A→B: R_A\n2. B→A: Cert_B, R_B\n3. A→B: {S_B, PRF(K, h(msgs))}\n4. B→A: PRF(K, h(msgs))\n5. A→B: Data enc. under K\nK = h(S, R_A, R_B)")
-add("b", "「协议被改了，会更糟吗？」→ **DoS**：服务端私钥解密最贵；若客户端第一条消息就带 {X}_B（自含），攻击者拿服务器**公钥**盲 flood 烧 CPU → 修：**先便宜交换，再让服务器做贵的**")
-add("b", "SSL 默认 = **只认证服务器**（单向）+ 保密 + 完整性；Cert_B 放明文（不匿名）；msg 4 Finished = 密钥确认")
-
-add("bar", "Q4 · 网络与计算机安全（21 分）")
-add("h", "A. GSM / 移动（今天刚练）")
-add("b", "Ki 128 位**只存在 SIM 和 AuC**；基础站只拿 triplet (RAND, XRES=A3(RAND,Ki), Kc)")
-add("b", "流程：AuC→BS triplet；BS→M: RAND；M→BS: SRES=A3(RAND,Ki)；BS 比对 SRES=XRES；空口用 A5(Kc)；IMSI 一次性 → TMSI")
-add("b", "★ **SRES = 32 位**（回应，会被猜）；**RAND = 128 位**（挑战，防重放）→ 短的那个 = 回应")
-add("b", "猜中概率 **2^-32**；active attacker 可反复交互 → 在线穷举 ~**2^32 次**（不是 2^128 离线打 Ki）")
-add("b", "active = 能发消息 + 看得到回应（**有反馈** → 在线）；passive = 只旁听（无反馈 → 离线）")
-add("b", "3G 修：双向认证、独立完整性密钥 IK、密钥不复用、无三元组重放、AEAD")
-add("h", "B. 恶意程序")
-add("b", "分类轴 = **怎么传播**：需要宿主程序（后门 / 逻辑炸弹 / 木马 / rootkit）/ 宿主无关（蠕虫）")
-add("b", "特例：病毒（要宿主文件）、蠕虫（网络自传播）、细菌（本地自复制）；勒索软件是另一轴（加密受害者文件）")
-add("h", "C. 口令文件 + 剥盐")
-add("b", "存 y = h(pw, s)，s 随机 40 位，**s 不保密**；攻击者能重算字典哈希 → 预制表")
-add("b", "**剥盐三问**：① s 能被剥掉吗（s 当可逆 E 的 key → D_s(y)=pw；H(s) 被异或 → XOR 掉）② 剥掉后剩无盐 pw / 无盐 H(pw) → **通用预计算表跨用户复用** ③ 剥不掉 → 只能 per-user 重算 → 安全")
-add("b", "★ 八法判定（1314 卷）：**安全 i, ii, v, vii, viii ｜ 不安全 iii, iv, vi**")
-add("b", "iii: y⊕H(s)=H(pw) → 无盐哈希；iv: D_s(y)=pw；vi: D_s(y)=H(pw) → 无盐哈希")
-add("b", "ii 安全的原因：salt 在单向 hash **里面**，异或对象是 pw 不是 s → 没东西可剥；v: pw 当 key，试一个候选要算 E_pw(s)；vii/viii: **MAC 没有逆** → 剥不掉")
-add("h", "D. 三因素 / OTP / 钓鱼")
-add("b", "know(password/PIN) / have(card, phone OTP, token) / are(biometric)；2FA = 三选二")
-add("b", "**OTP = HAVE 不是 ARE**；认证 = 你是谁，授权 = 你能干什么")
-add("b", "C-R OTP：服务器发 R，token 显示 H(R,K)；TOTP = 加时间窗；抗钓鱼 = 绑定来源 / 一次性")
-add("h", "E. 防火墙")
-add("b", "包过滤（网络层，快、无状态、挡不住 ACK 扫描）/ 状态化（连接表，挡 ACK 扫描）/ 应用代理（重建包，深过滤，慢）")
-add("b", "TTL 戏法：包 TTL 到 1 时防火墙回 ICMP → 泄露内部结构 → Firewalk；DF 位也可探测")
-add("b", "位置：internet-facing / DMZ / 内部；internal-facing → DMZ")
-
-# ============================== 增补内容 ==============================
-def insert_after(marker, blocks):
-    for idx, (k, t) in enumerate(BLOCKS):
-        if t == marker:
-            BLOCKS[idx + 1:idx + 1] = blocks
-            return
-    raise SystemExit("marker not found: " + marker[:40])
-
-
-# --- 标题瘦身 + 题型→动作 速查 ---
-for i, (k, t) in enumerate(BLOCKS):
-    if k == "title":
-        BLOCKS[i] = ("title", "CS5285 期末考场速查 v3 · A4 一页正反（6 号字 / 5 栏 / 固定行距 8pt）")
-    if k == "plain" and t.startswith("**先认题"):
-        BLOCKS[i] = ("plain", "**蓝条**=考题分区 ｜ **黄框**=答题顺序 ｜ **红字**=踩过的坑 ｜ **灰底**=照抄的英文 ｜ 中文=帮你推演，英文=抄进卷子")
-        insert_after("**蓝条**=考题分区 ｜ **黄框**=答题顺序 ｜ **红字**=踩过的坑 ｜ **灰底**=照抄的英文 ｜ 中文=帮你推演，英文=抄进卷子", [
-            ("h", "题型 → 动作（先认题再动笔，题目变化再大也走这张表）"),
-            ("b", "「identify the flawed one / which is flawed」→ 组合方案**两问**（M 发出没 / 认证值能重算吗）"),
-            ("b", "「which is secure against (precomputed) dictionary attack」→ **剥盐三问**"),
-            ("b", "「what is the probability」→ 先分**单次成功率 vs 总工作量**，再分**在线(有反馈) / 离线**"),
-            ("b", "「modify this protocol」→ 协议**五步** + 指出破坏了什么 + 怎么修"),
-            ("b", "「give the equations」→ 写**加密侧** + 说错误传播 + 说攻击谁赢"),
-            ("b", "「explain why」→ 写**安全后果**（不写现象、不写性能）"),
-            ("b", "「identify two problems」→ 服务（保密/完整性/认证/不可否认/新鲜性）+ 机制 + 攻击者能力"),
-            ("b", "「compare / which is better」→ 先说**缺哪个服务**（多半是新鲜性）"),
-            ("b", "「list which of the methods are secure」→ 先给判定标准，再逐条给理由"),
-            ("b", "「what is the purpose of X」→ 一句定义 + 一个用途 + 一个为什么（例：SRES 的作用）"),
-        ])
-        break
-
-# --- Q1 增补 ---
-insert_after("worst = 空间 ÷ 速率；**avg = 空间 ÷ (2×速率)**；2^56 @10^9/s ≈ 20,000 小时；AES 块 = 128 位", [
-    ("h", "G. 模式怎么选 + 常见攻击（题目换皮时靠这段）"),
-    ("b", "流式/随机访问 → **CTR 或 OFB**；要并行 → CTR/OFB；要自带完整性 → **CBC**；链路会丢包 → **CFB**（自同步）；**永远不要 ECB**"),
-    ("b", "IV 要求：**随机、与密钥独立、不可预测**（否则首个明文块泄露，可被选择）"),
-    ("b", "三个经典攻击：ECB **模式泄露** ｜ CTR **计数器重用** → 两块明文异或泄露 ｜ CBC **padding oracle** → 解密错误提示泄露明文（别把校验错误返回给攻击者）"),
-    ("b", "流密码结构 C = P ⊕ K；one-time pad 用一次就废（两次 K 相同 → C1⊕C2 = P1⊕P2）"),
-])
-
-# --- Q2 增补 ---
-insert_after("签过的值是公开的 → **永远别签必须保密的东西**", [
-    ("h", "E. 哈希三性质 + 几处易混"),
-    ("b", "preimage resistance（找 y 使 H(x)=y）｜ second preimage（找 x'≠x 同哈希）｜ collision（找 x≠x' 同哈希）→ 碰撞 2^(n/2)，原像 2^n"),
-    ("b", "**签名给不可否认性，MAC 不给**（双方都能造出 MAC）"),
-    ("b", "**没有认证的 DH → MITM**（双方都以为在跟对方说话）"),
-    ("b", "ElGamal 每次必须用**新随机数 r**；验签 M = S^e mod n 后与原消息比"),
-])
-
-# --- Q3 增补 ---
-insert_after("SSL 默认 = **只认证服务器**（单向）+ 保密 + 完整性；Cert_B 放明文（不匿名）；msg 4 Finished = 密钥确认", [
-    ("h", "H. IKE 六变体 + 三种坏毛病（写协议题的判断依据）"),
-    ("b", "变体 = 3 机制 × main/aggressive：sym-main / sym-aggressive / pk-main / pk-aggressive（+ 无认证）"),
-    ("b", "**main**：3 条消息、身份用 {ID}_Bob 加密（隐藏身份）；**aggressive**：消息少但**明文暴露身份**，易被 DoS / 离线词典攻击"),
-    ("b", "sym 变体 proof = MAC（双方都有 K → **可抵赖**）；pk 变体 proof = 签名 + 身份（可追责）"),
-    ("b", "三种坏毛病：① **重放**（freshness: nonce / timestamp / counter）② **反射**（身份写进 MAC：MAC(K,R‖\"Alice\") ≠ MAC(K,R‖\"Bob\")）③ **冒充**（对手拿 A 的 g^a 以自己身份开新会话骗到 B 的签名 → 签名必须绑**双方身份 + 两个 DH 值**）"),
-    ("h", "I. SSL 五步各干什么 + 证书链验证"),
-    ("b", "1-2 交换随机数（防重放、绑定密钥）→ 3 客户端验证书 + 送 pre-master secret → 4 服务器确认 → 5 用 K 传数据；**K = h(S, R_A, R_B)** 把 pre-master 与双方随机数绑在一起（防混入/降级）"),
-    ("b", "Finished = **密钥确认**（双方验证同一个 K）；证书放明文是因为挑战-响应要求服务器证明「我就是证书持有者」"),
-    ("b", "证书链验证五步：验签(用**签发者**公钥) → 查有效期 → 查身份/域名 → 逐级到根 → 查 CRL/OCSP"),
-    ("b", "会话密钥分发三法：KDC 集中分发（对称）/ 公钥加密分发（谁都能发）/ 预共享；认证 = 你是谁，授权 = 你能干什么"),
-])
-
-# --- Q4 增补 ---
-insert_after("位置：internet-facing / DMZ / 内部；internal-facing → DMZ", [
-    ("b", "GSM 三个算法：**A3** 算 SRES/XRES（认证）、**A8** 算 Kc、**A5** 用 Kc 加密空口流量"),
-    ("b", "八法判定有**两套**（老师可能换卷子）：**1314 卷** 安全 i,ii,v,vii,viii；**0910 卷** 安全 1,5,7,8（✗2,3,4,6）→ 差别只在 ii：1314 的 ii = H(s,pw)⊕pw（安全），0910 的 2 = H(s)⊕pw（不安全）"),
-    ("b", "strip test 口诀：**s 当 E 的 key → D_s(y)=pw ❌ ｜ H(s) 被 XOR → 抵消 ❌ ｜ 其余 ✅**"),
-    ("b", "内部防火墙：internal-facing 的一侧通常放 **DMZ**，别把内外网直接连起来"),
-])
-
-# --- 交卷前自检（放最后） ---
-BLOCKS.append(("bar", "交卷前 30 秒自检"))
-BLOCKS.append(("b", "每问都答了？空着 = 0 分；术语用英文（Confidentiality / Integrity / Authentication / Non-repudiation / Freshness）"))
-BLOCKS.append(("b", "公式写全（密钥、模式、参数别省）；说清**谁赢**；说清是**哪个服务**"))
-BLOCKS.append(("b", "时间：2 小时 100 分 → Q1 25′ / Q2 30′ / Q3 25′ / Q4 20′ / Q5 10′，最后 10 分钟只检查不新开题"))
-
-# --- 第 2 页内容（框架里真题考过、v3 尚未收录的点） ---
-insert_after("流密码结构 C = P ⊕ K；one-time pad 用一次就废（两次 K 相同 → C1⊕C2 = P1⊕P2）", [
-    ("h", "H. 其余真题点（背短句）"),
-    ("b", "**只解 CBC 第 n 块**：只需 C_{n-1} 与 C_n，**一次 D**（链式 → 不必先解前面的块）；画法 [D] → ⊕ 与 C_{n-1} 侧进"),
-    ("b", "**CTR 插块**：n 之后插入 → 新块 + 之后全部移位重算（计数器绑位置）→ 79/80 那个例子 = 22 块"),
-    ("b", "**CBC-MAC**：T = E(K, E(K, E(K,m1)⊕m2)⊕m3)，**只取最后一块**；另一类认证 = 数字签名；MAC 快、免 PKI；HMAC(SHA-1)=160b 比 CBC-MAC 快"),
-    ("b", "**ECB 两问题**：重复块看得见 + **块拼接不被察觉**；CTR 优于 CBC：并行、随机访问、无填充、密钥流可预计算"),
-    ("b", "**IV 翻转**：只影响 P_1 的对应位（P_1 = D(K,C_1) ⊕ IV），块 2+ 不受影响"),
-    ("b", "**h(m) 小消息空间**：明文 + 小空间 = 秒破（码本）→ 修：mic = h(IV‖m)，每条换新 IV（给 MAC 加盐）"),
-    ("b", "**H(x) = g^x mod p**：有周期（g^(p−1)=1）→ H(x) = H(x+p−1)，弱/强碰撞都不抗；64 位哈希碰撞 2^32 不够用"),
-    ("b", "**模式选择**：MAC → CBC（链式）/ 磁盘任意改 → CTR（单块独立）/ 单块小数据低带宽 → ECB（无 IV，单块无模式泄露）"),
-])
-
-insert_after("ElGamal 每次必须用**新随机数 r**；验签 M = S^e mod n 后与原消息比", [
-    ("h", "F. 完美保密 vs 计算安全"),
-    ("b", "**perfect secrecy** = 无界攻击者也学不到任何东西（OTP：随机、与消息等长、只用一次）；**computational** = 算力上不可行（AES）"),
-    ("b", "公钥加密 {X}_A **不证明发送者**（人人能加密）→ 挑战要封给响应者 {R_A}_B"),
-    ("b", "签过的值是公开的 → **会泄露**（含会话密钥）→ 会话密钥必须 fresh **且** secret"),
-])
-
-insert_after("会话密钥分发三法：KDC 集中分发（对称）/ 公钥加密分发（谁都能发）/ 预共享；认证 = 你是谁，授权 = 你能干什么", [
-    ("h", "J. 密钥管理其余真题点"),
-    ("b", "五术语：**establishment** / control（谁**选**了这个值）/ agreement（共同决定 → control = nobody）/ transport（选方有 control）/ confirmation（对方已持有）；implicit = K 没用上，explicit = K 出现在消息里"),
-    ("b", "**PFS ⇒ DH**：会话密钥 = 临时 a,b 算出的 g^(ab)（用完即弃）；**绝不能用长期密钥传会话密钥**；签名/加密只用来认证 DH 值"),
-    ("b", "**DH 的 MITM**：Trudy 换掉两边值，与 A 共享 g^(au)、与 B 共享 g^(tb) → 修：签名/认证 DH 值；小阶参数 → 密钥空间极小"),
-    ("b", "**KDC vs KTC**：KDC 中心生成（control = TTP）；KTC 中心转发、控制权在 A（transport）；每条约束都要满足，新密钥 = 长期密钥下的新随机数 或 DH"),
-    ("b", "**证书验证顺序**：用**签发者**公钥验签 → 查有效期 → 链到根 → 查撤销；证书公开 → **出示者还要证明自己持有私钥**"),
-    ("b", "**PGP 合法性**：trusted/X + usually/Y ≥ 1（2/3 + 2/5 = 16/15 ✓）；自己的键 / 自签 / 达阈值"),
-    ("b", "**hybrid 加密**：签一次 + E_K(m) 一次 + 每个接收者一次 {K} → 1 次对称 + n 次非对称（+1 签名）"),
-    ("b", "**密钥层级**：master(保护) → KEK → session(数据)；强度 = 分发它的那把（56 位 DES 包 256 位 AES ⇒ 2^55）"),
-    ("b", "**Needham-Schroeder 五问**：S→A yes（N_A 用 KAS 保护）/ S→B no / B→A \"not really\"（只有 B 能造 msg4，A 无法验 N_B 新鲜）/ A→B yes（msg5 回答新 N_B）；control = S，explicit"),
-    ("b", "**会话密钥判断**：没有会话密钥 ⇔ 全部随机量都是公开的 → 修：fresh random K′ 用长期密钥送（E_K(R_1, K′)）；fresh **且** secret 都要"),
-    ("h", "K. 网络协议其余真题点（IPSec / SSL / IKE）"),
-    ("b", "**IPSec 模式 ↔ 连接类型**：host-host → transport（也可 tunnel）；host-GW → tunnel；GW-GW → tunnel（整个原包变载荷）"),
-    ("b", "**AH vs ESP**：AH 认证**含 IP 头**（不可变字段；tunnel 时含整个内层头），**不保密**；ESP 加密载荷，认证覆盖 ESP 头 + 密文 + trailer（**不含外层 IP 头**）"),
-    ("b", "**封装**：只认证 → AH+transport [IP][AH][data]；认证+保密 → ESP+tunnel [new IP][ESP][Enc(old IP+data)][auth]（原头在密文里）；两者都要 transport → [IP][AH][ESP][encr data][trailer][auth]"),
-    ("b", "**隧道地址**：内层 = 原始主机地址（受保护）；外层 = 隧道两端（网关接口）；多 SGW 嵌套 = 每跳剥一层加一层"),
-    ("b", "**SSL 三服务**：默认 = **只认证服务器** + 保密 + 完整性；网站场景选 SSL 而不是 ESP（先看业务）"),
-    ("b", "**SSL 不匿名**：Cert_B 是明文 → 改法：先匿名 DH（只发 g^a, g^b）→ K → {Cert_B}_K"),
-    ("b", "**SSL 里的 RSA**：c = m^e → 解密得带填充的块 → r = 2nd ⊕ H(1st) → m = 1st ⊕ G(r)；e = p? NO（p 整除 φ=4pq）；e = 3 且 M < 320bit < n^(1/3) → 直接开立方根"),
-    ("b", "**IKE 性质题**：sig main > sig aggr（身份保护 + 协商 g,p）；匿名性 = sig main / pk main / pk aggr（**sym main 不算**，IP 会暴露身份）；可否认性 = pk 变体（proof 是 MAC 不是签名）"),
-    ("b", "**DoS**：第三方阻断授权使用 → 可用性；bandwidth（flood/smurf）+ state（SYN/disk/lockout）；DDoS = 协调的僵尸网络，更难追查"),
-    ("b", "**SSL 细节**：Bob 对 Alice 的认证靠 **msg 4 Finished**（证书只负责送密钥）；Finished = 密钥确认 + h(msgs) 防篡改；新连接复用 S，零公钥运算"),
-])
-
-insert_after("3G 修：双向认证、独立完整性密钥 IK、密钥不复用、无三元组重放、AEAD", [
-    ("b", "**GSM 改互认证（8 分设计题模板）**：M→BS: R_M(128b)；BS→M: h(Kc, R_M)(64b)；M 用自己的 Kc 验（Kc = A8(RAND,Ki)）"),
-    ("b", "**3G 修了六条**：双向认证 / 消息认证(IK) / 密钥不复用 / 无三元组重放(SQN) / AES(CK+IK 各 128b) / 加密到 BSC；GSM+3G 共同目标 = 用户认证 + 空口保密 + 身份匿名(IMSI)"),
-    ("b", "**WEP 四条**：RC4 + 静态 40 位手写密钥 + CRC-32（线性、可伪造）+ 24 位 IV 明文；2001 被破：IV 会重复 → 同一密钥流 → 密文 XOR 得明文"),
-    ("b", "**WEP IV 重用算式**：KS = C′⊕M′；M″ = C″⊕KS = C″⊕C′⊕M′"),
-])
-
-insert_after("内部防火墙：internal-facing 的一侧通常放 **DMZ**，别把内外网直接连起来", [
-    ("b", "**WEP / WPA / WPA2**：RC4+静态40b+CRC32 ｜ RC4+TKIP+动态128b+Michael ｜ AES-CCMP+会话密钥+CBC-MAC"),
-    ("b", "**口令空间**：space = ∏choices；无反馈 avg = space/(2×rate)；**逐字符反馈** avg = len×α/2（8×62/2 = 248 次）"),
-    ("b", "**salt 字典大小**：s 公开 → 总表 = 密码空间 × 2^|s|；s 保密 → 表一样大，但每次猜测成本 ×2^|s|（要试所有 salt）"),
-    ("b", "**ACL 三步**：出站行 → RETURN 行（Outside|Inside|svcPort|>1023|TCP|ACK）→ 内网行 → deny；ACK = 只回内部发起连接的包"),
-    ("b", "**防火墙局限**：包过滤不看内容、不看状态 → 允许端口上的攻击照样过；代理型会重建包、TTL 重置 → Firewalk 打盲"),
-    ("b", "**DMZ / VPN**：对外服务（web、RAS）放 DMZ（内外防火墙之间）；VPN 网关取代拨号 RAS：本地 ISP 拨号 + 加密隧道"),
-    ("b", "**计算速查**：碰撞 2^(n/2) / 原像 2^n / MAC 伪造 2^(t/2)（只看 tag，与密钥无关）"),
-    ("b", "**手撕 RSA**：φ=(p−1)(q−1) → e = min{e>1 : gcd(e,φ)=1} → d：e·d ≡ 1 (mod φ) → 验算 e·d = k·φ + 1"),
-    ("b", "**DLP / ElGamal 手算**：列 g^i mod p 表；x = log_g(y)；s = A^x；M = B·s^(−1) mod p"),
-    ("b", "**e = 3 且 n ≡ 2 (mod 3)**：{p,q} mod 3 = {1,2} → 3 | φ(n) → gcd(e,φ)=3 → **不存在 d**"),
-    ("b", "**RSA 固定点**：M ≡ 0/±1 (mod p 且 mod q) → 3×3 = 9 个（含 0）；签名只依赖 M mod n → m ± kn 同签名"),
-])
-
-insert_after("**RSA 固定点**：M ≡ 0/±1 (mod p 且 mod q) → 3×3 = 9 个（含 0）；签名只依赖 M mod n → m ± kn 同签名", [
-    ("bar", "英文句式库（写句子直接抄，考试是英文）"),
-    ("h", "开场 / 定义"),
-    ("b", "The purpose of X is to ...  ｜  X is used to provide the security service of ...  ｜  A secure scheme must satisfy the following: (1) ... (2) ..."),
-    ("b", "X is an important component of Y because ...  ｜  X provides <confidentiality / integrity / data-origin authentication / non-repudiation>."),
-    ("h", "说攻击 / 说为什么不行"),
-    ("b", "An attacker can mount a <replay / reflection / man-in-the-middle / dictionary / brute-force> attack by ...  ｜  This scheme is vulnerable to X because ..."),
-    ("b", "The attacker knows ... but cannot ... without knowing K.  ｜  The security of the scheme relies on the hardness of the <factoring / discrete logarithm> problem."),
-    ("b", "Since N is fresh, a captured response cannot be replayed in a later session.  ｜  The main drawback of X is that ...  ｜  X is preferable to Y because ..."),
-    ("b", "It does not provide non-repudiation, because both parties hold the same symmetric key."),
-    ("h", "改协议（问 modify 时照抄）"),
-    ("b", "To fix this, we modify the protocol so that ...  ｜  We append a fresh nonce R to message n, so that ..."),
-    ("b", "We bind the identity of X into the tag, i.e., MAC(K, R || \"X\"), which prevents reflection.  ｜  The cost of this modification is ..."),
-    ("b", "Therefore, the protocol achieves mutual authentication and is secure against replay and reflection."),
-    ("h", "数字与概率"),
-    ("b", "The probability of guessing the value correctly is 2^-n.  ｜  The expected number of trials is 2^n / (2 x rate).  ｜  The effort for the attacker is about 2^32 online attempts."),
-    ("b", "Since the key is n bits long, an exhaustive search requires 2^n operations.  ｜  On average the attacker needs half of the key space, i.e. 2^(n-1)."),
-
-    ("bar", "中英术语速查（脑中想中文 → 落笔写英文）"),
-    ("b", "**服务**：保密 confidentiality ｜ 完整性 integrity ｜ 数据来源认证 data-origin authentication ｜ 不可否认性 non-repudiation ｜ 可用性 availability ｜ 新鲜性 freshness"),
-    ("b", "**身份**：认证 authentication ｜ 授权 authorization ｜ 冒充 masquerade ｜ 重放 replay ｜ 反射 reflection ｜ 中间人 man-in-the-middle ｜ 凭据 possession"),
-    ("b", "**密钥**：对称密钥 symmetric key ｜ 公钥 public key ｜ 私钥 private key ｜ 会话密钥 session key ｜ 长期密钥 long-term key ｜ 密钥协商 key agreement ｜ 密钥传输 key transport ｜ 密钥建立 key establishment ｜ 前向保密 forward secrecy ｜ 一次性令牌 one-time password"),
-    ("b", "**密码**：分组密码 block cipher ｜ 流密码 stream cipher ｜ 一次性密码本 one-time pad ｜ 密钥流 keystream ｜ 初始化向量 IV ｜ 计数器 counter ｜ 填充 padding ｜ 加密模式 mode of operation"),
-    ("b", "**完整性**：消息认证码 MAC ｜ 数字签名 digital signature ｜ 散列 hash ｜ 原像 preimage ｜ 二次原像 second preimage ｜ 碰撞 collision ｜ 生日界 birthday bound ｜ 带密钥的散列 keyed hash ｜ AEAD"),
-    ("b", "**模式**：模式泄露 pattern leak ｜ 错误传播 error propagation ｜ 自同步 self-synchronizing ｜ 填充谕示攻击 padding oracle ｜ 计数器重用 counter reuse ｜ 模式选择 mode selection"),
-    ("b", "**口令文件**：加盐 salted ｜ 盐 salt ｜ 预计算字典攻击 precomputed dictionary attack ｜ 剥离 strip ｜ 字典 dictionary ｜ 反馈 feedback ｜ 逐字符反馈 per-character feedback"),
-    ("b", "**公钥**：分解 factoring ｜ 离散对数 discrete logarithm (DLP) ｜ 模数 modulus ｜ 欧拉函数 φ(n) ｜ 陷门 trapdoor ｜ 单向函数 one-way function ｜ 平方剩余 quadratic residue"),
-    ("b", "**PKI**：证书 certificate ｜ 证书链 certificate chain ｜ 撤销 revocation ｜ 证书撤销列表 CRL ｜ 在线证书状态协议 OCSP ｜ 信任模型 trust model ｜ 根 CA root CA ｜ 密钥分配中心 KDC ｜ 密钥传输中心 KTC ｜ 信任锚 trust anchor"),
-    ("b", "**攻击**：窃听 eavesdropping ｜ 流量分析 traffic analysis ｜ 选择明文 chosen-plaintext ｜ 已知明文 known-plaintext ｜ 仅密文 cipher-text only ｜ 降级 downgrade ｜ 拒绝服务 DoS ｜ 放大 amplification ｜ 中继 relay ｜ 侧信道 side channel ｜ 回滚 rollback ｜ 中继攻击 relay attack"),
-    ("b", "**恶意代码**：病毒 virus ｜ 蠕虫 worm ｜ 细菌 bacteria ｜ 木马 trojan ｜ 后门 backdoor ｜ 逻辑炸弹 logic bomb ｜ rootkit ｜ 勒索软件 ransomware ｜ 间谍软件 spyware ｜ 钓鱼 phishing ｜ 肩窥 shoulder surfing"),
-    ("b", "**边界防护**：防火墙 firewall ｜ 包过滤 packet filter ｜ 状态化 stateful inspection ｜ 应用代理 application proxy ｜ 堡垒机 bastion host ｜ DMZ ｜ 虚拟专用网 VPN ｜ 拨号接入 dial-in ｜ TTL ｜ 扫描 port scan"),
-
-    ("bar", "数值与手算速查（计算题照抄格式）"),
-    ("b", "**生日界**：64b→2^32 ｜ 128b→2^64 ｜ 160b→2^80 ｜ 256b→2^128；原像 = 2^n；MAC tag t 位 → 2^(t/2)（与密钥长度无关）"),
-    ("b", "**密钥长度**：DES 56 ｜ 3DES 168 ｜ AES 128 ｜ RSA ≥ 1024（建议 2048）｜ ECC 256"),
-    ("b", "**攻击成本 @10^9 次/秒**：2^56 ≈ 20,000 小时 ｜ 2^64 ≈ 585,000 年 ｜ 2^80 ≈ 10^16 年；2^-32 ≈ 2.3×10^-10"),
-    ("b", "**RSA 范例（照抄这个格式）**：p=5,q=7 → n=35, φ=24; e=5 (gcd=1), d=5 (5×5=24+1); M=2 → C=2^5 mod 35=32; 验：32^5 mod 35=2 ✓"),
-    ("b", "**ElGamal 范例**：p=7, g=3, x=2 → y=2; M=4, r=3 → A=3³ mod 7=6, B=4×2³ mod 7=4; s=A^x=1; M=B·s⁻¹=4 ✓"),
-    ("b", "**DH 范例**：p=7, g=3, a=2 → g^a=2; b=3 → g^b=6; K=g^ab=2³ mod 7=1（双方一致）"),
-    ("b", "**GSM 概率**：SRES 32 bit → 2^-32；active 在线穷举 ~2^32 次；RAND 128 bit 防重放"),
-])
 
 # ============================== 渲染 ==============================
 def build_paras():
     out = []
     for kind, text in BLOCKS:
         if kind == "title":
-            out.append(p(runs(text, base_sz=19, base_color="FFFFFF", bold_all=False),
-                         shd=NAVY, line=230, before=0, after=30, keep_next=True))
+            out.append(p(runs(text, base_sz=19, base_color="FFFFFF"),
+                         shd=NAVY, line=220, before=0, after=30, keep_next=True))
         elif kind == "bar":
             out.append(p(runs(text, base_sz=16, base_color="FFFFFF"),
                          shd=NAVY, line=200, before=40, after=20, keep_next=True,
@@ -411,6 +387,9 @@ def build_paras():
                          bdr=bdr(YBRD, 4, 18), keep_next=True, keep_lines=True))
         elif kind == "h":
             out.append(p(runs(text, base_color=NAVY), line=170, before=25, after=10, keep_next=True))
+        elif kind == "qa":
+            out.append(p(runs("▸ " + text, base_color=BROWN, italic_all=True),
+                         line=LINE, before=20, after=0, keep_next=True, keep_lines=True))
         elif kind == "b":
             out.append(p(runs("\u00b7 " + text), line=LINE, left=115, hanging=115))
         elif kind == "plain":
@@ -450,7 +429,8 @@ STYLES = (
     "</w:rPr></w:rPrDefault>"
     "<w:pPrDefault><w:pPr>"
     '<w:spacing w:before="0" w:after="0" w:line="160" w:lineRule="exact"/>'
-    "</w:pPr></w:pPrDefault></w:docDefaults>"
+    "</w:pPr></w:pPrDefault>"
+    "</w:docDefaults>"
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
     "</w:styles>"
 )
@@ -485,7 +465,7 @@ CORE = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
     'xmlns:dc="http://purl.org/dc/elements/1.1/">'
-    "<dc:title>CS5285 \u671f\u672b\u8003\u573a\u901f\u67e5 v3</dc:title>"
+    "<dc:title>CS5285 \u671f\u672b\u8003\u573a\u901f\u67e5</dc:title>"
     "<dc:creator>ZhuangZhanquan 60209978</dc:creator>"
     "</cp:coreProperties>"
 )

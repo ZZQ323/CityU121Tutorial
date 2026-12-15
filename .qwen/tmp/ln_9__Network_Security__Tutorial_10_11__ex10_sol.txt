@@ -1,0 +1,159 @@
+CS4286 Exercise 10
+    Gerhard Hancke
+   Trojan Horses, Viruses, Bacteria, Worms and Logic Bomb
+
+Trojan Horses
+• A hidden code that performs a hidden function in addition to its stated function.
+   • e.g. Collect passwords of a user, collect web browsing information of a user
+Viruses
+• A program that can ‘infect’ other programs by modifying them.
+   • can cause geometric growth of infection
+Bacteria
+• A program that does not explicitly destroy any program or file. Its sole purpose
+  is to replicate themselves to create resource starvation – availability attack.
+Worms (network extension of viruses)
+• It makes use of network management mechanism, identifies a free machine on
+  the net, passes the worm program to other machines.
+Logic Bombs
+• Code embedded in a legitimate program that is set to ‘explode’ when certain
+  conditions are met
+• ‘Explosion’ = modify files, delete files, shut down the system, etc.
+
+                                                                                 2
+                                    Question 1
+a) In each of the following scenarios, identify the type of malicious program that a host is being
+attacked by.
+(1) A program replicates itself in a very fast pace and severely slows down the host.
+    Bacteria
+    •   A program that does not explicitly destroy any program or file. Its sole purpose is to replicate
+        themselves to create resource starvation – availability attack.
+(2) A program starts erasing data in a hard drive when the date becomes April 1st while the program
+does not infect any executable files.
+     Logic bomb
+     • Code embedded in a legitimate program that is set to ‘explode’ when certain conditions are met
+     • ‘Explosion’ = modify files, delete files, shut down the system, etc.
+(3) A program emails a copy of itself to a subset of email addresses obtained from an address book
+stored in the host and starts erasing data in a hard drive when the date becomes April 1st.
+      Worm
+     • It makes use of network management mechanism, identifies a free machine on the net, passes
+         the worm program to other machines.
+(4) A program monitors all HTTP GET messages sent out from the host and emails a copy of the
+messages to trapdoor@whatever.email.net.
+     Trojan Horse
+     • A hidden code that performs a hidden function in addition to its stated function.
+     • e.g. Collect passwords of a user, collect web browsing information of a user
+                    Question 2
+a) What is the difference between a virus and a worm?
+• A worm can spread over a network with goal to infect as
+   may hosts as possible.
+• A virus is looking to infect files (it also wants to move
+   around) but is looking for a suitable ``carrier’’ to travel
+   from one host to another (e.g., an email message, a USB
+   stick, etc.).
+                    Question 2
+b) Which kind of firewall could stop a virus from spreading?
+• Only an application proxy can detect a virus, because only
+   an application proxy looks at the application data of a
+   communication.
+
+c) What are common defenses against malware?
+• There are several good practices:
+   – use a firewall
+   – keep your operating system up-to-date with patches
+   – use an antivirus software
+   – treat all attachments in email messages from unknown
+     people as suspicious
+                    Question 2(d)
+d) Consider the following fragment in an authentication program.
+
+
+
+
+What type of malicious software is this?
+(1) Trapdoor / Backdoor. If the login username is "122t-h4ck0r", the
+    computer system allows the user to log onto the system regardless what
+    password the user enters, while all other users have to enter their
+    passwords correctly.
+(2) So, the system does require valid passwords for all users except the user
+    "122t-h4ck0r". Hence it is reasonable to conclude that this username is a
+    secret entry point for the ones who know this secret username to access
+    the system.
+                      Question 3
+ 3. TLS/SSL. Consider the protocols shown below (with K = h(S,R A,RB)):
+
+                  1. A → B : RA
+                  2. A ← B : CertB, RB
+                  3. A → B : {S}B,E(K, h(msgs || K))
+                  4. A ← B : h(msgs || K)
+                  5. A   B : Data encrypted under K
+(a) What would TLS look like if it was based on symmetric cryptography
+only? Would it be practical?
+
+• {S}B and key K based on long term symmetric key KAB.
+• K= h(KAB,RA,RB)
+• No. This would require every client to somehow share a symmetric key
+  with every server on the Internet….not practical
+                      Question 3
+ 3. TLS/SSL. Consider the protocols shown below (with K = h(S,R A,RB)):
+
+                  1. A → B : RA
+                  2. A ← B : CertB, RB
+                  3. A → B : {S}B,E(K, h(msgs || K))
+                  4. A ← B : h(msgs || K)
+                  5. A   B : Data encrypted under K
+(b) What is the purpose of the message E(K, h(msgs || K)) sent in step 3?
+
+• The message E(K, h(msgs || K)) sent in step 3 confirms that A actually
+  knows K (explicit key authentication).
+• Only Bob can decrypt {S}B and generate the correct h(msgs|| K), thus
+  Alice can still be certain she is talking to Bob.
+                          Question 3
+    3. TLS/SSL. Consider the protocols shown below (with K = h(S,R A,RB)):
+
+                      1. A → B : RA
+                      2. A ← B : CertB, RB
+                      3. A → B : {S}B,E(K, h(msgs || K))
+                      4. A ← B : h(msgs || K)
+                      5. A   B : Data encrypted under K
+(c) If we remove this part in step 3, i.e., if we changed step 3 to
+                              3. A → B : {S}B
+Would the protocol still be secure?
+
+•    Depends what we mean by ‘secure’…the protocol would still be secure from
+     authentication/key establishment viewpoint.
+•     It could be more vulnerable to denial-of-service attacks. If this message is
+     removed, an attacker can simply send a random number to Bob in step 3 and
+     then abandoning the connection, forcing Bob to keep it open until it times out,
+     wasting resources on Bob's side. If the attacker repeats this many times from
+     different sources until a limit is reached, Bob will stop accepting new
+     connections and the DoS attack is successful.
+Question 4
+                       Question 4
+(a) What are the reasons for including such cookies in the exchange?
+
+• These cookies can help identifying spoofed packets (i.e., packets
+  containing a fake sender address). This ties the messages to a specific
+  IP address of A and B.
+• If an attacker wants to initiate communication with the other party he
+  needs a cookie from the other party, valid for the IP address he is
+  using (so a cookie is something that says you can talk to me, but only
+  from this IP).
+• It stops an attacker from making many fake IP addresses and
+  initiating session with A/B.
+                       Question 4
+(b) The function of these cookies has to be effective before the
+exchange reaches step 5, otherwise B could be in trouble. Can you explain
+why?
+
+• As indicated in (a), the cookies help prevent spoofed exchanges, that
+  means if the cookies are correct, B assumes that A is a legitimate user
+  and that the exchange should go ahead. B has to be sure that this is
+  the case, because steps 5 and 6 involve actually calculating K which
+  requires an exponentiation (𝑔𝑎𝑏 mod 𝑝).
+
+• This is a quite expensive operation. If an attacker could generate
+  thousands of spoofed exchanges and B would need to do an
+  exponentiation for each exchange, the attacker could quickly exhaust
+  the computational resources of B, effectively launching a denial-of-
+  service attack.
+

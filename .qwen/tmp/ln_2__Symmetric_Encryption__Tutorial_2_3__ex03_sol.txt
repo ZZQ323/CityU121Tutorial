@@ -1,0 +1,182 @@
+CS5285
+Exercise 3
+
+
+
+
+             1
+               Question 1
+What are the advantage and disadvantage of
+ stream cipher vs. block cipher?
+                                Stream Ciphers
+
+      Secret Key           Keystream Generator
+
+                                       keystream
+      Plaintext
+                                                                Ciphertext
+
+
+
+•   Secret key length: 128 bits, 256 bits, etc.
+•   Maximum plaintext length: usually can be arbitrarily long.
+•   Security: Given a “long” segment of keystream (e.g. 240 bits), the secret key cannot be
+    derived AND the subsequent segment of the keystream cannot be deducted.
+
+
+
+
+    Symmetric Key Encryption                                                         3
+                             Block Ciphers
+             plaintext         Block       Ciphertext
+                               Cipher
+
+
+                              secret key
+
+
+
+• A block cipher takes a block of plaintext and a secret key, produces a block of
+  ciphertext.
+• The key is reused for different plaintext blocks
+• Typical block sizes: 64 bits, 128 bits, 192 bits, 256 bits
+• Key sizes: 56 bits (DES), 128/192/256 bits (AES)
+• Popular block ciphers: DES, 3DES, AES, Twofish, Serpent
+
+
+
+
+  Symmetric Key Encryption                                                  4
+                            Question 1
+Advantage and disadvantage of stream cipher vs. block cipher?
+• Stream Cipher
+   – Advantage :
+       • Said to be faster than block cipher (generate pseudo-random string, XOR).
+       • Keystream function does not need to be reversible…
+   – Disadvantage:
+       • Keystream cannot be reused, same plaintext/keystream always yields same
+         ciphertext (independent of previous plaintext).
+       • Additional integrity check required, otherwise simple to modify bits in message.
+• Block Cipher
+   – Advantage:
+       • If we use the right mode of operation ciphertext depends on prior plaintext
+         even if key remains the same (e.g. in CBC mode just change first block of
+         plaintext)
+   – Disadvantage:
+       • Needs to be reversible (PT> CT, CT>PT)
+       • Needs padding to block size
+Question 2
+           Bruteforce Attack | Exhaustive Key Search
+
+• An algorithm is secure when the easiest way of attacking it is
+  by bruteforce attack.
+   • i.e. check all possible key combinations one by one (could
+     be done in parallel)
+   • For a key of n bits, the total number of possible keys (or the
+     entire key space) is 2n.
+   • An average of half the combinations should be tried in order
+     to find the key, i.e. 2n-1.
+
+
+
+
+   Symmetric Key Encryption                                     7
+                      Question 2
+
+
+What is the key space?
+Key length 56+56= 112 bits, key space is 2112
+How much brute force attempts?
+Keyspace/2 = 2(112-1)=2111
+Question 3
+ AES (Advanced Encryption Standard)
+• Replacement of DES
+• Block size: 128 bits
+• Key length: 16, 24, or 32 bytes (128, 192,
+  or 256 bits) – independent of block size
+• 10 to 14 rounds (depends on key length)
+• Each round has 4 transformations (except
+  the last round)
+    –   ByteSub
+    –   ShiftRow
+    –   MixColumn
+    –   AddRoundKey
+
+
+
+
+  Symmetric Key Encryption                     10
+                                   DESX
+• DESX: three keys
+       C = K3  DES(K2 , M  K1)
+
+                 M                DES         C
+
+
+                             K1    K2     K3
+
+
+
+• If we made an AESX
+       C = K3  AES(K2 , M  K1)
+
+                  M               AES             C
+
+
+                              K1    K2     K3
+
+
+  Symmetric Key Encryption                              11
+                            Question 3
+
+
+•   What is total keyspace? First how many keys?
+•   Three keys K1, K2, K3, with key space being |K1|+|K2|+|K3|
+•   Size of K2?
+     – K2= AES keys size
+     – 192 bits
+•   Size of K1 and K3?
+     – |K1|=|K3|=|M|=?
+     – 128 bits
+•   Total keyspace = 2448 total (key length 448)
+                         Question 4
+Comment on security/efficiency of 2-key 3AES and AES-256
+• Keyspace? Brute force search?
+   – AES-256 has 256 bit key
+   – 3AES has 128+128= 256 bit key
+   – Same keyspace! Same complexity for key search.
+• Efficiency? How long to compute?
+   – AES-256 has 14 rounds
+   – How many for 3AES?
+      • 3x10=30
+   – Which is one has shorter (time) brute force key search?
+   – AES-256, less work to search as each attempt shorter
+Question 5
+ CBC Mode
+
+
+
+
+Cryptography – Part I
+15
+Cryptography – Part I               16
+
+
+
+                        CBC Error
+Question 5
+
+
+
+
+             17
+ The end!
+
+
+
+
+    ?
+Any questions…
+
+                 18
+

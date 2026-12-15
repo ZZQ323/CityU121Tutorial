@@ -1,0 +1,45 @@
+ CS5285                                                                             Autumn, 2026
+ Exercise 3
+
+
+Questions:
+
+  1. Block Cipher: What are the advantage and disadvantage of stream cipher vs. block cipher ?
+
+  2. 3DES: Consider 3DES:
+                                    C = DESK1 (DES−1
+                                                  K2 (DESK1 (M )))
+
+     where C, M are the ciphertext and plaintext, respectively, and K = (K 1 , K2 ) is the key. How
+     many keys on average do we have to try in a bruteforce attack?
+
+
+  3. DESX: Let AESX-192 be a block cipher which is similar to DESX but has the DES being
+     replaced by AES and the AES key size is 192 bits. Compute the total effective key length of
+     the AESX-192.
+
+
+  4. 3AES: Change 3DES to 3AES with two 128-bit keys; then compare 3AES and AES-256 (i.e.
+     the AES with 256-bit keys) in terms of security (resistance to brute force) and performance
+     (execution time).
+
+  5. CBC Mode: Consider a block cipher with CBC mode.
+
+              CBC Encryption                          CBC Decryption
+              C0 = E(K; IV ⊕ P0 )                     P0 = IV ⊕ D(K; C0 )
+              C1 = E(K; C0 ⊕ P 1)                     P1 = C0 ⊕ D(K; C1 )
+              C2 = E(K; C1 ⊕ P 2)                     P2 = C1 ⊕ D(K; C2 )
+              ...                                     ...
+
+      (a) During encryption, if one block of the plaintext input is different (two indentical mes-
+          sages, except for 1 bit), how many blocks of the corresponding ciphertext will be effected?
+     (b) During decryption, if one block of the ciphertext input is incorrect (an error occurs during
+         transmission), how many blocks of the corresponding plaintext will be effected?
+      (c) What happens if the receiver has an incorrect IV when decrypting blocks of ciphertext
+          in CBC mode?
+
+
+
+
+                                                 1
+

@@ -1,0 +1,76 @@
+ CS5285                                                                             Autumn, 2026
+ Exercise 10
+
+
+Questions:
+
+     1. Malware (1)
+        In each of the following scenarios, identify the type of malicious program that a host
+        is being attacked by.
+        (1) A program replicates itself in a very fast pace and severely slows down the host.
+        (2) A program starts erasing data in a hard drive when the date becomes April 1st while
+        the program does not infect any executable files.
+        (3) A program emails a copy of itself to a subset of email addresses obtained from
+        an address book stored in the host and starts erasing data in a hard drive when the
+        date becomes April 1st.
+        (4) A program monitors all HTTP GET messages sent out from the host and emails
+        a copy of the messages to trapdoor@whatever.email.net.
+
+     2. Malware (2)
+        (a) What is the difference between a virus and a worm?
+        (b) Which kind of firewall could stop malware from spreading?
+        (c) What are common defenses against malware?
+        (d) Consider the following fragment in an authentication program. What type of malicious
+           software is this?
+
+           username = read_username();
+           password = read_password();
+           if username is "122t-h4ck0r"
+           return ALLOW_LOGIN;
+           if usernmae and password are valid
+           return ALLOW_LOGIN
+           else return DENY_LOGIN
+
+    3. TLS/SSL Consider the protocols shown below (with K = h(S, RA, RB )):
+                          1.   A   →        B       :   RA
+                          2.   A   ←        B       :   CertB , RB
+                          3.   A   →        B       :   {S}B , E(K, h(msgs || K))
+                          4.   A   ←        B       :   h(msgs || K)
+                          5.   A   ↔        B       :   Data encrypted under K
+
+      (a) What would TLS look like if it was based on symmetric cryptography only? Would
+          it be practical?
+      (b) What is the purpose of the message E(K, h(msgs || K)) sent in step 3?
+      (c) If we remove this part in step 3, i.e., if we changed step 3 to
+                                       3.       A       →   B   :   {S}B
+        Would the protocol still be secure?
+
+
+                                                        1
+4. IKE (1) Imagine you have a key exchange protocol similar to main mode in IKE Phase 1,
+   but adding an additional piece of data (“cookies”, CA and CB ) to the message flow:
+
+                       1.   A   →    B    :   CP, CA
+                       2.   A   ←    B    :   CS, CA , CB
+                       3.   A   →    B    :   g a mod p, RA , CA , CB
+                       4.   A   ←    B    :   g b mod p, RB , CA , CB
+                       5.   A   →    B    :   E(K, “Alice” || proofA )
+                       6.   A   ←    B    :   E(K, “Bob” || proofB )
+                       7.   A   ↔    B    :   Data encrypted under K
+
+  The cookies are in the form
+
+                                Cx = h(Kx , IPpeer , timestamp)
+
+  where Kx is a secret key only known to the party creating the cookie and IPpeer is the IP
+  address of the peer (i.e., Alice would put Bob’s IP and vice versa).
+
+   (a) What are the reasons for including such cookies in the exchange?
+   (b) The function of these cookies has to be effective before the exchange reaches step 5,
+       otherwise B could be in trouble. Can you explain why?
+
+
+
+
+                                         2
+
