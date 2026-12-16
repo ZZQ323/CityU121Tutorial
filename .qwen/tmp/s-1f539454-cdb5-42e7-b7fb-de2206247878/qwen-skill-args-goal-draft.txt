@@ -1,1 +1,1 @@
-对比一下 cheatsheet @D:\Projects\one2oneTutorial\cityU\CS5285\cheatSheet\CS5285_期末考场速查_v3.docx  和 D:\Projects\one2oneTutorial\cityU\CS5285\QuestionTypes 里面的解析，还有D:\Projects\one2oneTutorial\cityU\CS5285\cheatSheet\对照 里面的其他人的cheatsheet，观察差距。
+最后给这个些试卷都写答案吧。 D:\Projects\one2oneTutorial\cityU\CS5285\final\tasks\，然后题目+分析+回答，分析多一点中文，回答就简练一点展示问题答案。

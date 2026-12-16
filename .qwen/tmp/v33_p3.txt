@@ -1,0 +1,73 @@
+G.GSM/WEP（0910Q9a-d/1314Q5c/1112Q5a/1011Q1b）                          ·SSLstripping（降级）：中间人把页面里的 https 链接改回 http，让用户明文登录 →
+▸ 「which parties know Ki」/「purpose of SRES」/「bit lengths」/「probability 防：HSTS（浏览器记住「此站只走 https」）
+an active adversary guesses SRES」/「WEP authentication algorithm」      · 不会就写：相关机制 + 服务名 + 假设；绝不空着（空 =0 分，部分给分）
+·Ki 只在 SIM 和 AuC；BS 只拿 triplet(RAND,XRES=A3(RAND,Ki),
+   Kc=A8(RAND,Ki))；空口 A5(Kc)；IMSI 一次性 →TMSI
+·SRES=32bit（回应，会被猜）/RAND=128bit（挑战，防重放）；猜中概率
+   2^−32；active 攻击者可反复交互 → 在线穷举约 2^32 次（不是 2^128 离线打
+   Ki）
+·SRES 的作用：证明 SIM 持有 Ki 而从不传输 Ki；active= 能发消息 + 看得到回应
+   （有反馈 → 在线）；passive= 只旁听（离线）
+·3G 修六条：双向认证 / 消息认证(IK)/ 密钥不复用 / 无三元组重放(SQN)/
+   AES(CK+IK 各 128b)/ 加密到 BSC；GSM+3G 共同目标 = 用户认证 + 空口保
+   密 + 身份匿名
+·WEP=RC4+ 静态 40 位手写密钥 +CRC-32（线性可伪造）+24 位 IV 明文；
+   2001 被破：IV 重复 → 同一密钥流，1st 明文字节恒为 0xAA
+·WEP 弱 IV（FMS）：特定 IV 取值下 RC4 输出前几字节与密钥首字节强相关 →
+   收集足够多「弱 IV」帧即可逐字节推出 40 位密钥（几分钟到几小时）；加上
+   CRC-32 线性可伪造 + 静态密钥不换 → 保密与完整性同时失效
+·WEP 共享密钥认证（0304Q）为何不安全：BS 发明文挑战 n，站回 n⊕k→ 窃
+   听一次即 k=response⊕n，之后可冒充
+·GSM 匿名（L9p49）：IMSI 只在首次识别用 → 之后 TMSI，TMSI 频繁更换且
+   加密发送 →notastrongformofanonymity,butsufficientformostuses；对
+   eavesdropper 基本成立，对 serviceprovider 不成立（它持 Kc；L9p48 提问，推
+   导）
+   IV 重用:KS=C′⊕M′; M″=C″⊕KS=C″⊕C′⊕M′
+   WPA=RC4+TKIP+动态128b+Michael ｜ WPA2=AES-CCMP+会话密钥+CBC-
+   MAC
+H.GSM 改互认证（1112Q5a，8 分设计题）
+▸ 「Consider the GSM security protocol … modify it so that the network is also
+authenticated to the mobile」
+   M→BS:R_M(128-bitnonce)
+   BS→M:h(Kc,R_M)(64-bit)
+   M 用自己的 Kc 验（Kc=A8(RAND,Ki)）
+· 原 GSM 两个前提让假基站成立：BS 从不被认证 + 加密可被要求关闭；本题改的
+   是第一条 → 挑战-响应互认证
+· 新参数必须标 bit 长度（R_M128bit、回应 64bit）；Kc=A8(RAND,Ki)，与 R_M
+   无关
+·3G 做法：把互认证 + 消息认证密钥 IK 一起进协议
+   GSM 改互认证(整段可抄):1.M→BS:IMSI|2.BS→AuC:IMSI|3.BS←AuC:
+   RAND,XRES,Kc
+   4.M←BS:RAND|5.M→BS:SRES,R_M(128-bitfreshnonce)
+   6.M←BS:SRES2=MAC(Kc,R_M)(64bit)
+   理由:M 用自己的 Kc=A8(RAND,Ki) 验 SRES2，只有掌握 Kc 的真网络才算得出
+   ⇒ 假基站无法应答 ⇒ 互认证；R_M 每会话新鲜 ⇒ 旧 (R_M,SRES2) 不可重放
+
+Q5· 安全工程（8 分）· 开放设计题
+骨架：what＝资产 + 威胁 ｜ why＝缺哪个安全服务 ｜ how＝机制 + 怎么建立 +
+怎么确认 + 残余风险。
+  服务 ← 威胁 ← 机制 ← 算法（答题顺序: 担心什么 → 保护目标 → 怎么实现
+  → 具体实现）
+  保密 confidentiality← 数据泄露 ← 加密 ←AES/RSA
+  完整性 integrity← 篡改 ←MAC 或数字签名 ←HMAC-SHA256/RSA 签名
+  不可否认 non-repudiation← 抵赖 ← 数字签名（起源 + 交付两方向；交付需
+  TTP/流程）←RSA/DSA+ 证书
+  可用性 availability←DoS← 冗余 / 限流 / 备份
+  实体认证 entityauthentication← 冒充 ← 认证协议（freshness+ 数据来源认证）
+  来源认证 dataoriginauthentication← 伪造 ←MAC 或签名
+  访问控制 accesscontrol← 非法访问 ← 访问控制矩阵 /ACL
+  英文骨架:Theassetsare…;thethreatsare…;therequiredsecurityservicesare…
+  (confidentiality,integrity,authentication,non-repudiation,availability);themechanismsare…,
+  establishedby…,andconfirmedby…;theresidualrisksare….
+· 可用与追责（工程题常漏）：限流、冗余、备份、恢复演练 →availability；保护日
+   志（时间、主体、请求号、批准与决策）→accountability；认证 = 核实身份，授
+   权 = 决定能否读写；共享密码削弱个人归属
+· 支付卡例：威胁 = 盗刷；服务 = 认证 + 完整性 + 不可否认；机制 = 卡私钥签名
+   + 证书（CA 签）+ 终端存银行 CA 公钥验签 + 密钥管理（银行侧共享对称密
+   钥，终端→银行）+ 通道 TLS
+· 「哪个方案更好」→ 先说缺哪个服务（多半是新鲜性：可记录可重放）→ 补法：
+   每次带 freshnonce/ 时间戳
+· 口令：存 hash 不存 encrypt，要加盐 + 慢函数
+· 密钥/口令放哪（讨论点）：HSM（硬件安全模块：防篡改、密钥不出模块、有备
+   份）或 securememory 优于数据库明文/可逆加密；口令只存 saltedslowhash
+

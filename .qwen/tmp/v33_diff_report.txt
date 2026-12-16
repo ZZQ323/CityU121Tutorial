@@ -1,0 +1,109 @@
+v3   : 356 paras, 25603 chars, 32006 bytes
+new  : 439 paras, 32650 chars, 40127 bytes
+new font sizes (half-pt): {'19': 1, '11': 1040, '16': 5}
+deleted=0 modified=1 added=83
+
+[MOD v3#0] CS5285 期末考场速查 · A4 横向一页正反 · 5.5pt 5 栏
+      - 7
+      + 5.5
+[ADD] · 「draw a diagram」→ 画带标签的框图：明文/密文从左到右，密钥从上进 [E_K]/[D_K] 框，⊕ 节点写清哪两路进来；可套的图：CBC/CFB/CTR（Q1-A）、Feistel/DES/AES 一轮（Q1-K）、CBC-MAC/HMAC（Q1-F）、数字信封（Q3-I）、IPSec 封装（Q4-…
+[ADD] ECB: C_i = E(K, P_i), P_i = D(K, C_i) ｜ CBC 加密: C_i = E(K, P_i ⊕ C_{i-1}), C_0 = IV（IV 明文随密文先发, 不需保密）
+[ADD] CBC 图: 加密 P_i ──►(⊕)──►[E_K]──► C_i ──┬──► 发出
+[ADD] C_{i-1} ──►(⊕) └──► 回送作下一块的 C_{i-1}（C_0 = IV）
+[ADD] 解密 C_i ──►[D_K]───►(⊕)──► P_i ← 解第 n 块只要 C_{n-1}, C_n, 1 次 D
+[ADD] C_{i-1} ────────►(⊕)
+[ADD] 五模式速查(加密式 ｜ 解密用 ｜ 要填充? ｜ 翻 C_j 一位 ｜ 丢一块):
+[ADD] ECB: C_i=E(K,P_i) | D | 要 | P_j 整块乱 | 只丢该块
+[ADD] CBC: C_i=E(K,P_i⊕C_{i-1}) | D | 要 | P_j 乱 + P_{j+1} 同位翻 | 丢 1 块 + 错 1 块后恢复
+[ADD] CFB: C_i=P_i⊕E(K,C_{i-1}) | E | 否 | P_j 同位翻 + P_{j+1} 乱 | 丢 1 块 + 错 1 块后恢复
+[ADD] OFB: C_i=P_i⊕S_i, S_i=E(K,S_{i-1}) | E | 否 | 只 P_j 同位翻 | 之后全错(失步)
+[ADD] CTR: C_i=P_i⊕E(K,IV+i) | E | 否 | 只 P_j 同位翻 | 之后全错(失步)
+[ADD] 并行/随机访问: CTR ✓ ｜ OFB 可预生成 ✓ ｜ CBC / CFB 加密串行 ✗
+[ADD] · 填充（PKCS#7）：ECB/CBC 不满一块要补——缺 k 字节就补 k 个值为 k 的字节（16 字节块、14 字节数据 → 02 02）；刚好对齐也要补一整块（16 个 0x10）→ 接收方才能无歧义去填充；CFB/OFB/CTR 是流式，不需要填充
+[ADD] CBC-MAC 图: m1 ─►[E_K]─►⊕◄─ m2 ─►[E_K]─►⊕◄─ m3 ─►[E_K]─► T (只输出 T；明文只进 ⊕，中间值不出)
+[ADD] HMAC 图: [ (K′⊕ipad) ‖ m ] ─►[H]─► 内层 h ─► [ (K′⊕opad) ‖ h ] ─►[H]─► tag
+[ADD] · CBC-MAC 变长伪造（只对定长消息安全）：已知 (m1‖m2, T_A) 与 (m3, T_B) → 造 M = m1‖m2‖(m3 ⊕ T_A)，tag = E_K(T_A ⊕ m3 ⊕ T_A) = E_K(m3) = T_B → 不知 K 也得到合法对；修：固定长度 / CMAC（最后一块换子密钥）
+[ADD] · HMAC 构造：HMAC(K,m) = H((K′⊕opad) ‖ H((K′⊕ipad) ‖ m))，K′ = K 补零到分组长度，ipad = 0x36 重复、opad = 0x5c 重复；外层再哈希一次把长度锁住 → 挡 length extension
+[ADD] · length extension：MD 型哈希（MD5/SHA-1/SHA-256）的输出 = 内部状态 → 知道 H(secret‖m) 与 secret 长度，就能续算 H(secret‖m‖pad‖append) 而不知道 secret ⇒ MAC 不能写成 H(K‖m)（也不能只 H(m‖K)）→ 用 HM…
+[ADD] · 分组密码直接拼不成哈希：① E_K 有逆 D_K → 不单向（要加 feedforward：输出再 ⊕ 回输入）② 没把消息长度编进去 → 可被续算
+[ADD] · 口令熵（等概率可重复，N = A^L）：熵 = L·log₂A bit → 8 位数字 ≈ 26.6 bit、62^8 ≈ 47.6 bit；变长 m~L 位 → Σ A^i；人选口令有规律 → 实际熵远低于均匀上限
+[ADD] Feistel 一轮: L_{i-1} ───────────────────►(⊕)────► R_i
+[ADD] R_{i-1} ──┬──►[ f(R_{i-1}, K_i) ]────►(⊕)
+[ADD] └──────────────────────────────► L_i (解密 = 同结构、子密钥倒序；f 不必可逆)
+[ADD] DES 一轮: R_{i-1} ─►[E 扩展 32→48]─►⊕◄─ K_i(48) ─►[8 个 S 盒, 6→4 bit]─►[P 置换]─►⊕◄─ L_{i-1} ─► R_i
+[ADD] 整体: 64 bit ─►[IP]─► 16 轮 ─►[32 位交换]─►[IP⁻¹]─► 64 bit； 密钥: 64 ─►[PC-1]─► 56 ─►(循环左移 + PC-2)×16 ─► K_1…K_16
+[ADD] S 盒 = 唯一非线性部件（DES 的安全性所在）
+[ADD] · 3DES EDE：C = E_K3(D_K2(E_K1(P)))（加-解-加 ⇒ K1=K2=K3 时退化成单 DES，兼容旧设备）；2-key 版 K3 = K1 → 112 位独立密钥位
+[ADD] AES 一轮(128 位): 状态 = 4×4 字节矩阵(按列填) 初始 AddRoundKey → 9×[SubBytes→ShiftRows→MixColumns→AddRoundKey] → 末轮 [SubBytes→ShiftRows→AddRoundKey]
+[ADD] SubBytes: 每字节过 S 盒(唯一非线性 = 混淆) ｜ ShiftRows: 第 r 行左移 r 字节 ｜ MixColumns: 每列乘固定矩阵(GF(2^8) 乘 = 扩散) ｜ AddRoundKey: ⊕ 轮密钥
+[ADD] 两轮后 1 位变化扩散到全部 16 字节(雪崩)；轮密钥由 key schedule 从 128/192/256 位主密钥导出；AES 是 SPN 不是 Feistel（没有「一半不变」）
+[ADD] · 混淆 confusion = 密钥↔密文关系复杂（S 盒代换，非线性）｜扩散 diffusion = 明文↔密文关系复杂（置换/移位，1 位变 → 约半数位变）；攻击模型：唯密文 COA / 已知明文 KPA（拿到若干 (M, C) 对）/ 选择明文 CPA（能造任意 M 的 C）
+[ADD] · Kerckhoffs 原则：算法公开、安全只取决于密钥（security through obscurity ≠ 安全）；古典：移位密钥空间 = 字母表大小（含 0 位移；26 字母 → 26，0809Q1a 给 36 字符表 → 36）、单表代换 26! ≈ 2^88 仍被频率分析破 → 密钥空间大 ≠ 安全（保…
+[ADD] · 流密码：C_i = P_i ⊕ KS_i（KS 伪随机，由 K + IV 生成）；三要求：密钥流伪随机 / 同一密钥流绝不重用（重用 → C′⊕C″ = M′⊕M″）/ 密钥够长；流 vs 块：不需填充、1 bit 错只翻 1 bit，但一失步后面全错、无完整性
+[ADD] · OTP：K 真随机、与 M 等长、只用一次 → perfect secrecy（任何 P′ 都配得出一把 K′ = C⊕P′ ⇒ 密文不泄露信息）；不实用 = 密钥分发 + 一次性
+[ADD] φ(p)=p−1; φ(p^e)=p^(e−1)(p−1); φ(pq)=(p−1)(q−1) 例 φ(1210)=φ(2)·φ(5)·φ(11²)=1·4·110=440
+[ADD] 费马: a^(p−1)≡1 (mod p), p∤a → 化指数: a^191 ≡ a^(191 mod 46)=a^7 (mod 47) 欧拉: a^φ(n)≡1 (mod n), gcd(a,n)=1
+[ADD] · 平方-乘计数（Ex4）：指数二进制 b 位、含 w 个 1 → (b−1) 次平方 + (w−1) 次乘法；255 = 11111111₂ → 7 + 7 = 14 次，257 = 100000001₂ → 8 + 1 = 9 次
+[ADD] · RSA 正确性：ed = 1 + t·φ(n) → M^(ed) = M·(M^φ)^t ≡ M (mod p) 且 (mod q)（费马小定理；p | M 时两边同为 0）→ 中国剩余定理合并到 mod n；代表元 0 ≤ M < n：一个 RSA 块装 ⌊log₂ n⌋ 位（n = 77 → 任意 6 位串装得…
+[ADD] · 验生成元：对 p−1 的每个素因子 q 检查 g^((p−1)/q) mod p ≠ 1（全满足 ⇒ 阶 = p−1）；ElGamal 随机化（r 随机）→ 同一 M 两次密文不同 = 语义安全 semantic security（课件口径），但只给保密、不给来源认证
+[ADD] · textbook RSA 是确定性的（同 M 同 C）且乘法同态 (M₁·M₂)^e = M₁^e·M₂^e → 实际必须加随机化填充（OAEP）；ElGamal 天生随机
+[ADD] · 哈希性质五条：任意长输入 / 定长输出 / 易算 / 单向（抗原像）/ 抗第二原像 / 抗碰撞；蕴含链：抗碰撞 ⇒ 抗第二原像 ⇒ 单向（破碰撞 ≠ 能破单向）；Merkle–Damgård 迭代：h_0 = IV，h_i = f(h_{i−1}, M_i)，末轮吃长度/填充 → H(M) = h_t（见 Q1-F…
+[ADD] · 加密 + MAC 三种顺序：Encrypt-then-MAC（最稳：先验 tag 再解密，对 padding oracle 免疫）｜ MAC-then-Encrypt（SSL 记录层的做法：tag 随密文一起加密，先解密再验 → 处理填充时尚未认证 = padding oracle 的根源）｜ MAC-and-En…
+[ADD] · 签名 + 加密：常见先签后加密 {[M]_A}_B（签名只给接收者看）；只加密不签 → 发送者可抵赖；只签不加密 → 签名公开会泄露 M
+[ADD] · 实体认证两条件（最后一课原话）：① 消息只有声明者能生成（= 数据来源认证）② 新鲜性；nonce 必须由验证方生成——A 自己产的 nonce 只能证明「有人现在在算」，不构成对 A 的新鲜性证明（2023 期中 Q6 口径）
+[ADD] STS 带签名的 DH (ex07Q3): 1. A→B: g^a
+[ADD] 2. B→A: g^b, { [g^a‖g^b]_Bob }_K K = g^ab
+[ADD] 3. A→B: { [g^a‖g^b]_Alice }_K
+[ADD] · STS：签名同时绑两个 DH 值 → 防 MITM；签名被 K 加密 → 窃听者看不到身份（可匿名）；双方都用 K 加密过 ⇒ 显式密钥确认
+[ADD] 密钥数量图(n=4): 两两共享 A──B 6 把 = n(n−1)/2, 每人自存 3 把
+[ADD] │╳│
+[ADD] C──D
+[ADD] 在线 KDC: A B C D 各与 KDC 1 把 → 共 4 把 = n；会话钥用时向 KDC 现要（见 Q3-I 五消息）
+[ADD] · CA 五职责：① 签发前核验实体身份（或由 RA 担保）② 生成或核验用户密钥对 ③ 保证自身密钥对质量 ④ 对自己私钥保密 ⑤ 签发前确认用户持有对应私钥（possession proof）
+[ADD] · 信任传递两形态：链式/层级（根 CA → 中间 CA → 用户，证书链一路验到根）｜网状 mesh（各 CA 互签 = cross-certification，不用重发证书）；OCSP 另一缺点：CA 知道谁在查哪张证书（隐私）
+[ADD] · IKE cookie（先验证后工作，防 DoS）：服务器不存状态，先向源地址回 C = h(K_S, IP_peer, t)（K_S 只有服务器知道）→ 客户端下一条消息原样带回 → 核对通过、确认该地址真能收发后才做 DH 与分配状态 → 伪造源地址的 flood 烧不到 CPU；身份认证仍由后面受保护的消息完成
+[ADD] · SSL 为什么用证书不用预共享密钥：面向任意陌生网站，不可能给每个「客户端-站点」对预置 K_AB（n(n−1)/2 不可扩展）；客户端只需预置 CA 公钥 → 验陌生站点证书 + 看它签名/解开 {S}_B 证明持私钥
+[ADD] · SSL vs IPSec 位置：SSL/TLS 在传输层之上（应用要调用 SSL 库：http vs https，对应用不透明）｜ IPSec 在网络层（对应用透明，无需改程序）
+[ADD] 时间戳 KDC 代转票据 (ex07Q4, 推导): 1. A→T: A, B, T_A
+[ADD] 2. T→A: {T_T‖K‖B}_KAT, 票据 U = {T_T‖K‖A}_KBT
+[ADD] 3. A→B: U, {A‖T_A}_K 4. B→A: {T_A}_K
+[ADD] T 选 K ⇒ control = T；U 由 A 代转；各步核对对端名 + 时间戳窗口 + 日志；B 收到 {A‖T_A}_K ⇒ A 持 K 且在线; A 收到 {T_A}_K ⇒ B 持 K
+[ADD] 数字信封 hybrid: 发送方 随机 K → C = E_K(M), 信封 = {K}_B, 签名 = [h(M)]_A → 发 C‖信封‖签名
+[ADD] 接收方 私钥开信封得 K → D_K(C) 得 M → 用 PK_A 验签
+[ADD] 为什么要混合: 对称快但 n(n−1)/2 把钥匙难分发；公钥好分发但慢 → 只用公钥包 K（K 比 M 短得多）
+[ADD] · ESP padding 两目的：把载荷补到块长整数倍 + 掩盖真实载荷长度（弱流量保密）；transport 比 tunnel 省带宽（不加新 IP 头）
+[ADD] · DoS 防御：防火墙 + IDS、流量监控与阈值告警、速率限制、CDN/清洗中心、冗余备份；核心概念 = 资源放大（攻击者便宜、受害者贵）
+[ADD] · 病毒/蠕虫四阶段：休眠 → 传播 → 触发 → 执行；防御：防火墙、及时打补丁、防毒软件、陌生附件一律当可疑
+[ADD] · 钓鱼定义：冒充可信实体（邮件引到假网站）诱取信息或诱导动作 = 社会工程；变种：常规（广撒网）/ 鱼叉 spear（针对个人或组织，高度定制）/ 鲸钓 whaling（高管）/ 克隆（复制受害者收过的真邮件、换链接或附件）
+[ADD] · 第四型：个人防火墙 = 只保护单机或家庭小网，可用包过滤/状态化/代理任一实现
+[ADD] · WEP 弱 IV（FMS）：特定 IV 取值下 RC4 输出前几字节与密钥首字节强相关 → 收集足够多「弱 IV」帧即可逐字节推出 40 位密钥（几分钟到几小时）；加上 CRC-32 线性可伪造 + 静态密钥不换 → 保密与完整性同时失效
+[ADD] 服务 ← 威胁 ← 机制 ← 算法（答题顺序: 担心什么 → 保护目标 → 怎么实现 → 具体实现）
+[ADD] 保密 confidentiality ← 数据泄露 ← 加密 ← AES / RSA
+[ADD] 完整性 integrity ← 篡改 ← MAC 或数字签名 ← HMAC-SHA256 / RSA 签名
+[ADD] 不可否认 non-repudiation ← 抵赖 ← 数字签名（起源 + 交付两方向；交付需 TTP/流程）← RSA/DSA + 证书
+[ADD] 可用性 availability ← DoS ← 冗余 / 限流 / 备份
+[ADD] 实体认证 entity authentication ← 冒充 ← 认证协议（freshness + 数据来源认证）
+[ADD] 来源认证 data origin authentication ← 伪造 ← MAC 或签名
+[ADD] 访问控制 access control ← 非法访问 ← 访问控制矩阵 / ACL
+[ADD] 英文骨架: The assets are …; the threats are …; the required security services are … (confidentiality, integrity, authentication, non-repudiation, availability); the…
+[ADD] · 可用与追责（工程题常漏）：限流、冗余、备份、恢复演练 → availability；保护日志（时间、主体、请求号、批准与决策）→ accountability；认证 = 核实身份，授权 = 决定能否读写；共享密码削弱个人归属
+[ADD] · 密钥/口令放哪（讨论点）：HSM（硬件安全模块：防篡改、密钥不出模块、有备份）或 secure memory 优于数据库明文/可逆加密；口令只存 salted slow hash
+[ADD] · SSL stripping（降级）：中间人把页面里的 https 链接改回 http，让用户明文登录 → 防：HSTS（浏览器记住「此站只走 https」）
+
+== MUST needles in new ==
+1 ElGamal fix  OK
+2 CFB/OFB      OK
+2 CFB/OFB      OK
+3 DESX         OK
+4 ext-Euclid   OK
+5 freshness    OK
+6 two-party    OK
+7 0809 MAC     OK
+8 OTP          OK
+9 lost block   OK
+10 sign size   OK
+11 n(n-1)/2    OK
+12 CTR not MAC OK
+13 3DES eff    OK
+14 TLS1.3      OK
+14 TLS1.3      OK
