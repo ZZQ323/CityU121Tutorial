@@ -1,0 +1,696 @@
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第 01 讲 · Course Introduction（课程导论与教学安排）
+学习目标
+
+学完本章应能理解：这门课覆盖哪些内容、成绩怎么构成、每周围绕什么节奏展开，以及五条预期学习
+成果（Intended Learning Outcome, ILO）各自要求你做到什么。
+学完本章应能做到：对照 ILO 与考核权重安排复习重点；分清哪些是必交且计分的作业、哪些只是练
+习；知道什么时候该找哪一位老师。
+本章在整门课中的位置与前后衔接：本章是整门课的起点，只交代课程框架与规则，不含技术内容。第
+02 讲起进入信息安全的基本概念与术语。
+
+材料来源
+文件名
+
+Lecture 1-Introduction
+- HK - Slides.pdf
+
+中英术语与翻译
+
+类 对应小节
+型
+
+课 第 1–11 页 授课团队、教材与平台、每周教学节奏、团队协作学习形
+AI 使用规定、课程目标
+件 （1.1–1.8） 式、考核构成、学术诚信与生成式
+与五条预期学习成果、暂定周次安排
+
+英文简
+称
+
+英文全称
+
+TBL
+
+Team-Based Learning
+
+ILO
+
+Canvas
+
+GenAI
+
+Intended Learning
+Outcome
+—
+Generative Artificial
+Intelligence
+
+一段话总结
+
+主要内容
+
+中文全称
+
+含义
+
+团队协作学
+习
+预期学习成
+果
+Canvas 教学
+平台
+生成式人工
+智能
+
+课前看视频、课上先个人后小组作答、再
+完成动手任务的教学形式
+课程结束时你应当具备的能力，本课共五
+条
+城大使用的在线课程平台，课件、题集、
+公告都从这里发布
+可辅助完成题集，但期中考与期末考禁用
+
+首次
+出现
+1.4
+
+1.7
+
+1.2
+
+1.6
+
+本章不涉及任何技术内容，讲的是「这门课怎么上、怎么考」。你需要记住的关键信息只有三类：第一，所有材
+料、公告和题集都通过 Canvas 发布，公告另外会发到城大邮箱，不看就会漏掉作业截止时间；第二，成绩由
+40% 平时分（两次题集各 10%、期中考 20%）加 60% 期末考构成，期末考另有 30% 的最低分要求，达不到就
+是不及格，与平时分高低无关；第三，课件用 CILO 编号标注每讲的落点，其中 CILO1–CILO5 就是五条预期学
+习成果，第 02 讲对应 CILO1–3，第 04、05 讲对应 CILO2 与 CILO5。把这份编号表当成复习时的检查表，就能
+确认自己有没有漏掉某个被考核的能力点。
+1 / 10
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+1.1 Course Title and Teaching Team
+
+（课程名称与授课团队）
+
+CS5285 Introduction to Cybersecurity Prof. Gerhard Hancke CS Department City University of Hong Kong
+
+（授课团队）
+
+Teaching Team
+
+Instructors:
+Prof. Gerhard HANCKE
+Email: gp.hancke@cityu.edu.hk
+Officially: Office hours (Friday 10:00-11:00)
+Unofficially: Just arrange time with me…
+Prof. Zhenliang LU
+Email: zhenliang.lu@cityu.edu.hk
+Officially: Office hours (Friday 11:00-12:00)
+
+本课有两位授课老师，答疑时间错开排在同一段区间的前后各一小时：Hancke 教授是周五 10:00–11:00，Lu
+教授是周五 11:00–12:00。课件特别注明「非正式渠道：直接和我约时间即可」，意思是答疑时间只是一个兜底
+安排，实际约见可以自己协商——遇到问题不要等到下一周课上再问。==
+==课程代码 CS5285 是硕士层次的模块，第 1.7 节会说明它不要求先修安全背景。==
+==
+
+应用场景
+
+把这两个邮箱存进通讯录，是所有后续工作的前提。这门课有两类信息只走邮件和 Canvas：一类是题集截
+止时间的变更，另一类是 TBL 课次需要提前看的视频通知。错过前者会直接丢分（第 1.5 节说明晚交得零分），
+错过后者会导致课上小测无法作答。==
+==
+
+（教学材料）
+
+1.2 Teaching Materials
+Weekly lecture slides
+
+Will be on Canvas few days before class.
+After lecture will also put slides with additional comments
+Textbook:
+William Stallings, Cryptography and Network Security – Principles and Practices (any edition 3 –
+8)
+Additional reading and reference – core work in slides.
+You have to check Canvas!
+Announcements (these go to CityU email)!
+Problem sets, tutorial solutions, etc.
+
+材料分三层，重要程度不同：==
+层级 内容
+主讲 每周课件（课前数天上传到 Canvas；课后会换成带
+材料 补充注释的版本）
+《Cryptography and Network Security –
+教材 Stallings
+Principles and Practices》第 3–8 版任一版本
+
+==
+
+2 / 10
+
+用法
+复习时以「课后带注释版」为准，课前版
+可能缺讲课时口头补充的内容
+课件已注明「核心内容都在课件里」，教材
+只作补充阅读与查阅，不需要按章节通读
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+层级 内容
+用法
+发布 Canvas 公告、题集、习题课解答
+公告同时发到城大邮箱；题集与习题课解
+渠道
+答只在 Canvas 上
+==这里有一个容易吃亏的细节：课件分两个版本上传。
+「课前版」在课前几天放出来供预习，「课后带注释版」
+上完课才替换上去。如果你只下载了课前版，就会漏掉老师课上补进去的解释和提示。复习阶段请确认手上的
+是课后版。==
+==教材版本允许 3–8 版任选，说明课程不依赖某一版的页码或习题编号。因此本讲义不标注教材页码，你也不
+需要为找某个具体小节去比对版本。==
+
+参数与取值
+项目
+
+取值
+
+说明
+
+教材
+
+Stallings, Cryptography and Network Security – Principles and
+
+书名与作者固定
+
+可用版次
+
+第 3、4、5、6、7、8 版
+
+Practices
+
+任选其一，内容差异不影响
+本课
+
+课件上传时 上课前数天
+间
+课件更新 课后追加注释版
+
+课前版
+复习以该版为准
+
+（每周教学节奏）
+
+1.3 Weekly Teaching Pattern
+
+Lecture (2 hours) 15:00-16:50 (YEUNG LT2), 19:00-20:50 (BOC 4057)
+Traditional Lecture
+Discussion on set reading/case studies
+Tutorial (1 hour) 17:00-17:50 (YEUNG LT2), 21:00-21:50 (BOC 4057)
+We can do set problems or applied exercises
+Weekly question sheet or hands-on activity
+Do not need to submit your answers (not graded)
+Discussion
+Time if you would like to discuss with me
+Discussion on solutions starts approximately 16:30/16:40
+'Homework'
+Short extra reading, usually on real-world events/systems with one or two questions.
+Optional exercises…if you submit you get the answer
+Recording of Lecture and Tutorial session will be made available.
+
+每周三个环节的用途可以这样区分：==
+环节
+时长 教室与时段
+2小
+YEUNG LT2 15:00–16:50；BOC
+Lecture（讲课）
+时 4057 19:00–20:50
+
+==
+
+3 / 10
+
+用途
+传统讲授 + 对指定阅读与案例的讨论
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+环节
+
+时长 教室与时段
+用途
+1小
+YEUNG LT2 17:00–17:50；BOC
+讲题或动手练习；每周一张题纸或一个
+Tutorial（习题课）
+时 4057 21:00–21:50
+实践活动
+Homework（课后
+短篇补充阅读，通常针对真实事件或真
+不定
+—
+阅读）
+实系统，附一两个问题
+==习题课是整门课里最容易被浪费的一小时，因为它「不用交、不计分」
+。但它恰恰是唯一能让你在考之前暴
+露自己理解错误的地方——每周题纸的题目风格（第 03 讲会看到完整例子）就是期末题的风格。答案通常从
+16:30 或 16:40 开始讲，也就是讲课后半段；两场次（下午班与晚班）分别按各自时间表执行。==
+==「课后阅读」是可选的，但有个交换条件：交了就给你答案。这类阅读针对的是真实世界的事件和系统，第
+03 讲里那道关于数据泄露的讨论题就属于这一类。==
+==讲课与习题课都会录像并发布，所以缺课不等于漏内容；但录像不能替代你在习题课上当场做题的过程。
+==
+
+工作流程
+==
+
+一次完整的每周循环大致是：==
+课前: 看 Canvas
+上的课前版课件
+
+讲课 2 小时: 听
+讲 + 讨论指定阅
+读
+
+1.4 Team Based Learning
+
+习题课 1 小时:
+自己先做题
+
+起: 听老师
+讲解答
+
+16:30
+
+课后: 看带注释
+版课件补齐笔记
+
+可选: 交课后阅
+读题换答案
+
+（团队协作学习）
+
+This course is experimenting with TBL class format
+We will try some classes/tutorials in TBL format
+What is TBL class?
+You watch the lecture video beforehand
+You do a short quiz at start of lesson
+You form a small group (~3-4 students)
+You do the same quiz as a group
+You work on a group assignment (practical, hands-on problem)
+Selected groups explain their solution to class
+Benefit
+Learn from classmates
+Get to do hands-on exercise instead of listening to me
+
+团队协作学习) 是本课在试验的教学形式，只用在部分课次和习题课上，不是每
+周都做。一节课的流程固定为六步：==
+==Team-Based Learning (TBL,
+
+4 / 10
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+步骤 做什么
+1
+课前自己看讲课录像
+2
+上课开始时做一份小测（个人作答）
+3
+分成 3–4 人的小组
+4
+同一份小测再以小组为单位作答一次
+5
+完成一个小组任务，题目偏动手和实操
+6
+被抽到的小组向全班讲解自己的解法
+==第 2 步和第 4 步用的是同一份题，这是 TBL 的关键设计：先让你独立判断，再让小组讨论。如果你个人答
+错了，小组讨论时会立刻知道自己错在哪；如果你个人答对了但说不出理由，小组讨论会逼你把理由讲清楚。
+==
+
+课件给出的收益很直白——从同学身上学，以及动手做而不是一直听讲。落到执行上，这意味着 TBL 课次不
+能空手来：没有提前看录像，第 2 步的小测就无从下手，后面的小组讨论你只能旁观。==
+==
+
+应用场景
+
+课次的实际准备成本与普通课次不同：普通课次你带耳朵来即可，TBL 课次需要你在课前完整看完录
+像，并准备好被要求口头解释答案。课件把「讲解解法」列进流程，说明表达能力和判断能力都会被用到。==
+==TBL
+
+（考核构成）
+
+1.5 Assessment
+
+40% course work:
+2 take home problem sets (10% each)
+Due in week 7 and week R (11 October, 29 Nov)
+Late submissions get zero mark
+1 midterm-quiz (20%)
+Midterm-quiz in week 8 (23 October, 18:00-19:00)
+60% final examination
+Must achieve minimum 30% mark in final examination
+
+成绩结构可以拆成两张表来看。先看权重：==
+组成部分 项目
+占比 时间
+平时分 40% 题集 1（带回家完成） 10% 第 7 周截止（10 月 11 日）
+平时分 40% 题集 2（带回家完成） 10% 第 R 周截止（11 月 29 日）
+平时分 40% 期中考（quiz）
+20%
+第 8 周（10 月 23 日 18:00–19:00）
+期末 60% 期末考
+60%
+待定；另需达到 30% 的最低分
+==再看两条容易忽略的规则：==
+==晚交得零分，不是扣分。题集带回家做，时间长，但没有补交窗口。==
+==
+
+5 / 10
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+期末考必须拿到至少 30%。这是一条独立的门槛：即使平时分满分 40 分全部拿到，只要期末考不到
+30%，整门课仍不及格。这条规则决定了复习重心——期末考的复习投入不能因为平时分高就减少。==
+==期中考占 20%，权重等于两份题集之和，且是唯一在监考条件下进行的平时考核。课件的安排也印证了这一
+点：第 8 周整周只有期中考、没有新内容（见 1.8 的周次表）。==
+==
+
+参数与取值
+
+项目
+取值
+平时分总权重 40%
+单份题集权重 10%
+期中考权重 20%
+期末考权重 60%
+期末考最低分 30%
+题集晚交处理 记零分
+
+依据
+课件
+课件
+课件
+课件
+课件，未说明是卷面分还是折算分
+课件原文「Late submissions get zero mark」
+
+（学术诚信与生成式人工智能使用规定）
+
+1.6 Plagiarism and GenAI
+
+Plagiarism not tolerated! Do not copy any source without proper citation/referencing.
+GenAI
+Can use for Problem Sets
+Suggest not to solve any numerical/logic problems (use to check you answer)
+Cannot use for mid-term and exam
+
+这一段是可用工具清单，不是道德说教，规则本身很清楚：==
+场合
+能否使用 GenAI 补充说明
+题集（带回家） 可以
+建议不要让它替你解数值题或逻辑题，只用来核对你的答案
+期中考
+不可以
+—
+期末考
+不可以
+—
+==「用 GenAI 核对答案」和「用 GenAI 出答案」是两件事。课件之所以特别提醒不要让它直接解数值题，是
+因为这类题的正确答案看起来同样可信，一旦你直接抄下来，就把「自己会不会」这个判断信号抹掉了——而
+期末考时没有任何工具可用。==
+==抄袭的判定不限于直接复制。课件写的是「任何来源，未经恰当引用」
+，因此从网页、教材或他人作业中取
+用内容时，标注出处是必要条件。==
+==
+
+（课程目标与预期学习
+
+1.7 Course Overview: Intended Learning Outcomes
+
+成果）
+
+6 / 10
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+（理解课程定位）
+
+Understand the goal of the course
+
+This is a core (and optional) MSc module
+This course does not require a background in security
+Lots of different student backgrounds here
+This serves as an introductory course on information security
+Mostly studying foundation cryptography and security protocols
+The real-world relevance of basic principles are illustrated using e-commerce examples
+You could choose to study more in depth
+CS6290 - Privacy Enhancing Technology
+CS5293 - Topics on Information Security
+So course satisfaction is also your responsibility!
+If you know everything come talk to me
+We can do more – extra reading or personal discussion
+If you think it is all too much talk to me
+Unfortunately we cannot do less – but I can help you more
+Any problem with course– talk to/email me! I am friendly!
+
+课程定位有三点需要记住。第一，它不要求安全方面的先修知识，班里的同学背景差异很大，所以内容从最
+基础的概念讲起——这也是为什么第 02 讲会用整整一讲讲定义和术语。第二，主体内容是基础密码学与安全协
+议，不是渗透测试或安全运维。第三，所有基本原理都配电子商务场景来说明真实用途，第 03 讲的习题全部是
+这一类场景题。==
+==想往深走，课件列了两门后续课程：CS6290 隐私增强技术和 CS5293 信息安全专题。这两门课不在这门课
+的考核范围内，只是给你一个继续学习的方向。==
+==课件罕见地把「课程满意度也是你的责任」写进幻灯片，并给了两条具体路径：觉得太简单就直接找老师加
+阅读或单独讨论，觉得太难也直接找老师。后半句写得很实在——「内容不能减，但我可以多帮你」，说明调整
+空间在辅导强度上，不在教学要求上。==
+==
+
+（预期学习成果）
+
+Intended Learning Outcomes
+
+Upon completion of the course, students should be able to:
+1. Identify, explain and apply fundamental cybersecurity services and mechanisms.
+2. Demonstrate knowledge of the factors that impact upon the security of systems, and explain different
+organizational security requirements.
+3. Apply formulated strategies to assess security of systems and apply appropriate mechanisms to meet
+security requirements.
+4. Describe relevant regulations, legal and technical issues governing online transactions and data privacy
+protection for eCommerce.
+5. Design and analyze security protocols to protect systems and data.
+
+五条预期学习成果（Intended Learning Outcome, ILO）是整门课的骨架，课件在每一讲开头都会标注「本
+讲对应 CILO 几」，CILO 就是课程预期学习成果（Course Intended Learning Outcome）的缩写，编号与本表一
+一对应。翻译过来是：==
+==
+
+7 / 10
+
+01-Course-Introduction-
+
+编号
+
+课件扩展讲解.md
+
+2026-09-18
+
+要求（原文）
+
+中文含义
+Identify, explain and apply fundamental cybersecurity services
+能识别、解释并运用基本的安全
+CILO1
+and mechanisms.
+服务与安全机制
+Demonstrate knowledge of the factors that impact upon the
+能说出影响系统安全的各类因
+CILO2 security of systems, and explain different organizational
+素，并解释不同组织对安全的不
+security requirements.
+同要求
+能按既定方法评估系统安全性，
+Apply formulated strategies to assess security of systems and
+CILO3
+并选用合适的机制来满足安全要
+apply appropriate mechanisms to meet security requirements.
+求
+Describe relevant regulations, legal and technical issues
+能说明电子商务中与在线交易、
+CILO4 governing online transactions and data privacy protection for
+数据隐私保护相关的法规、法律
+eCommerce.
+与技术问题
+Design and analyze security protocols to protect systems and
+能设计并分析用于保护系统和数
+CILO5
+data.
+据的安全协议
+==五条要求按能力层次递进：CILO1 是识别与运用单个机制，CILO3 是评估与选型，CILO5 是设计与分析协
+议。前三条的落点在第 02 讲（课件明确写 CILO1、CILO2、CILO3），对称加密两讲落在 CILO2 和 CILO5。==
+==CILO4 涉及法规与数据隐私，位于课程后半段（第 11–13 讲的计算机与网络安全部分）
+，本次可用材料未覆
+盖，不在本讲义范围内。==
+
+（暂定周次安排）
+
+1.8 Tentative Course Overview
+
+Week 1: Admin and Basic Security Terminology
+Week 2: Symmetric encryption
+Week 3: Symmetric encryption
+Week 4: Mid Autumn Festival (No class))
+Week 5: Number Theory/Asymmetric Encryption
+Week 6: Integrity
+Week 7: Authentication (Problem Set 1)
+Week 8: Mid-Term Quiz
+Week 9: Key Management
+Week 10: Key Management
+Week 11: Computer Security
+Week 12: Network Security
+Week 13: Network Security
+Week R: Revision (Problem Set 2)
+
+周次表把整门课的内容顺序定下来了，也标出了两次题集的位置。整理成表并补上对应关系：==
+周次
+主题
+本讲义对应章节 备注
+第 1 周 课程事务与基本安全术语 第 01、02 讲
+本讲义覆盖
+第 2 周 对称加密
+第 03、04 讲
+本讲义覆盖（含第 1 周习题课）
+
+==
+
+8 / 10
+
+01-Course-Introduction-
+
+课件扩展讲解.md
+
+2026-09-18
+
+周次
+主题
+本讲义对应章节 备注
+第 3 周 对称加密（续）
+04、05 讲延伸部分 本次材料未纳入（week3/ex02.pdf）
+第 4 周 中秋节，停课
+—
+无课
+第 5 周 数论 / 非对称加密
+未覆盖
+本次材料未包含
+第 6 周 完整性
+未覆盖
+本次材料未包含
+第 7 周 认证
+未覆盖
+题集 1 截止
+第 8 周 期中考
+未覆盖
+期中考（10 月 23 日 18:00–19:00）
+第 9 周 密钥管理
+未覆盖
+—
+第 10 周 密钥管理（续）
+未覆盖
+—
+第 11 周 计算机安全
+未覆盖
+CILO4 主要落点
+第 12 周 网络安全
+未覆盖
+—
+第 13 周 网络安全（续）
+未覆盖
+—
+第 R 周 复习
+未覆盖
+题集 2 截止
+==这是「暂定」安排，课件自己标注了 tentative，实际可能微调。但它有两个用处：一是明确第 4 周因中秋节
+停课，所以对称加密实际占第 2、3 两周；二是把两次题集分别放在第 7 周和第 R 周，与题集内容所依赖的知
+识点对应——题集 1 在第 7 周截止，此时刚讲完完整性与认证。==
+==对称加密占两周，是整门课里单个主题占用时间最长的。本讲义把它拆成第 04、05 两讲，分别覆盖古典密
+码与流密码、分组密码与工作模式。==
+
+本章小结
+
+核心结论：成绩 = 40% 平时分（题集 1 各 10%、题集 2 各 10%、期中考 20%）+ 60% 期末考；期末考
+另设 30% 最低分门槛。所有材料走 Canvas，公告另发城大邮箱。
+关键概念 / 公式：CILO1–CILO5 是课程骨架，每讲开头都会标注覆盖哪几条；第 02 讲覆盖 CILO1、
+CILO2、CILO3，对称加密两讲覆盖 CILO2、CILO5。
+常见误区：
+把「题集晚交扣分」当成常识——本课是直接记零分，没有补交窗口。
+因为平时分拿得高就放松期末复习——30% 最低分是独立门槛，与平时分无关。
+只下载课前版课件——课后带注释版才包含课上补充的解释。
+
+考点提示
+
+推断考点：本讲内容（教学安排、考核规则）不属于技术知识点，直接出题的可能性很低。
+推断依据：课件把第 1 周主题列为「Admin and Basic Security Terminology」，讲授内容全部为课程事
+务；五条 ILO 描述的是能力而非知识点，课件也未将其列为可考查材料。真正进入考点的是同一份课件
+第 12 页起的部分，即本讲义第 02 讲。
+间接影响：CILO 编号本身就是考纲线索。课件在每讲开头用 CILO 标注落点，说明考试范围会按 CILO 划
+分，复习时可用 CILO1–CILO5 逐条自检。
+9 / 10
+
+01-Course-Introduction-
+
+自测题
+题1
+
+题2
+
+课件扩展讲解.md
+
+2026-09-18
+
+考查能力：识别
+题目：如果两次题集都拿满分、期中考也拿满分，但期末考只考了 25%，最终结果是什么？
+参考答案：不及格。平时分 40% 全部拿到，但课件规定期末考必须达到至少 30%，25% 未达门槛。
+错因分析：典型错法是按加权总分计算——40 + 60×0.25 = 55 分，以为及格。这类错误源于把「最低分
+要求」当成加分项或加权项处理，实际上它是一条独立的通过条件。
+考查能力：说明
+题目：本课第 2 周与第 3 周都安排对称加密，为什么需要两周？
+参考答案：对称加密的内容包含古典替换密码及其破解（频率分析）、多表替换密码（维吉尼亚、
+Enigma）
+、一次性密码本、流密码与 RC4，以及分组密码（DES、3DES、AES）与五种工作模式。前半部
+分解决「保密性怎么实现」，后半部分解决「同样的密码算法在不同使用方式下安全性差多少」，两块都
+要展开。课件也把对称加密列为 CILO2 与 CILO5 的落点，其中 CILO5 要求能设计并分析协议，需要在工
+作模式层面深入。
+错因分析：容易误答成「因为内容难所以讲得慢」。真正的原因是课程把对称加密拆成「算法本身」和
+「使用方式」两个层次，后者在工程上出错更多，需要单独成块讲授。
+
+10 / 10
+
+

@@ -1,0 +1,3899 @@
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第 05 讲 · Symmetric-Key Encryption II: Block Ciphers,
+AES and Modes of Operation（对称密钥加密（下）
+：分
+组密码、AES 与工作模式）
+学习目标
+
+学完本章应能理解：分组密码与流密码在结构上的差别；DES 的 Feistel 结构为什么能让加解密共用同一
+套硬件；「混淆、扩散、完备」这三条性质各自在防什么；密钥长度如何决定暴力破解的代价；AES 为什
+么放弃了 Feistel 结构、它在有限域上做算术是为了什么；以及工作模式为什么比算法本身更容易出问
+题。
+学完本章应能做到：算出一个分组密码在给定算力下的破解时间；手算 GF(2^8) 上的加法与乘法，并完
+成一次 MixColumn 的计算；按密钥长度确定 AES 的轮数与轮密钥编号；写出 ECB、CBC、CTR、CFB 四
+种模式的公式并说明各自的适用场景；判断一段密文在某个模式下出错会影响到哪几块明文；用四条标
+准快速判断一个不熟悉的密码实现是否值得信任。
+本章在整门课中的位置与前后衔接：第 04 讲讲的是「算法本身怎么被攻破」，本章讲的是「现行算法长
+什么样」和「同一个算法怎么用才不出事」。本章末节（Mifare Classic 与依赖隐藏的安全）回到第 02 讲
+的 Kerckhoffs 原则，形成一个完整闭环。下一周的内容转向数论与非对称加密。
+
+材料来源
+文件名
+
+Lecture 2- SymmetricKey-Encryption - HK Slides.pdf
+Lecture 2- SymmetricKey-Encryption - HK Slides.pdf
+Lecture 2- SymmetricKey-Encryption - HK Slides.pdf
+Lecture 2- SymmetricKey-Encryption - HK Slides.pdf
+
+类 对应小节
+型
+课 第 57–70 页
+件 （5.1–5.11）
+
+主要内容
+对称密码体制分类、分组密码参数、DES 与 Feistel
+结构、分组密码应具备的三条性质、DES 的安全性、
+暴力破解代价、三重 DES 与 DESX
+
+课 第 71–88 页 AES 的四步变换、S 盒、行移位、列混合、有限域算
+件 （5.12–5.23） 术、轮密钥加、密钥扩展、密钥空间
+ECB 的剪切粘贴攻击与图像泄露、
+课 第 89–105 页 多分块与填充、
+的链接与初始化向量、好模式的标准、传输错误
+件 （5.24–5.32） CBC
+与错误传播、CTR 与 CFB
+
+课 第 106–112 页 实用密码判断四步法、Mifare Classic 被逆向的过
+件 （5.33–5.35） 程、依赖隐藏的安全为何失败
+
+中英术语与翻译
+
+1 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+英文简 英文全称
+称
+DES
+
+Data Encryption
+Standard
+
+3DES
+
+Triple DES
+
+DESX
+
+DES with key whitening
+
+AES
+
+SPN
+
+Advanced Encryption
+Standard
+Substitution-Permutation
+Network
+
+GF
+
+Galois Field
+
+RC
+
+Round Constant
+
+IV
+
+Initialization Vector
+
+ECB
+
+Electronic Codebook
+
+CBC
+
+Cipher Block Chaining
+
+CTR
+
+Counter Mode
+
+CFB
+
+Cipher Feedback
+
+RFID
+
+Radio Frequency
+Identification
+
+一段话总结
+
+2026-09-18
+
+中文全称
+
+含义
+
+位分组、56 位密钥、16 轮的 Feistel
+数据加密标准 64
+型分组密码
+三重 DES
+用两个或三个密钥做三次 DES 运算
+在 DES 前后各加一次密钥异或的强化方
+DESX
+案
+位分组、可选 128/192/256 位密
+高级加密标准 128
+钥、10–14 轮的分组密码
+替换-置换网 每一轮都不分区地作用在整个数据块上
+络
+的结构
+伽罗瓦域（有 可做加减乘除且不离开集合的元素集
+限域）
+合，AES 用 GF(2^8)
+AES 密钥扩展中用于打破循环对称性的
+轮常数
+常量
+初始化向量 工作模式中用于启动链接的随机值，随
+机但不必保密
+电子密码本模 各分块独立加密的最直接模式
+式
+密码分组链接 把前一块密文与当前明文块异或后再加
+模式
+密的模式
+计数器模式 用递增计数器生成密钥流的模式
+密码反馈模式 用前一块密文生成密钥流的模式
+Mifare Classic 等非接触式卡片所用的技
+射频识别
+术
+
+首次出
+现
+5.3
+5.10
+5.10
+
+5.11
+
+5.12
+
+5.12
+
+5.22
+
+5.27
+
+5.26
+
+5.27
+5.30
+5.31
+5.34
+
+本讲要解决两个问题。第一个是算法层面：一个分组密码应该长什么样。DES 给出的答案是 Feistel 结构——每
+一轮只处理数据块的一半，另一半原样保留到下一轮，这样加密和解密可以共用同一套硬件。它用混淆、扩
+散、完备三条性质来对抗分析式攻击，而这三条性质最终都归结为两件事：让密钥和明文的每一位都影响到密
+文的每一位。DES 的问题只有一个——密钥太短，56 位在今天不到一天就能穷举完，所以有了 3DES，再有了
+AES。AES 的答案是替换-置换网络：每一轮都不分区地作用在整个数据块上，四步变换（字节替换、行移位、
+列混合、轮密钥加）分别负责引入非线性、跨列扩散、跨行扩散和引入密钥，其中列混合要在有限域 GF(2^8)
+上做算术，原因是在那里做除法不会落到集合之外。第二个问题是使用方式：同一个分组密码，怎么把它用在
+长度任意的真实数据上。这看似是打包问题，实际是安全性的真正短板所在——ECB 模式下相同的明文块产生
+相同的密文块，一张加密后的图片仍然能看出轮廓，句子还能被重排成另一个意思；CBC 用链接和初始化向量
+解决了这个问题，代价是一个密文块出错会影响两块明文；CTR 和 CFB 把分组密码当流密码用，前者适合随机
+读写、错误不扩散，后者天然自同步但会让下一块整块出错。本讲最后用 Mifare Classic 做收尾：一个密钥只有
+48 位的流密码，因为算法保密而被认为安全，最后被研究者从芯片版图里逆向出来。它和 DES 的密钥太短、
+2 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+的模式选错一样，都是同一类问题的不同表现——安全性来自公开分析过的设计与足够长的密钥，不来自
+任何形式的隐藏。
+ECB
+
+5.1 Symmetric Key Cryptosystems
+
+（对称密钥密码体制的分类）
+
+当前的对称密钥密码体制有很多，可以分为两类：流密码与分组密码。
+Cryptosystems
+
+密码体制
+
+Symmetric Key
+Cryptosystems
+
+Public Key
+Cryptosystems
+
+对称密钥密码体
+制
+Stream Ciphers
+
+流密码
+
+公钥密码体制
+
+Block Ciphers
+
+分组密码
+
+这一页是全讲的目录页，也确定了本课的分类框架：对称密码分两支，上一讲讲完的是流密码（RC4），本讲
+讲分组密码。公钥密码体制是另一个大分支，在第 5 周之后讲。==
+==两条支线的根本差别在于处理的单位：流密码逐位（或逐字节）处理，分组密码一次处理固定长度的一块。
+这个差别会一路贯穿到后面的工作模式，并最终决定它们在错误传播和随机访问上的不同表现。==
+==
+
+（分组密码）
+
+5.2 Block Ciphers
+
+A block cipher takes a block of plaintext and a secret key, produces a block of ciphertext.
+The key is reused for different plaintext blocks
+Typical block sizes: 64 bits, 128 bits, 192 bits, 256 bits
+Key sizes: 56 bits (DES), 128/192/256 bits (AES)
+Popular block ciphers: DES, 3DES, AES, Twofish, Serpent
+
+3 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+plaintext
+n
+
+明文（ 位）
+Block Cipher
+
+分组密码
+
+Ciphertext
+n
+
+密文（ 位）
+
+secret key
+
+密钥（k 位）
+分组密码的定义里有一句话需要划出来：密钥在不同分块之间重复使用。这与一次性密码本「一段密钥只用
+一次」的要求直接冲突，也是所有后续麻烦的来源——正因为密钥被复用，相同明文块必然产生相同密文块，
+于是工作模式的设计（第 5.26 节起）就成了必须解决的问题。==
+参数
+典型取值
+说明
+分组长度 block size 64 位、128 位、192 位、256 位
+一次处理的数据量
+密钥长度
+56 位（DES）
+；128/192/256 位（AES） 决定暴力破解代价
+常用算法
+DES、3DES、AES、Twofish、Serpent
+课件列出的现行算法
+==注意分组长度与密钥长度是两个独立的参数。DES 的分组是 64 位、密钥是 56 位；AES 的分组固定 128
+位，而密钥可以是 128、192 或 256 位中的任意一种。这两个参数不要混记——分组长度影响的是处理方式和
+错误传播范围，密钥长度影响的是抗暴力破解能力。==
+==密钥比分组短（DES 的 56 < 64）在历史上并不罕见，但这是一个不利的组合：密钥空间越小，穷举越容
+易。第 5.8 节会给出具体数字。==
+==
+
+（数据加密标准）
+
+5.3 DES: Data Encryption Standard
+
+64-bit Plaintext Block → 16 rounds → 64-bit Ciphertext Block
+
+，产生轮密钥 Ki
+
+56-bit Secret Key
+
+Ciphertext obtained from plaintext by iterating a round function (i.e. cryptographic operations)
+Input to round function consists of a round key Ki and the output of the previous round
+The DES round function is also known as Feistel Transformation
+
+的结构可以概括成一句话：把 64 位明文经过 16 轮相同的变换变成 64 位密文，每轮用一把从 56 位主
+密钥派生出来的轮密钥。==
+参数
+取值
+说明
+分组长度 64 位
+输入与输出都是 64 位
+轮数
+16
+每轮执行相同的轮函数
+主密钥长度 56 位
+注意不是 64 位
+==DES
+
+4 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+参数
+取值
+说明
+轮密钥
+Ki，每轮一把
+由主密钥通过密钥扩展算法派生
+轮函数名 Feistel Transformation Feistel 变换，是 DES 的核心
+==「轮函数的输入是上一轮的输出与当前轮密钥」这句话定义了整类「迭代型分组密码」的运作方式：把同一
+个变换重复多次，每次换一把密钥。这样做的好处是设计工作量小（只需设计好一个轮函数），安全性则靠轮数
+累积——单轮的变换很弱，16 轮叠加后攻击者无法从输出反推输入。==
+5.4 Feistel Structure
+Feistel
+
+结构的加密流程：
+
+（Feistel 结构）
+
+5 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+plaintext
+
+拆分为左右两半
+L0 与 R0
+L0
+
+R0
+
+（输入 R0 与
+Key K）
+
+⊕
+
+f
+
+R1 = L0
+f(R0,
+K)
+
+⊕
+
+⊕
+
+R2 = L1
+f(R1,
+K)
+
+（输入 R1 与
+Key K）
+
+f
+
+L1 = R0
+
+⊕
+L2 = R1
+
+每一轮的两条公式（原课件的文字说明为分步编号形式）：
+L1 = R0
+R1 = L0 ⊕ f(R0, K)
+==Feistel
+
+结构是 DES 的核心设计，理解它只需要抓住两条公式：==
+
+6 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+公式
+
+中文含义
+L1 = R0
+左半部分直接取右半部分的原值，不做任何运算
+R1 = L0 ⊕ f(R0, K) 右半部分由「左半部分」与「轮函数对右半部分和密钥的计算结果」异或得到
+==这个结构最巧妙的地方在于：右半部分的变化依赖左半部分，但左半部分本身在每一轮只是「搬过来」
+。这
+意味着整个变换是可逆的，而且逆变换的形式与正变换完全相同——只要把左右两半交换、并按相反顺序使用
+轮密钥即可。所以 DES 的加密和解密可以共用同一套硬件电路，解密时只需要把轮密钥倒过来用。==
+==另一条重要的推论是：轮函数 f 不需要可逆。因为 f 的输出只参与一次异或，而异或的逆运算就是异或本
+身，所以 f 可以是任意复杂的、甚至不可逆的函数。这给了设计者很大的自由——可以把 f 设计得非常「混
+乱」，不必担心它能不能解回来。第 5.5 节的 S 盒就是一个不可逆的例子（它是多对一的压缩映射）。==
+
+应用场景
+
+结构在工程上的价值主要体现在硬件成本上。加解密共用一套电路，意味着同一块芯片既能加密也能
+解密，不需要两倍的逻辑面积。这在智能卡、嵌入式安全模块这类面积和功耗都受限的场合是决定性的优势。
+AES 放弃了这一结构（5.12 节）
+，代价就是加解密需要各自实现一套逆向变换。==
+==Feistel
+
+概念辨析
+概念
+
+结构 vs 替
+换-置换网络
+Feistel
+
+轮函数 f 可逆性
+
+核心区别
+常见混淆点
+Feistel 每轮只变换数据块的一半；
+把 DES 和 AES 的轮结构当成同一种。DES 用
+SPN 每轮变换整个数据块
+Feistel，AES 用 SPN
+Feistel 中 f 不必可逆；SPN 中每一
+以为设计分组密码时所有构件都必须可逆。
+步都必须可逆
+Feistel 的异或结构免除了这个要求
+
+5.5 One Round of DES
+
+（DES 的一轮）
+
+单轮 DES 的数据流（左侧为数据处理路径，右侧为密钥扩展路径）：
+阶段 数据宽度
+操作
+输入 Li-1（32 位）、Ri-1（32 位） —
+1
+Ri-1（32 位）
+expand（扩展置换）→ 48 位
+2
+48 位
+与轮密钥 Ki（48 位）异或
+3
+48 位
+S-boxes（S 盒替换）→ 压缩到 32 位
+4
+32 位
+P box（P 盒置换）→ 32 位
+5
+32 位
+与 Li-1（32 位）异或
+6
+32 位
+输出为 Ri
+7
+32 位
+Li = Ri-1（直接取用）
+密钥扩展路径：
+7 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+阶段 数据宽度 操作
+输入 56 位主密钥 拆成两个 28 位的一半
+1
+28 + 28
+各自 shift（循环左移）
+2
+28 + 28
+compress（压缩置换）→ 48 位
+3
+48 位
+输出为轮密钥 Ki
+==这一页是 DES 一轮的完整数据流。把它和上一节的 Feistel 公式对上，就能看清 f 的内部结构：f 作用于 Ri1，先扩展（32→48）
+，再与轮密钥异或，然后过 S 盒压缩（48→32），最后过 P 盒置换（32→32）。完成 f 之
+后，结果与 Li-1 异或，得到 Ri。==
+==数据宽度的变化是理解这一页的关键，可以按「32 → 48 → 32 → 32」来记。扩展的目的正是把 32 位撑到
+48 位，好与 48 位的轮密钥对齐做异或。异或完再由 S 盒压回 32 位——S 盒做的是压缩映射，输入 48 位、输
+出 32 位，因此必然是多对一的，不可逆。这正是上一节说的「Feistel 结构允许 f 不可逆」的具体体现。==
+==右侧的密钥扩展路径也值得注意：56 位被拆成两个 28 位，各自循环左移，再压缩成 48 位。两个 28 位半
+段各自独立移位（不是整体移位）是 DES 设计的一个特点，它使得轮密钥之间的变化不均匀，从而避免了各轮
+密钥之间的简单关联。==
+
+参数与取值
+
+参数
+取值 说明
+数据块半长 32 位 Li、Ri 各 32 位，合计 64 位
+扩展后长度 48 位 与轮密钥长度一致
+S 盒输出
+32 位 从 48 位压缩
+轮密钥长度 48 位 由 56 位主密钥压缩而来
+
+（好的分组密码算法应具
+
+5.6 Properties of Good Block Cipher Algorithms
+
+备的性质）
+
+Confusion
+
+（混淆）
+
+A small change in the key should be able to change 50% of the ciphertext
+An attacker using a bruteforce attack shouldn't receive any signs that he is getting closer to the
+correct key
+
+（扩散）
+
+Diffusion
+
+A small change in the plaintext should cause 50% of the ciphertext to change
+Hide any statistical relation between the plaintext and the ciphertext
+
+（完备）
+
+Completion
+
+Each bit of the ciphertext depends on each bit of the key
+The attacker won't be able to find valid parts of the key using divide and conquer methods
+==
+
+这三条性质是评估任何分组密码的基本框架，也是本讲后续分析的理论依据。==
+8 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+性 英文
+触发变化 期望的输出变化
+目的
+质
+的输入
+混 Confusion 密钥改变 密文约 50% 的位改变 让攻击者无法从密文推测密钥，看不出「离
+淆
+一点点
+正确密钥还有多远」
+扩 Diffusion 明文改变 密文约 50% 的位改变 抹掉明文与密文之间的统计关系，使第 04
+散
+一点点
+讲的频率分析彻底失效
+完 Completion —
+密文的每一位都依赖密 防止攻击者把密钥拆成几段分别破解
+备
+钥的每一位
+==「50%」这个数字不是随便定的。如果一个输入位翻转会导致输出平均一半的位翻转，那么任何局部改动都
+会让输出看起来与原值完全无关，攻击者无法通过「输出变得像不像」来判断自己是否接近正确答案。这在暴
+力破解中的意义是：搜索空间中不存在「梯度」，只能盲试。==
+==混淆与扩散的触发源不同，这是最常被混淆的一点：混淆针对密钥的变化，扩散针对明文的变化。两者都用
+「50%」作为衡量标准，但一个测的是密钥敏感性，一个测的是明文敏感性。AES 的字节替换和列混合主要贡
+献混淆与扩散，行移位则负责把扩散效果从列内扩展到整块（第 5.17 节）。==
+==完备性质针对的是「分而治之」这类攻击。如果密文的某些位只依赖密钥的某些位（例如只依赖密钥的高
+28 位）
+，攻击者就可以先把它单独破解出来，把搜索空间从 2^56 降到 2^28，再逐个击破。DES 的密钥扩展让
+56 位密钥在每一轮中都被打散并压缩成 48 位，使每个轮密钥都依赖于主密钥的全部位，从而满足完备性。==
+
+概念辨析
+概念
+混淆 vs
+扩散
+扩散 vs
+完备
+
+核心区别
+混淆由密钥变化触发，扩散由明
+文变化触发
+扩散衡量明文到密文的影响，完
+备衡量密钥到密文的影响
+
+5.7 Security of DES
+
+常见混淆点
+把两者都当成「雪崩效应」。雪崩效应描述的是输出对输入
+的敏感性，混淆和扩散分别指定了敏感性的对象
+认为满足了扩散就不需要完备。两者保护的是不同的攻击路
+径
+
+（DES 的安全性）
+
+Security of DES depends solely on the internals of f
+More than thirty years of intense analysis has revealed no "back door"
+The most effective general attack today against DES is still the exhaustive key search (a.k.a. bruteforce
+attack)
+Differential cryptanalysis can break DES is less time but requires 2^47 chosen plaintext/ciphertext
+blocks
+DES was originally designed to be resistant to this attack even though the attack method was not
+yet publicly known
+==
+
+这一页给出 DES 安全性的四条结论，每条都值得单独记：==
+
+9 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+结论
+
+具体内容
+意义
+因为 Feistel 的其余部分（拆分、交换、 设计的难点集中在 S
+安全性完全取决于 f 的内部结构
+异或）都是公开且固定的
+盒与 P 盒上
+说明它没有故意的弱
+三十多年密集分析未发现后门
+DES 经过长期公开检验
+点
+DES 的强度瓶颈在密
+最有效的通用攻击仍是穷举密钥搜索 分析式攻击都没能显著优于暴力破解
+钥长度
+差分密码分析可用更少时间攻破，但需 曾被用于评估 DES 的抗性
+理论更优但实际条件
+2^47 组选择明文/密文对
+难以满足
+==第三行的措辞需要注意，它说的是「最有效的通用攻击仍是穷举」
+。这并不表示 DES 无法被分析式攻击攻
+破，而是说那些攻破方式的代价更高——看第四行：差分密码分析可以在更短时间内攻破 DES，但需要 2^47
+组选择明文/密文对。==
+==2^47 组选择明文的含义是：攻击者需要说服系统对约 1.4×10¹⁴ 组自己指定的明文加密。在实验条件下这可
+以做到（选一次明文很快），但在真实攻击场景中，攻击者通常拿不到这样的条件——他只能被动截获通信，无
+法指定对方加密什么。所以差分密码分析虽然理论上更优，实际威胁反而小于穷举密钥搜索。这个「理论代价
+vs 实际可行性」的差别在做题时经常被忽略。==
+==最后一行是 DES 历史上最值得记住的一件事：DES 在设计时就对差分密码分析有抗性，而当时这个方法还
+没有公开发表。这说明设计者对这类攻击的原理有过考虑（差分密码分析在 1990 年前后才被公开），也从侧面
+支持了「三十多年未发现后门」这条结论。==
+
+应用场景
+
+「攻击的理论代价」与「攻击的实际可行性」是两个不同的评估维度。评估一个方案时不能只看理论复杂
+度：如果攻击需要攻击者具备某种能力（如选择明文、物理接触设备、控制网络中间节点），而这个能力在目标
+场景中根本得不到，那么这个攻击的优先级就应当下调。反之，如果攻击只需要被动截获公开通信，那它的优
+先级就很高。==
+==
+
+（暴力破解与穷举密钥
+
+5.8 Brute-force Attack and Exhaustive Key Search
+
+搜索）
+
+An algorithm is secure when the easiest way of attacking it is by bruteforce attack.
+i.e. check all possible key combinations one by one (could be done in parallel)
+For a key of n bits, the total number of possible keys (or the entire key space) is 2^n.
+An average of half the combinations should be tried in order to find the key, i.e. 2^(n-1).
+Nowadays the minimum recommended key size is 128 bits to make it impossible for a bruteforce
+attack.
+
+针对 DES 的暴力破解
+
+（已知明文攻击）：Given a plaintext x and corresponding ciphertext y, every
+
+Known-Plaintext Attack
+
+possible key would be tested until a key K is found such that E(K, x) = y
+Note: there may be more than one such key K.
+Total number of keys = 2^56 ≈ 7.2×10^16 keys
+10 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+Assume at the speed of 10^6 encryptions per second, it would need more than 1000 years to break
+DES.
+Two cryptographers, Diffie and Hellman, postulated in 1977 that a DES cracking machine with 10^6
+processors, each could test 10^6 keys per second, could be built for about US$20M.
+This machine can break DES in about 10 hours.
+
+这一页给出了评估任何分组密码强度的标准计算流程。==
+计算项
+公式 / 取值 说明
+密钥空间总大小
+2^n
+n 为密钥位数
+平均需要尝试的次数 2^(n-1) 平均试到一半就能找到
+最低推荐密钥长度 128 位
+课件给出的现行标准
+==关于平均次数 2^(n-1)，课件的表述是「平均应当尝试一半的组合」
+。若密钥在空间中均匀分布，最坏情况
+要试遍全部 2^n 个，平均情况试到一半即 2^n / 2 = 2^(n-1) 个就能命中。第 04 讲算简单替换的耗时用的
+是全部 4,263 年，按平均口径应为约 2,130 年，两者是同一量级的两种口径。==
+==
+
+已知明文攻击的具体流程
+
+课件的攻击设定是攻击者手上有一对已知的明文 x 与密文 y。攻击过程：逐个尝试每一个可能的密钥 K，直到
+找到一个 K 满足 E(K, x) = y。
+==这里有一条容易忽略的注释：可能存在不止一个满足条件的密钥。原因是分组密码把 64 位的明文映射到 64
+位的密文，而密钥空间是 2^56。从整个映射空间看，平均每个密文值对应 2^56 / 2^64 = 2^(-8) 个密钥，看
+起来是唯一的；但对某一对特定的 (x, y)，满足条件的密钥的期望个数正好是 1，因此出现 0 个或 2 个以上的概
+率并不小。实际处理办法是用第二对已知明文/密文来排除错误候选。==
+DES
+
+的破解代价
+
+假设条件
+所需时间
+单机，10^6 次加密/秒
+超过 1000 年
+Diffie 与 Hellman 1977 年的设想：10^6 个处理器，每个 10^6 次/秒，造价约 2000 万美元 约 10 小时
+==这两个数字的对比很有意义。单机破解需要一千年以上，看起来 DES 很安全；但只要把算力并行化到
+10^12 次/秒（10^6 × 10^6）
+，时间就降到 10 小时，成本约 2000 万美元。对国家安全机构或大型犯罪组织而
+言，这个成本完全可以接受。==
+==需要强调：这是 1977 年的估算，也就是 DES 刚成为标准的时候。当时提出的方案在几十年后才成为现实可
+负担的工程，这说明密钥长度的安全性是有时效的——它取决于当时的算力水平。这也是为什么课件要给出
+「最低推荐 128 位」这条现行标准：128 位密钥空间的穷举代价（2^127 次运算）远高于任何可预见的算力增
+长。==
+
+参数与取值
+参数
+DES
+
+密钥空间
+
+取值
+
+依据
+56 位密钥
+
+2^56 ≈ 7.2×10^16
+11 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+参数
+取值
+单机破解时间
+> 1000 年（按 10^6 次/秒）
+并行机破解时间 约 10 小时（10^6 处理器 × 10^6 次/秒）
+并行机造价
+约 2000 万美元
+现行最低密钥长度 128 位
+
+依据
+课件给出的假设
+Diffie 与 Hellman 1977 年的估算
+同上
+课件给出的建议
+
+（今天该用什么）
+
+5.9 What Should We Use Today?
+
+（or Triple DES）
+AES（or Rijndael）
+3DES
+
+Other candidates
+Twofish
+RC6
+Serpent
+
+这一页是过渡页，把 DES 之后的选项列出来。三档的关系是：3DES 是过渡方案（在 AES 就绪之前用于替换
+DES）
+，AES 是现行主力，其余几个是 AES 遴选竞赛中的其他入围算法，未被选为最终标准。第 5.11 节会说明
+这几个候选的来历。==
+==
+
+5.10 Triple DES and DESX
+
+（三重 DES 与 DESX）
+
+Triple DES: two 56-bit keys
+DESX: three keys
+C = K3 ⊕ DES(K2, M ⊕ K1)
+
+三重 DES 的结构：加密（K1）→ 解密（K2）→ 加密（K1）。
+明文 M
+
+DESX
+
+密钥 K1
+
+密钥 K2
+
+密钥 K1
+
+DES
+
+密文 C
+
+⊕ K1
+
+密钥 K2
+
+DES
+
+⊕ K3
+
+密文 C
+
+DES
+
+DES⁻¹
+
+的结构：
+明文 M
+
+Similar security to DES using differential cryptanalysis and linear cryptanalysis, which are theoretical
+attacks
+But much harder to break using exhaustive key search than DES.
+==
+
+这是两种绕过「DES 密钥太短」这个问题的思路，做法完全不同：==
+12 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+方案
+
+结构
+密钥数量
+有效密钥长度
+加密 → 解密 → 加密，第一、三步用 K1，中间 两个 56 位密 两个密钥合计 112
+Triple DES（3DES）
+用 K2
+钥
+位
+先与 K1 异或，再 DES（用 K2），最后与 K3 异 三个密钥
+DESX
+明显超过 56 位
+或
+==3DES 的中间那一步是解密（DES⁻¹）而不是加密，这一点初看很奇怪。原因是为了兼容单次 DES：如果令
+K1 = K2，那么「加密—解密—加密」中的前两步会相互抵消（解密恰好撤销加密）
+，整个结果退化成一次
+DES，也就是与原有系统的行为完全一致。这个设计让 3DES 可以在不改变协议格式的前提下平滑替代 DES。
+==
+
+的做法更轻：它没有增加 DES 的运算次数（仍然只做一次 DES），只是在前后各加了一次密钥异或。
+异或的开销几乎为零，所以 DESX 的速度损失极小，但抗穷举的能力大幅提升。它的公式 C = K3 ⊕ DES(K2,
+M ⊕ K1) 可以拆成三步看：先异或 K1（打乱明文）
+，再 DES 加密，最后异或 K3（打乱密文）。==
+==最后一组结论值得注意：3DES 和 DESX 对分析式攻击的抗性并不比 DES 强，但抗穷举的能力强得多。课件
+写的是「对差分密码分析和线性密码分析而言，安全性与 DES 相似，而这些是理论攻击」，然后指出「但用穷
+举密钥搜索来攻破的难度远高于 DES」。也就是说，DES 的问题本来就是密钥太短，而这两种方案恰好对症下
+药，所以是有效的补救。这个取舍说明了工程上的一个常见思路：不必追求在每个维度上都最强，只要把当前
+的主要短板补上即可。==
+==DESX
+
+参数与取值
+参数
+
+取值
+说明
+3DES 密钥
+两个 56 位密钥
+K1 用于第一、三次，K2 用于第二次
+3DES 运算次序 加密 → 解密 → 加密 中间为解密，用于兼容单次 DES
+DESX 密钥
+三个
+K1 与明文异或，K2 用于 DES，K3 与密文异或
+DESX 运算次序 异或 → DES → 异或
+只做一次 DES 运算
+
+（高级加密标准的来历与结构定位）
+
+5.11 Advanced Encryption Standard
+Replacement for DES
+
+Selection by public process and chosen algorithm design details freely available for public use.
+Required to operate at a faster speed than Triple DES across a number of different platforms.
+AES competition (late 90's)
+NSA openly involved
+Many strong algorithms were proposed and cryptanalyzed publicly
+Rijndael Algorithm was ultimately selected
+Pronounced like "Rain Doll" or "Rhine Doll"
+Iterated block cipher (like DES)
+Not using Feistel round function (unlike DES)
+
+是 DES 的替代品，它的遴选方式本身就体现了第 02 讲里「标准」的处理方式：公开流程、公开分析。
+两个硬性要求是「通过公开流程遴选」和「算法设计细节可自由用于公开用途」，另一个性能要求是「在多种平
+==AES
+
+13 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+台上都要比 3DES 快」。==
+==1990 年代后期的遴选过程中，NSA 公开参与，大量强算法被提交并接受公开分析，最终 Rijndael 算法胜出
+（读音类似 "Rain Doll"）。被提交和公开分析过的其他算法就是上一页列出的 Twofish、RC6、Serpent 等候选。
+==
+
+「公开参与 + 公开分析」这个流程的意义在第 02 讲已经讲过：标准经公开检验后，弱点暴露得更早。对比
+第 5.34 节的 Mifare Classic——算法保密、后被逆向——可以看到两条路线的差别。==
+对比项
+DES
+AES
+是否迭代型分组密码 是
+是（相同点）
+轮函数结构
+Feistel 变换
+不使用 Feistel
+每轮处理的数据量 只处理数据块的一半 处理整个数据块
+加解密是否共用硬件 可以
+需要各自的变换（每步都必须可逆）
+==「不使用 Feistel」是 AES 最显著的结构特点。它的后果在 5.13 节展开：因为每一轮都作用于整个数据块，
+所以每一个变换步骤本身都必须是可逆的——这与 Feistel 允许 f 不可逆形成鲜明对比。==
+==
+
+（ 的参数与结构）
+
+5.12 AES Overview AES
+Replacement of DES
+Block size: 128 bits
+
+Key length: 16, 24, or 32 bytes (128, 192, or 256 bits) – independent of block size
+10 to 14 rounds (depends on key length)
+Substitution-Permutation Network (SPN)
+Each round has 4 transformations (except the last round)
+ByteSub
+ShiftRow
+MixColumn
+AddRoundKey
+
+参数
+取值
+说明
+分组长度 128 位
+固定，与密钥长度无关
+密钥长度 16、24 或 32 字节（128、192 或 256 位）
+三种可选，与分组长度相互独立
+轮数
+10 到 14 轮
+由密钥长度决定
+Substitution-Permutation Network（SPN，替换结构
+每轮作用于整个数据块
+置换网络）
+每轮变换 4 个（最后一轮除外）
+ByteSub、ShiftRow、MixColumn、
+数
+AddRoundKey
+==轮数与密钥长度的对应关系课件没有逐项列出，按标准可以补齐：128 位密钥对应 10 轮，192 位对应 12
+轮，256 位对应 14 轮。这个「密钥越长轮数越多」的安排说明轮数是安全余量的一部分——密钥空间越大，攻
+击者可以投入更多资源做分析式攻击，所以需要更多轮来保证混淆与扩散的累积效果。==
+14 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+「Each round has 4 transformations（except the last round）」这个括号是本节的关键细节。最后一轮只有
+三步，去掉了 MixColumn。原因在 5.15 节说明：MixColumn 的作用是在列内做扩散，而把它从最后一轮去掉
+不会削弱安全性（因为最后一轮之后的结构仍然完整），却能让加密和解密的结构更对称、实现更简单。做题时
+如果问「一轮 AES 包含哪几步」，要注意区分「一般轮」和「最后一轮」。==
+==SPN 结构与 Feistel 的差别再次强调：Feistel 每轮只变换一半数据，另一半原样传递；SPN 每轮把整个 128
+位都变换一遍。代价是每一步都必须可逆，收益是每一轮都能对整个数据块产生完全的影响——同样的轮数
+下，SPN 的扩散速度更快。==
+==
+
+5.13 AES Encryption Process
+
+（AES 加密流程）
+
+In AES, all operations are performed on 8-bit bytes
+The arithmetic operations of addition, multiplication, and division are performed over the finite field
+GF(2^8) (more details later)
+The ordering of bytes within a matrix is by column
+N rounds
+Last round has three transformations only
+AddRoundKey carries out N+1 times:
+(1) Initial transformation
+(2) N rounds
+M = 16, 24, or 32 (bytes)
+
+这一页给出 AES 的整体执行顺序，逐条解释：==
+要点
+说明
+运算单位
+全部在 8 位字节上进行
+算术所在域
+加、乘、除都在有限域 GF(2^8) 上做（详见 5.19 节）
+字节在矩阵中的排列顺序 按列填充
+轮数 N
+由密钥长度决定，10 至 14
+最后一轮
+只有三个变换（无 MixColumn）
+AddRoundKey 执行次数
+N+1 次
+==「AddRoundKey 执行 N+1 次」这个数字值得推导一遍。流程是：==
+==
+
+15 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+明文（16 字节）
+初始变换：
+AddRoundKey
+（第 1 次）
+第 1 轮：
+
+ByteSub →
+ShiftRow →
+MixColumn →
+AddRoundKey
+2
+
+（第 次）
+第2轮
+（第 3 次）
+…
+
+第 N 轮（最后一
+轮）：ByteSub
+→ ShiftRow →
+AddRoundKey
+
+（第 N+1 次）
+
+密文（16 字节）
+计数方式：初始变换时执行一次（这一步只做 AddRoundKey，所以它本身不是完整的一轮），随后每一轮末
+尾各执行一次，共 N 次。合计 1 + N 次，也就是 N+1 次。这也解释了为什么密钥扩展要生成 11 组轮密钥（第
+5.22 节）——128 位密钥对应 N=10 轮，需要 10 + 1 = 11 组轮密钥。==
+==
+
+16 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+「按列填充」这个细节在实现时很容易搞错。AES 把 16 字节的输入排成一个 4×4 的矩阵（称为状态矩阵
+state）
+，填充顺序是逐列填：前 4 个字节填满第 1 列，再填第 2 列，依此类推。如果按行填充，后面的
+ShiftRow 和 MixColumn 就会作用在错误的字节组合上，结果完全错误。这是 AES 实现中最常见的错误之一。
+==
+
+==
+
+参数与取值
+参数
+取值
+运算单位
+8 位字节
+算术域
+GF(2^8)
+输入输出长度 M 16、24 或 32 字节
+AddRoundKey 次数 N+1
+
+依据
+课件原文
+课件原文
+课件原文
+全部执行次数
+
+（ 的加解密与密
+
+5.14 AES Encryption and Decryption: Key Scheduling AES
+
+钥编排）
+
+Different from Feistel Transformation
+Feistel: process/encrypt half of the data block in each round
+AES: process/encrypt the entire data block in each round
+Key Scheduling = Key Expansion
+A 16-byte Key is expanded into 11 round keys
+Each round key is 4 words (16 bytes or 128 bits) long.
+Each word has 4 bytes (32 bits)
+E.g. for Round 0 (i.e. the Initial Transformation), the 4 words are denoted as w[0,3]
+for Round 1, the 4 words are denoted as w[4,7]
+for Round 9, the 4 words are denoted as w[36,39]
+for Round 10, the 4 words are denoted as w[40,43]
+Decryption: each transformation is reversible
+
+对比项
+Feistel（如 DES）
+AES
+每轮处理的数据量 数据块的一半
+整个数据块
+每步是否必须可逆 不必（f 可以不可逆） 必须（每一步都要能做逆变换）
+==最后一行「解密时每个变换都可逆」正是上面那个对比的直接后果。Feistel 靠异或结构把不可逆的 f 包起
+来，AES 没有这层保护，所以四步变换必须各自成对——加密用 S 盒，解密用逆 S 盒；加密左移，解密右移；
+加密乘矩阵，解密乘逆矩阵。这也解释了为什么 AES 加解密不能共用同一套硬件。==
+
+密钥扩展的编号体系
+
+概念
+取值
+说明
+轮密钥数量
+11 组（以 128 位密钥为例） 对应初始变换加上 10 轮
+每组轮密钥长度 4 个字 = 16 字节 = 128 位 与分组长度一致
+17 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+概念
+取值
+说明
+每个字长度
+4 字节 = 32 位
+—
+全部轮密钥总量 44 个字 = 176 字节
+11 × 4 = 44 字
+阶段
+使用哪些字 备注
+第 0 轮（初始变换） w[0,3]
+即 w0、w1、w2、w3
+第1轮
+w[4,7]
+—
+第2轮
+w[8,11]
+—
+第9轮
+w[36,39]
+—
+第 10 轮
+w[40,43]
+最后一轮
+==规律很简单：第 i 轮用到 w[4i] 到 w[4i+3] 这四个字。所以从「轮次」推出「字编号」的方法是乘以 4。反
+过来，如果题目给出某个字编号 w[k]，它属于第 k ÷ 4 轮（取整数部分）。例如问「w[27] 属于哪一轮」，27 ÷ 4
+= 6 余 3，所以属于第 6 轮，并且是该轮的最后一个字。这个换算在做题时经常用到。==
+
+（每一轮的四步变换）
+
+5.15 The Four Transformations in Each Round
+
+：use an S-box to perform a byte-by-byte substitution of the data block
+ShiftRow：a permutation
+MixColumn：a substitution that makes use of arithmetic over GF(2^8)
+AddRoundKey：a simple bitwise XOR of the current data block with a round key
+==四步变换各自的分工可以对照第 5.6 节的三条性质来看：==
+变换 英文
+类型
+作用
+支撑哪条性质
+字节 ByteSub
+替换（非线 用 S 盒把每个字节换成另一个字 混淆（引入非线性，这是唯
+替换
+性）
+节
+一的非线性步骤）
+行移 ShiftRow
+置换（线 按行循环左移不同的字节数
+扩散（把列内扩散扩展到跨
+位
+性）
+列）
+列混 MixColumn 替换（线 用 GF(2^8) 上的矩阵乘法把每列 扩散（在列内充分混合）
+合
+性）
+的四个字节混合
+轮密 AddRoundKey 异或（线 当前数据块与轮密钥逐位异或 引入密钥，同时支撑完备性
+钥加
+性）
+质
+==这四步里只有一个提供非线性，就是字节替换。这是分组密码设计的普遍规律——线性的变换（移位、异
+或、矩阵乘法）叠加多少次仍然是线性的，无法抵抗线性分析；必须有非线性构件才能破坏明文与密文之间的
+线性关系。所以 S 盒的设计是整个 AES 里最讲究的部分。==
+==另一处值得注意的分工是：行移位和列混合是成对使用的。如果只有列混合，字节只在各自的列内混合，四
+列之间互不影响；加上行移位把字节在行内循环搬动后，下一轮的列混合就会把原先属于不同列的字节混到一
+起。这样经过两轮，一个字节的影响就能扩散到整块。课件第 5.21 节的汇总图之所以要把这两步画在中间，原
+因就在这里。==
+ByteSub
+
+18 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+轮密钥加用的是最简单的异或，本身没有任何混淆或扩散作用，但它承担两件事：一是把密钥材料引入运
+算，保证完备性；二是它的位置在每轮最后（以及初始变换中），确保攻击者无法通过剥离前面的线性步骤直接
+得到密钥信息。==
+==关于为什么最后一轮去掉 MixColumn：MixColumn 是线性变换，它本身不增加任何「不可逆的复杂性」
+，去
+掉它不会让攻击者获得额外优势（最后一轮之后仍有 ShiftRow 和 AddRoundKey 作用）。而保留它在解密端会
+带来额外的结构负担。这是设计上「能省则省、但不牺牲安全性」的典型取舍。==
+==
+
+（字节替换）
+
+5.16 ByteSub
+
+Each individual byte in a data block is mapped into a new byte using a 16x16 matrix of byte values
+The leftmost 4 bits of a data block byte are used as a row value
+The rightmost 4 bits of a data block byte are used as a column value
+E.g. a data block byte value 95 references row 9, column 5 of the S-box, which contains the value 2A. So
+the value 95 is substituted by 2A in ByteSub
+
+一个 128 位数据块经 S 盒替换的示例：
+输入 EA 04 65 85
+输出 87 F2 4D 97
+输入 83 45 5D 96
+输出 EC 6E 4C 90
+输入 5C 33 98 B0
+输出 4A C3 46 E7
+输入 F0 2D AD C5
+输出 8C D8 95 A6
+==字节替换（ByteSub）是四步中唯一的非线性步骤，做法是用一张固定的 16×16 查找表（S 盒）逐字节替
+换。查表的方法分两步：==
+步骤 做法
+以字节 95 为例
+1
+取该字节的高 4 位作为行号 9
+2
+取该字节的低 4 位作为列号 5
+3
+查表取第 9 行第 5 列的值 得到 2A
+==所以字节 95 被替换为 2A。理解这个查表方式的关键是记住十六进制的一位正好等于 4 个二进制位，因此
+「高 4 位」就是十六进制的第一位，「低 4 位」就是第二位。这样看到一个字节就能立刻定位到 S 盒的坐标，
+不需要做任何进制换算。==
+==课件的示例给出了 16 组输入输出对，可以核对几组：EA → 87（行 E、列 A）
+，04 → F2（行 0、列 4），65
+→ 4D（行 6、列 5）
+，F0 → 8C（行 F、列 0）。这 16 组数据在后续的 ShiftRow、MixColumn、AddRoundKey 示
+例中被连续沿用，形成了从替换到最终输出的完整链条，复习时沿着这条链走一遍最有效。==
+19 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+盒本身是固定不变的，不是由密钥生成的。这一点很重要：它与第 5.6 节的「固定常量输入」对应，说明
+AES 的结构完全公开，安全性只来自轮密钥。S 盒设计上还有一条重要性质：它没有固定点（不存在某个字节 x
+使得 S(x) = x）——这与恩尼格玛「明文不能加密成自身」的性质有相似的作用，都能给攻击者提供「这不是答
+案」的排除线索。此外 S 盒的构造用到了 GF(2^8) 上的乘法逆元，目的是保证没有任何输入输出之间的线性关
+系能被利用。==
+==S
+
+例题
+
+命题意图：检验能否正确按高 4 位取行、低 4 位取列完成查表（推断依据：课件专门给出这个查表规则
+的完整说明并配一个具体例子 95 → 2A，随后又给出 16 组输入输出对，这种「规则 + 例 + 批量练习数
+据」的组合通常就是命题形式）。
+通用思路：① 把待替换的字节写成两位十六进制；② 第一位是行号，第二位是列号；③ 在 S 盒对应位
+置取值；④ 如果要解密，则用逆 S 盒，且输入输出互换（即查逆 S 盒求「哪个位置的值等于给定字
+节」）。
+详细解答：以课件示例为准，逐组核对：EA → 87、04 → F2、65 → 4D、85 → 97、83 → EC、45 →
+6E、5D → 4C、96 → 90、5C → 4A、33 → C3、98 → 46、B0 → E7、F0 → 8C、2D → D8、AD → 95、
+C5 → A6。
+易错点：最常见的是把行列取反——用低 4 位当行号。另一种错误是在解密时继续用加密的 S 盒。还有
+一种是误以为 S 盒随密钥变化（它不是，它是标准固定的）。注意若某字节的高 4 位与低 4 位相同（如
+33）
+，行号与列号相同，取反的错误不会暴露出来，所以在核对时必须选高低位不同的字节来检查。
+
+5.17 ShiftRow
+
+（行移位）
+
+The first row of the data block is not altered
+The second row: 1-byte circular left shift
+The third row: 2-byte circular left shift
+The fourth row: 3-byte circular left shift
+
+输入状态矩阵（经 ByteSub 后）：
+87
+
+F2
+
+4D
+
+97
+
+EC
+
+6E
+
+4C
+
+90
+
+4A
+
+C3
+
+46
+
+E7
+
+8C
+
+D8
+
+95
+
+A6
+
+输出状态矩阵（经 ShiftRow 后）：
+87
+
+F2
+
+4D
+
+97
+
+6E
+
+4C
+
+90
+
+EC
+
+46
+
+E7
+
+4A
+
+C3
+
+A6
+
+8C
+
+D8
+
+95
+
+==
+
+行移位（ShiftRow）是一个纯粹的置换操作：把状态矩阵的每一行按不同幅度循环左移。==
+20 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+行
+移动量
+说明
+第 1 行 不移动
+保持原样
+第 2 行 循环左移 1 个字节 最左的字节移到最右
+第 3 行 循环左移 2 个字节 —
+第 4 行 循环左移 3 个字节 —
+==对照上面的输入输出矩阵逐行核对：第 1 行 87 F2 4D 97 完全不变；第 2 行 EC 6E 4C 90 左移 1 位得到
+6E 4C 90 EC，原第一位的 EC 绕到了末尾；第 3 行 4A C3 46 E7 左移 2 位得到 46 E7 4A C3；第 4 行 8C
+D8 95 A6 左移 3 位得到 A6 8C D8 95，等价于右移 1 位。全部一致。==
+==「循环」意味着移出去的字节绕回到另一端，不丢失任何字节。因此每一行的字节集合不变，改变的只是它
+们在列中的位置——这正是置换（permutation）的含义：只搬位置，不改数值。==
+==这一步的作用是扩散，而且它是配合列混合起作用的。如果只有列混合，每一列的四个字节只在本列内混
+合，四列之间永远互不干扰；加上行移位后，第 2 行的字节在下一轮会与原来属于其他列的字节同处一列，于
+是列混合的作用范围从「列内」扩展到「跨列」。经过两轮，任何一个字节都能影响到全部 16 个字节。==
+==注意第 1 行不移动、第 2 到 4 行分别移动 1、2、3 位，这四个不同的移动量是刻意选择的。如果各行移动
+量相同（比如都移 1 位），那么所有列的字节组合会被整体平移，状态矩阵的结构会保持不变，扩散效果大打折
+扣。四个不同的移动量保证了每一列的字节来自原先不同的列。==
+
+（列混合）
+
+5.18 MixColumn
+
+Operate on each column individually
+Each byte of a column is mapped into a new value that is a function of all the four bytes in that column
+Matrix multiplication over GF(2^8) with irreducible polynomial m(x) = x8 + x4 + x3 + x + 1
+
+计算公式：
+s'0,0 = 02·s0,0 + 03·s1,0 + s2,0 + s3,0 mod m(x)
+
+等价写法：s'0,0 = (x)·s0,0 + (x+1)·s1,0 + s2,0 + s3,0 mod m(x)
+Note: each si,j represents 8 bits (i.e. a polynomial of degree 7 with binary coefficients)
+
+计算过程的展开说明（课件原文）：
+s'0,0 is a polynomial of degree 7 with binary coefficients obtained by adding four polynomials
+together (i.e. the bitwise XOR operation) and each of the first two polynomials is obtained by
+multiplying two polynomials modulo m(x).
+i.e. s'0,0 = [(x)·s0,0 mod m(x)] ⊕ [(x+1)·s1,0 mod m(x)] ⊕ s2,0 ⊕ s3,0
+
+矩阵表示（课件中的 MixColumns matrix）：
+—
+
+—
+
+—
+
+—
+
+02
+
+03
+
+01
+
+01
+
+21 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+—
+
+—
+
+—
+
+—
+
+01
+
+02
+
+03
+
+01
+
+01
+
+01
+
+02
+
+03
+
+03
+
+01
+
+01
+
+02
+
+2026-09-18
+
+列混合的计算示例（输入为 ShiftRow 的输出）：
+87
+
+F2
+
+4D
+
+97
+
+6E
+
+4C
+
+90
+
+EC
+
+46
+
+E7
+
+4A
+
+C3
+
+A6
+
+8C
+
+D8
+
+95
+
+47
+
+40
+
+A3
+
+4C
+
+37
+
+D4
+
+70
+
+9F
+
+94
+
+E4
+
+3A
+
+42
+
+ED
+
+A5
+
+A6
+
+BC
+
+输出：
+
+机制说明
+
+列混合（MixColumn）对状态矩阵的每一列单独操作，把该列的四个字节通过一次矩阵乘法变成四个新字
+节。矩阵就是上面那个 4×4 的表，其中的系数 02、03、01 是 GF(2^8) 中的元素。==
+==矩阵乘法写成一般形式（以第 0 列为例）
+：==
+==
+
+s'0,0 = 02·s0,0 ⊕ 03·s1,0 ⊕ 01·s2,0 ⊕ 01·s3,0
+s'1,0 = 01·s0,0 ⊕ 02·s1,0 ⊕ 03·s2,0 ⊕ 01·s3,0
+s'2,0 = 01·s0,0 ⊕ 01·s1,0 ⊕ 02·s2,0 ⊕ 03·s3,0
+s'3,0 = 03·s0,0 ⊕ 01·s1,0 ⊕ 01·s2,0 ⊕ 02·s3,0
+
+课件把 02 写成 (x)、把 03 写成 (x+1)，这不是简写习惯，而是 GF(2^8) 中的真实含义：在 GF(2^8) 里每
+个元素都是一个 8 位二进制系数多项式，字节值 02 对应的多项式就是 x，03 对应的是 x + 1。所以 02·s 的
+意思是「把多项式 s 乘以 x 再对 m(x) 取模」，而不是普通整数乘法。==
+==注意课件把四个乘积中系数为 01 的两项直接写成了 s2,0 和 s3,0，省略了乘法符号。这是对的——在
+GF(2^8) 中乘以 1 就是原值不变。==
+==
+
+完整的算例
+
+课件给出了第 0 列第一个字节的完整计算过程，逐步展开如下：
+第一步：列出要计算的表达式
+计算 S'0,0 = 02·S0,0 + 03·S1,0 + S2,0 + S3,0
+22 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第二步：代入具体字节值
+02h(10b)·87h(10000111b) + 03h(11b)·6Eh(01101110b) + 46h(01000110b) + A6h(10100110b)
+
+第三步：把字节写成多项式
+(x)(x^7+x^2+x+1) + (x+1)(x^6+x^5+x^3+x^2+x) + (x^6+x^2+x) + (x^7+x^5+x^2+x)
+
+第四步：展开乘法
+x^8+x^3+x^2+x + x^7+x^6+x^4+x^3+x^2+x^6+x^5+x^3+x^2+x + x^6+x^2+x + x^7+x^5+x^2+x
+
+第五步：同类项相消（模 2 加法，即异或：相同项出现两次即抵消）
+x^8 + x^3 + x^2 + x^6 + x^4 mod (x^8+x^4+x^3+x+1)
+
+第六步：对不可约多项式取模
+x^8+x^3+x^2+x^6+x^4 + (x+x+1+1) mod (x^8+x^4+x^3+x+1)
+x^6+x^2+x+1 + (x^8+x^4+x^3+x+1) mod (x^8+x^4+x^3+x+1)
+
+第七步：得到结果
+x^6+x^2+x+1 mod (x^8+x^4+x^3+x+1)
+
+第八步：转回字节
+x^6+x^2+x+1 对应二进制 01000111，即十六进制 47
+==这个结果与上一页输出矩阵第 0 列的第一个字节 47 完全一致，可以确认算例与矩阵示例是同一批数据。==
+==算例中最需要理解的是第五步：GF(2^8) 上的加法是逐位异或，所以同一个项出现两次会被消掉。课件在第
+六步用 (x+x+1+1) 这个写法提示的就是这件事——四组乘积中有一些项相互抵消了。这也是为什么第四步展开
+后有那么多项，第五步却只剩五项。==
+==第六步的取模操作是列混合里唯一需要「除法」的地方。展开后的乘积次数最高到 x^8，而 GF(2^8) 的元
+素次数最高只能是 7，所以超出部分要对不可约多项式 m(x) = x^8 + x^4 + x^3 + x + 1 取模。这里的取
+模运算与整数除法中的取余类似，只是除法对象换成了多项式——不断用 m(x) 去减，直到剩余多项式的次数小
+于 8。==
+
+参数与取值
+
+参数
+取值
+说明
+作用范围
+每一列单独处理
+四列互不影响
+混合矩阵系数 02、03、01、01（循环移位排列） 每一行的系数是上一行右移一位
+算术域
+GF(2^8)
+加减为异或，乘除按多项式运算取模
+不可约多项式 m(x) = x8 + x4 + x3 + x + 1 AES 固定使用，二进制形式为 1 0001 1011
+==「不可约多项式」的含义在 5.19 节解释：它不能被分解成两个次数更低的多项式的乘积。正因为它不可
+约，GF(2^8) 中的除法才能像整数除法一样定义，列混合的逆变换才存在——这是解密能够进行的前提。==
+23 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+5.19 Mathematical Background: Finite Field Arithmetic
+
+域算术）
+
+（数学背景：有限
+
+Informally: a field is a set in which we can do addition, subtraction, multiplication, and division without
+leaving the set
+GF(2^n) is a finite field containing 2^n elements
+Consider a set S of all polynomials of degree n-1 or less with binary coefficients. Thus, each polynomial
+has the form
+
+f (x) = an−1 xn−1 + an−2 xn−2 + … + a1 x + a0
+​
+
+​
+
+​
+
+​
+
+where each ai takes on the value 0 or 1 only.
+There are a total of 2^n different polynomials in S.
+For n = 3, GF(2^3) has 8 polynomials in the form of f (x) = a2 x2 + a1 x + a0 .
+​
+
+​
+
+​
+
+They are: {0, 1, x, x + 1, x^2, x^2 + 1, x^2 + x, x^2 + x + 1}.
+Arithmetic on coefficients is performed modulo 2
+Addition:
+E.g. f(x) + g(x) = (x^2 + 1) + (x^2 + x + 1) = x
+This is the same as the bitwise XOR operation
+Represent each element in GF(2^3) by a 3-bit value: {000, 001, 010, 011, 100, 101, 110,
+111}
+f(x) + g(x) = (101) + (111) = (010)
+Multiplication:
+
+对应 x
+
+Multiply two polynomials together. If the resulting polynomial has degree greater than n-1, then
+the polynomial is reduced modulo some irreducible polynomial m(x) of degree n.
+Irreducible polynomial m(x): a polynomial cannot be expressed as a product of two polynomials,
+both with degree smaller than that of m(x).
+Irreducible polynomials of degree 3: (x^3 + x^2 + 1) and (x^3 + x + 1)
+f(x)·g(x) = (x^2 + 1)·(x^2 + x + 1) mod m(x)
+= (x^4 + x^3 + x^2) + (x^2 + x + 1) mod m(x)
+= x^4 + x^3 + x + 1 mod m(x)
+take m(x) = (x^3 + x + 1) as the irreducible polynomial, we have
+f(x)·g(x) = x^4 + x^3 + x + 1 mod (x^3 + x + 1)
+= (x + 1)(x^3 + x + 1) + (x^2 + x) mod (x^3 + x + 1)
+= x^2 + x
+Represent each element in GF(2^3) by a 3-bit value: {000, 001, 010, 011, 100, 101, 110,
+111}
+f(x)·g(x) = (101)·(111) = (110)
+AES uses arithmetic in the finite field GF(2^8) with the irreducible polynomial m(x) = x8 +
+
+x4 + x3 + x + 1
+
+为什么要用有限域
+
+先说最直接的原因：在有限域里做除法不会「除不尽」。列混合的矩阵乘法需要用逆矩阵来解密，而求逆矩
+阵必须做除法。如果在一个普通整数集合里做除法，结果可能不是整数，就落到了集合之外。有限域的定义恰
+好保证了「加减乘除的结果都还在集合内」，所以它对密码学是天然的合适容器。==
+==
+
+24 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第二个原因更重要：有限域的元素个数是有限的，因此所有运算都是封闭且有周期的，可以用定长比特串表
+示，不存在精度问题。AES 用 GF(2^8) 正是因为一个元素正好是 8 位，对应一个字节，硬件实现非常自然。
+==
+==
+
+元素的表示方法
+
+里的元素就是「所有次数不超过 n-1、系数只能是 0 或 1 的多项式」。用 n = 3 举例最容易看懂，
+课件用的正是这个例子。==
+==次数不超过 2、系数只有 0/1 的多项式一共有几个？a2、a1、a0 三个系数各可以取 0 或 1，所以共 2³ = 8
+个。全部列举如下：==
+多项式 二进制 十进制
+==GF(2^n)
+
+0
+
+000
+
+0
+
+1
+
+001
+
+1
+
+x
+
+010
+
+2
+
+x+1
+
+011
+
+3
+
+x²
+
+100
+
+4
+
+x² + 1
+
+101
+
+5
+
+x² + x
+
+110
+
+6
+
+x² + x + 1
+
+111
+
+7
+
+这张对应表是理解后面所有运算的基础。请注意系数与二进制位的对应关系：a2 是最高位，a0 是最低位。
+所以 x² + 1 是 101，x² + x 是 110。如果把这个对应关系搞反，所有计算都会出错。==
+==
+
+加法
+
+例子：(x^2 + 1) + (x^2 + x + 1) = x
+==计算过程：逐项相加，同类项系数按模 2 相加（1+1=0）
+。==
+项
+x²
+x
+常数
+f(x) = x² + 1
+
+1
+
+0
+
+1
+
+g(x) = x² + x + 1
+
+1
+
+1
+
+1
+
+相加（模 2） 1+1 = 0 0+1 = 1 1+1 = 0
+结果
+0
+1
+0→x
+==用二进制核对：f = 101，g = 111，逐位异或得 101 ⊕ 111 = 010，对应 x。结果一致。==
+==课件的结论是：GF(2^n) 上的加法就是逐位异或。这条结论让加法变得极其简单——不需要真的去列多项
+式，直接异或即可。这也是 AES 中 AddRoundKey 直接说「逐位异或」的原因。==
+
+乘法
+
+25 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+乘法的步骤比加法多一步：先按普通多项式乘法展开，如果结果的次数超过了 n-1，再对不可约多项式取
+模。==
+第一步：按普通多项式乘法展开
+==
+
+f(x)·g(x) = (x^2 + 1)·(x^2 + x + 1)
+
+逐项相乘：x^2·x^2 = x^4，x^2·x = x^3，x^2·1 = x^2，1·x^2 = x^2，1·x = x，1·1 = 1
+按模 2 合并同类项：两个 x^2 项相消，得到 x^4 + x^3 + x + 1
+==注意这里已经做过一次模 2 加法：两个 x^2 项抵消了。课件写成 (x^4 + x^3 + x^2) + (x^2 + x + 1)
+再合并，结果相同。==
+第二步：对不可约多项式取模
+==此时结果的次数是 4，大于 n-1 = 2，所以必须取模。取哪个多项式？课件指定 m(x) = x^3 + x + 1。==
+==不可约多项式（irreducible polynomial）的定义：一个多项式如果无法被分解成两个次数都比它更低的多
+项式的乘积，就是不可约的。x^3 + x + 1 就满足这个性质。课件还给出三次不可约多项式只有两个：x^3 +
+x^2 + 1 和 x^3 + x + 1。==
+==取模的运算过程：==
+用 x^4 + x^3 + x + 1 除以 x^3 + x + 1
+(x + 1)(x^3 + x + 1) = x^4 + x^2 + x + x^3 + x + 1 = x^4 + x^3 + x^2 + 1（因为 x + x
+相消）
+被除数减去这个乘积：(x^4 + x^3 + x + 1) - (x^4 + x^3 + x^2 + 1)
+在模 2 中减法就是加法（异或）：(x^4 + x^3 + x + 1) ⊕ (x^4 + x^3 + x^2 + 1) = x^2 + x
+结果的次数是 2，小于 3，取模结束
+==所以 f(x)·g(x) = x^2 + x。用二进制核对：x^2 + x = 110。课件给出的结论 (101)·(111) = (110)
+与此一致。==
+AES
+
+使用的域
+
+==AES
+
+用的不是 GF(2^3) 而是 GF(2^8)，也就是元素为 8 位二进制、共 256 个，不可约多项式固定为：==
+
+m(x) = x8 + x4 + x3 + x + 1
+
+选这个多项式不是因为它唯一（8 次不可约多项式不止一个），而是因为在所有 8 次不可约多项式中，用它
+做乘法的实现最简洁。它的二进制形式是 1 0001 1011，即十六进制的 11B。==
+==
+
+应用场景
+
+有限域算术在 AES 里只用在两处，但这两处都关键：==
+用在哪
+用途
+为什么必须用有限域
+列混合
+矩阵必须可逆才能解密，求逆矩阵
+用固定矩阵乘每一列，实现字节之间的充分混合
+MixColumn
+要做除法
+
+==
+
+26 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+用在哪
+
+用途
+为什么必须用有限域
+S 盒的值由「在 GF(2^8) 中求乘法逆元再做一次
+逆元运算保证了 S 盒没有可用于线
+S 盒的构造
+仿射变换」得到
+性分析的规律
+==S 盒的构造与列混合都用同一个域，这不是巧合——整个 AES 的数学基础统一在 GF(2^8) 上。做题时如果
+被问到「AES 的哪一步用到了有限域」，课件明确标出的是列混合这一步（第 5.15 节的四步说明中，只有
+MixColumn 那一行写了 "makes use of arithmetic over GF(2^8)"）
+。==
+
+概念辨析
+
+概念
+核心区别
+常见混淆点
+有限域加法 vs 整 有限域加法是逐位异或，不进位
+按整数加法算出 101 + 111 = 1100。正确结
+数加法
+果是 010（不进位）
+不可约多项式 vs 作用相同（保证除法封闭），但一个 以为取模时用的多项式可以是任意多项式。必
+素数
+是多项式、一个是整数
+须是不可约的，否则除法不封闭
+GF(2^n) vs n 位
+元素集合相同，但 GF(2^n) 额外定 以为 GF(2^8) 就是「256 个字节」。它还带有
+二进制串
+义了一套封闭的乘除法
+运算规则
+==关于记号有一处需要说明：课件把 GF(2^8) 写作 GF(28)，把 2^n 写作 2n，把 x^8 + x^4 + x^3 + x +
+1 写作 x8+x4+x3+x+1，这些是丢了上标的排版形式，含义与标准写法完全相同。本讲义统一使用带指数的写
+法，做题时两种写法都应认得。==
+5.20 AddRoundKey
+
+（轮密钥加）
+
+输入数据块（MixColumn 的输出）：
+47
+
+40
+
+A3
+
+4C
+
+37
+
+D4
+
+70
+
+9F
+
+94
+
+E4
+
+3A
+
+42
+
+ED
+
+A5
+
+A6
+
+BC
+
+轮密钥：
+AC
+
+19
+
+28
+
+57
+
+77
+
+FA
+
+D1
+
+5C
+
+66
+
+DC
+
+29
+
+00
+
+F3
+
+21
+
+41
+
+6A
+
+输出：
+
+27 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+EB
+
+59
+
+8B
+
+1B
+
+40
+
+2E
+
+A1
+
+C3
+
+F2
+
+38
+
+13
+
+42
+
+1E
+
+84
+
+E7
+
+D6
+
+2026-09-18
+
+轮密钥加（AddRoundKey）是四步变换里最简单的一步：把当前数据块与轮密钥逐字节异或，没有查表、没
+有移位、没有矩阵乘法。==
+==核对第一行第一列：47 ⊕ AC = EB。用二进制验证：47 = 0100 0111，AC = 1010 1100，逐位异或得
+1110 1011 = EB。一致。==
+==之所以加密和解密都用同一个异或运算而不需要区分，是因为 GF(2^8) 中的加法就是异或，且异或是自逆
+的：X ⊕ K ⊕ K = X。所以轮密钥加的逆运算就是再异或一次同一把轮密钥。这是 AES 中唯一一步加解密完
+全相同的操作，也是它不需要单独设计逆变换的原因。==
+==轮密钥加在整个 AES 流程中出现 N+1 次（见 5.13 节）
+，位置在每轮的最后和最初的初始变换中。它的作用
+不是提供混淆或扩散（异或本身没有这两个效果），而是：==
+作用
+说明
+把密钥材料引入运算 没有这一步，整个加密过程与密钥无关
+保证完备性
+由于轮密钥由主密钥经过复杂扩展得到，密文的每一位都依赖主密钥的每一位
+切断线性结构
+异或密钥后，攻击者无法把前面的线性步骤（移位、矩阵乘法）单独剥离出来分析
+==第三点值得展开。假如 AES 只有字节替换、行移位、列混合三步而没有轮密钥加，那么整个加密就是一个固
+定的、与密钥无关的置换。攻击者可以离线把这个置换的正向和反向都算出来，直接建表查表即可解密。轮密
+钥加的作用就是把「一组固定变换」变成「一组由密钥参数化的变换」。==
+==
+
+参数与取值
+
+参数
+取值
+运算方式 逐字节异或
+轮密钥长度 128 位（16 字节）
+执行次数 N+1 次
+
+说明
+与 GF(2^8) 加法一致
+与分组长度相同
+初始变换 1 次 + 每轮末尾 1 次
+
+（一轮 AES 的汇总）
+
+5.21 Summary of One AES Round
+
+一轮 AES（最后一轮除外）的执行顺序：
+
+28 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+State matrix at
+beginning of
+round
+
+（轮开始时的状
+态矩阵）
+
+S-box
+
+（固定常量输入）
+SubBytes
+S
+
+（查 盒替换）
+MixColumns
+matrix
+
+ShiftRows
+
+（按行循环左移）
+
+（固定常量输入）
+
+MixColumns
+
+（列内矩阵乘）
+
+Round key
+
+（可变输入）
+
+AddRoundKey
+
+（与轮密钥异或）
+State matrix at
+end of round
+
+（轮结束时的状
+态矩阵）
+
+这张图把前面的四步串成完整的一轮，并标出了两类输入：==
+输入类型
+具体内容
+说明
+Constant inputs（固定常量输
+S 盒、MixColumns 矩
+对整个 AES 是固定的，公开且不变，不含任何
+入）
+阵
+密钥信息
+Variable input（可变输入）
+轮密钥 Round key
+由主密钥扩展得到，是唯一随密钥变化的部分
+
+==
+
+29 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+这个「固定常量 vs 可变输入」的划分方式说明了一件事：AES 的结构本身完全公开，安全性唯一来自轮密
+钥。这与第 4.5 节的 Kerckhoffs 原则完全一致——算法、S 盒、矩阵都是公开的固定值，只有轮密钥保密。第
+5.34 节的 Mifare Classic 之所以失败，正是因为它反过来做——把算法本身当成秘密。==
+==关于命名，有一处课件内部不一致需要说明：课件正文（第 71、74 页）把这四步写作 ByteSub、
+ShiftRow、MixColumn、AddRoundKey（单数形式）
+，而本页的流程图中写作 SubBytes、ShiftRows、
+MixColumns、AddRoundKey（复数形式）
+。后者是 AES 标准文本中的正式名称，前者是课件自用的简写。两
+者指的是同一组变换，做题时按题目的用词回答即可，不必改动。==
+==
+
+（密钥扩展）
+
+5.22 Key Expansion / Key Scheduling
+
+（回顾）
+
+Review
+
+A 16-byte (128-bit) Key is expanded into 11 round keys
+Each round key is 4 words (or 16 bytes or 128 bits) long
+Total size of the 11 round keys = 44 words (or 176 bytes)
+
+（记号）
+
+Notations
+
+Key: k0, k1, … k15
+Round Keys: w0, w1, …, w43
+Round 0 key: w0, w1, w2, w3
+Round 1 key: w4, w5, w6, w7
+Round 2 key: w8, w9, w10, w11
+…
+Round 10 key: w40, w41, w42, w43
+
+（扩展规则）
+
+Summary
+
+The 16-byte key is copied into the first four words for Round 0 key
+i.e. the key is used directly to do the AddRoundKey at the initial transformation
+Each subsequent word w[i] in a round key depends on the immediately preceding word w[i-1], and
+the word four positions back, w[i-4]
+in three out of the four cases a simple XOR is used, e.g. w5, w6, and w7
+for a word whose position in the w array is a multiple of 4, a more complex function g is used
+RC stands for Round Constant
+
+密钥扩展把 16 字节的主密钥变成 11 组轮密钥（44 个字）。规则只有两条，按字的位置分支：==
+位置条件
+计算方式
+例子
+位置 i 是 4 的倍数 w[i] = w[i-4] ⊕ g(w[i-1]) w4、w8、w12、…、w40
+其他位置
+w[i] = w[i-4] ⊕ w[i-1]
+w5、w6、w7、w9、w10、w11、…
+==这是本页最需要理解的一句：
+「四种情况中有三种是简单的异或」。因为每 4 个字构成一组轮密钥，每个 4 字
+组里只有第一个字（位置为 4 的倍数）需要用复杂的 g 函数，其余三个字都只是一次异或。所以 g 函数的调用
+次数只有 10 次（对应 w4、w8、…、w40），其余 33 个字都是异或。==
+==
+
+30 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+16
+
+字节主密钥
+k0…k15
+
+w0, w1, w2, w3
+
+（直接复制，作
+为第 0 轮密钥）
+
+w4 = w0
+g(w3)
+
+⊕
+
+w5 = w1
+
+⊕ w4
+
+w6 = w2
+
+⊕ w5
+
+w7 = w3
+
+w8 = w4
+g(w7)
+
+⊕ w6
+
+⊕
+
+重复直到 w43
+
+…
+
+第 1 步：直接复制。 16 字节主密钥原样作为第 0 轮的轮密钥，也就是初始变换使用的那一组。这一步说明了
+为什么「初始变换其实就是一次 AddRoundKey」——它没有做任何变换，只是把密钥贴上去。
+第 2 步：链式派生。 每个新字都依赖前面两个位置：紧邻的前一个字 w[i-1]，以及往前数四个位置的 w[i4]。这个设计的好处是信息传播快：任何一个字都通过链式依赖影响到它后面的所有字，所以主密钥的任何一
+位变化都会扩散到整个轮密钥序列。这满足了第 5.6 节的完备性质。
+第 3 步：g 函数。 位置为 4 的倍数时使用 g，它的作用是打破简单异或带来的循环对称性。如果全部用简单异
+或，那么轮密钥之间会呈现纯线性关系，攻击者可以利用这种线性结构。g 函数正是用来破坏这种对称的，而
+RC（Round Constant，轮常数）是 g 函数的组成部分之一。
+
+参数与取值
+
+参数
+取值
+主密钥长度
+16 字节（128 位）
+轮密钥组数
+11 组
+每组长度
+4 个字 = 16 字节 = 128 位
+总长
+44 个字 = 176 字节
+需要调用 g 的位置 10 处（w4、w8、…、w40）
+主密钥的初始用途 直接作为第 0 轮密钥，用于初始变换
+5.23 Key Space
+
+说明
+本页以 128 位密钥为例
+对应 N+1 = 11
+与分组长度一致
+11 × 16 = 176
+
+位置为 4 的倍数
+不经过任何变换
+
+（密钥空间）
+
+The Key Space of a cipher is the set of all possible and distinct secret keys
+E.g. The key space of DES is all distinct 56-bit binary strings
+31 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+E.g. The size of the key space of simple substitution for case-insensitive English alphabet is 26!
+
+提问：AES 的密钥空间有多大？一次性密码本的密钥空间有多大？RC4 的密钥空间有多大？
+==密钥空间（key space）的定义在课件里写得很明确：所有可能且互不相同的密钥所构成的集合。
+「互不相
+同」这个限定很重要——如果两个不同的密钥产生完全相同的加密效果，它们实际上只算一个密钥。==
+算法
+密钥空间
+说明
+DES
+所有 56 位二进制串，共 2^56 个 课件给出的例子
+课件给出的例子，约
+简单替换（不分大小写的英文字母表） 26!
+2^88
+
+、
+或 2^256 个
+取决于选用哪种密钥长度
+与消息等长、完全随机的全部比特 每个比特都是自由的
+一次性密码本
+串
+RC4
+2^(8N) 个（N 为密钥字节数）
+N=16 时即 2^128
+==课件在这里问的三个问题，答案都可以用「密钥长度决定密钥空间」这一条推出来。唯一需要多想一步的是
+一次性密码本：它的密钥长度等于消息长度，所以密钥空间是「所有与消息等长的比特串」，数量为 2 的（消息
+长度）次方。这正是它被称为无条件安全的原因——密钥空间的规模大到每一个可能的明文都能被某把密钥解
+释，因此光看密文无法排除任何明文。==
+==把这张表和 DES 的破解代价放在一起看，就能理解课件为什么在第 5.8 节给出「最低推荐 128 位」这条建
+议：DES 的 2^56 在 1977 年是安全的，在今天就不可行了；而 AES 的最小选项 128 位把穷举代价抬到了
+2^127 次运算的量级，远超出可预见的算力增长范围。==
+AES
+
+2^128 2^192
+
+（多分块问题）
+
+5.24 Multiple Blocks
+
+How to encrypt multiple blocks?
+A new key for each block?
+As bad as (or worse than) the one-time pad!
+Encrypt each block independently?
+Make encryption depend on previous block(s), i.e., "chain" the blocks together?
+How to handle partial blocks?
+
+这一页是全讲的转折点：从「单个分组怎么加密」转到「一长串数据怎么用分组密码加密」。课件用三个问
+句给出了三种思路和各自的代价。==
+问题
+候选做法
+评价
+每个分块用一把新密 每次换密钥
+与一次性密码本一样糟，甚至更糟——密钥分发的负担比一次
+钥？
+性密码本还大
+每个分块独立加密？ 各块互不影响
+这是最自然的做法，但存在严重弱点（见 ECB 模式）
+让加密依赖前面的分 把分块「链」起 安全性更好，但引入了分块间的依赖
+块？
+来
+==
+
+32 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+问题
+候选做法
+评价
+如何处理不完整的分 填充（padding） 需要在协议格式上做处理
+块？
+==「每个分块用一把新密钥」这一条被课件评为「与一次性密码本一样糟，甚至更糟」
+。这个评价有点反直
+觉，值得解释：一次性密码本虽然密钥管理麻烦，但它至少达到了无条件安全；而「每个分块换密钥」的做法
+既没有换来无条件安全（因为分组密码本身是计算安全的），又承担了和一次性密码本一样高的密钥分发成本。
+所以它是纯粹的成本增加、没有收益。==
+==这一页的作用是把「工作模式」这个概念引出来。接下来的四种模式（ECB、CBC、CTR、CFB）都是对上述
+问题的不同回答。==
+
+（工作模式）
+
+5.25 Modes of Operation
+
+Many modes of operation ⎯ we discuss three
+Electronic Codebook (ECB) mode
+Obvious thing to do
+Encrypt each block independently
+There is a serious weakness
+Cipher Block Chaining (CBC) mode
+Chain the blocks together
+More secure than ECB
+Counter Mode (CTR) mode
+Acts like a stream cipher
+Popular for random access
+
+课件说「工作模式有很多种，我们讨论三种」，但后续实际讲了四种（还有 CFB，见 5.31 节）。==
+模式 英文全称
+一句话概括
+课件评价
+ECB
+Electronic Codebook
+各块独立加密 最直接的做法，但有严重弱点
+CBC
+Cipher Block Chaining 把分块链接起来 比 ECB 更安全
+CTR
+Counter Mode
+表现得像流密码 适合随机访问
+CFB
+Cipher Feedback
+也用做流密码 补充内容（课件第 101 页起）
+==四种模式的分野可以这样理解：ECB 和 CBC 属于「分组模式」，它们必须先把数据切成完整的分块才能加
+密；CTR 和 CFB 属于「流模式」，它们把分组密码当成密钥流生成器使用，因此可以逐位或逐字节地处理数
+据，不需要填充。这个差别决定了它们在错误传播和随机访问上的表现完全不同。==
+==
+
+（电子密码本模式）
+
+5.26 ECB Mode
+
+Notations: C = E(K, P)
+
+，P = D(K, C)
+
+Given plaintext P = P0, P1, …, Pm, … (in blocks)
+
+加密：
+33 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+C0 = E(K, P0)
+C1 = E(K, P1)
+C2 = E(K, P2), …
+
+解密：
+P0 = D(K, C0)
+P1 = D(K, C1)
+P2 = D(K, C2), …
+
+（剪切粘贴攻击）
+
+ECB Cut and Paste Attack
+
+Suppose plaintext is Alice digs Bob. Trudy digs Tom.
+Assuming 64-bit blocks and 8-bit ASCII:
+P0 = "Alice di", P1 = "gs Bob. "
+P2 = "Trudy di", P3 = "gs Tom. "
+Ciphertext: C0, C1, C2, C3
+Trudy cuts and pastes: C0, C3, C2, C1
+Decrypts as Alice digs Tom. Trudy digs Bob.
+
+（ 的弱点）
+
+ECB Weakness ECB
+
+Suppose Pi = Pj
+Then Ci = Cj and Trudy knows Pi = Pj
+This gives Trudy some information, even if she does not know Pi or Pj
+
+ECB
+
+对图像加密的效果
+
+对比：Alice 的未压缩原图与用 ECB 加密后的结果
+提问：为什么会这样？——因为相同的明文块对应相同的密文块。
+
+机制说明
+
+是最直接的分块加密方式：把明文切成若干块，每块单独加密，块与块之间没有任何联系。C0 = E(K,
+P0)、C1 = E(K, P1)，每块都用同一把密钥、同一个公式。==
+==ECB 的两个问题是同一件事的两种表现，根源都是「相同明文块必然产生相同密文块」
+。==
+问题一：泄露明文的结构。 如果第 i 块与第 j 块的明文内容相同（Pi = Pj），那么它们的密文也必然相同（Ci
+= Cj）
+。攻击者即使完全不知道这两块的内容，也能确定它们相同。信息就是这样泄露的——不是通过解密，
+而是通过观察密文中的重复模式。
+==这与第 04 讲卡西斯基检验的原理是同一件事：重复的模式会在密文中暴露出来。区别只是维吉尼亚那边泄
+露的是密钥长度，ECB 这边泄露的是明文的结构。==
+问题二：剪切粘贴攻击。 这是 ECB 的结构性缺陷，比第一个问题更严重，因为它允许篡改。课件用一段两句话
+的明文演示：
+原始明文分块 内容
+==ECB
+
+P0
+
+Alice di
+34 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+原始明文分块 内容
+P1
+
+gs Bob.
+
+P2
+
+Trudy di
+
+P3
+
+gs Tom.
+
+原始明文是「Alice digs Bob. Trudy digs Tom.」，对应的密文块是 C0、C1、C2、C3。攻击者 Trudy 不懂密
+钥、无法解密任何一块，但她可以把密文块的顺序重排为 C0、C3、C2、C1。接收方解密后得到：==
+重排后的密文 解密结果
+==
+
+C0
+
+Alice di
+
+C3
+
+gs Tom.
+
+C2
+
+Trudy di
+
+C1
+
+gs Bob.
+
+拼起来就是「Alice digs Tom. Trudy digs Bob.」——句子完全通顺、语法正确，但意思被改掉了。这个攻击
+的可怕之处在于：它不需要破解任何加密，也不需要知道密钥。攻击者只是重新排列了密文块，就完成了一次
+有效的篡改。==
+==这就是第 02 讲「完整性」这一项服务要解决的问题。这个例子同时也是第 02 讲第 2.15 节那句「加密不解
+决篡改」的完整演示——ECB 加密能防住被动窃听（攻击者读不出内容），但完全挡不住主动篡改。==
+问题三：图像泄露。 如果对一张位图图片用 ECB 加密，加密后的图片仍然能看出原图的轮廓——因为图片里有
+大量色彩相同的区域，每个区域内的像素块内容相同，加密后仍然相同，于是原图的大块结构被完整保留下
+来。对比之下，用 CBC 模式加密同一张图片后，结果看起来是纯粹的噪声，完全看不出原图。
+==
+
+参数与取值
+
+参数
+取值
+说明
+每块的密钥 全部相同（同一把 K）
+这是 ECB 的弱点来源
+块间关系
+无
+各块完全独立
+并行性
+加密和解密都可并行
+因为没有块间依赖，这是 ECB 唯一的优点
+是否需要填充 需要（最后一块可能不满） 所有分组模式共有的问题
+==ECB 有一个实际优点值得记住：因为各块独立，加密和解密都可以并行处理，速度最快。所以它在某些不需
+要保密性、只需要「打乱内容」的场合仍有使用（例如数据库中的确定性加密，需要在加密后仍能按值检索）。
+但凡是需要保密性的场景，都不应使用 ECB。==
+5.27 CBC Mode
+
+（密码分组链接模式）
+
+Blocks are "chained" together
+A random initialization vector, or IV, is required to initialize CBC mode
+IV is random, but is not a secret
+35 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+加密：
+C0 = E(K, IV ⊕ P0)
+C1 = E(K, C0 ⊕ P1)
+C2 = E(K, C1 ⊕ P2), …
+
+解密：
+P0 = IV ⊕ D(K, C0)
+P1 = C0 ⊕ D(K, C1)
+P2 = C1 ⊕ D(K, C2), …
+
+CBC
+
+对图像加密的效果
+
+对比：Alice 的未压缩原图与用 CBC 加密后的结果
+提问：为什么会这样？——因为相同的明文产生不同的密文。
+
+机制说明
+
+模式的做法是：在加密每一块之前，先把它与前一块的密文异或。具体来说，C1 = E(K, C0 ⊕ P1)
+——加密的输入不是 P1 本身，而是「P1 与上一块密文 C0 的异或值」
+。第一块没有前一块可用，所以引入一个
+随机值 IV 充当这个角色。==
+步骤 操作
+说明
+1
+取当前明文块 Pi 与前一块密文 Ci-1 异或 第一块用 IV 代替 Ci-1
+2
+把异或结果送入分组密码加密
+Ci = E(K, Ci-1 ⊕ Pi)
+3
+输出 Ci，同时它也是下一块的链接输入 —
+==解密过程正好相反：Pi = Ci-1 ⊕ D(K, Ci)。先解密得到 Ci-1 ⊕ Pi，再与 Ci-1 异或，把自己刚加进
+去的 Ci-1 消掉，就还原出 Pi。这里用的还是异或的自逆性质。==
+==CBC
+
+为什么 CBC 解决了 ECB 的问题
+
+关键在第一步的异或。假设 P2 与 P5 的明文内容完全相同，在 ECB 下 C2 = C5；在 CBC 下，C2 = E(K,
+C1 ⊕ P2)、C5 = E(K, C4 ⊕ P5)。因为 C1 与 C4 几乎不可能相同，输入到加密函数的值就不同，输出 C2
+与 C5 也就不同。相同的明文块因此产生了不同的密文块，重复模式被打破。==
+==这也直接解释了图像加密的结果：原图里大片颜色相同的区域，在 CBC 下每一块都被前一块的密文打乱，
+所以加密后看不到任何轮廓。==
+==
+
+关于初始化向量 IV
+
+课件对 IV 只有一句话，但这一句包含两个必须记住的要点：
+要点
+原文
+含义
+IV 必须随
+如果 IV 可预测或固定，相同的前缀明文会产生相同的密文前缀，重复模
+IV is random
+机
+式又会暴露
+36 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+要点
+原文
+含义
+IV 不必保
+but is not a
+IV 可以和密文一起明文传输，攻击者知道 IV 不影响安全
+密
+secret
+==「随机但不必保密」这个组合初看矛盾，其实很合理。IV 的作用不是增加秘密信息，而是让每次加密的起点
+不同。它像盐一样工作：攻击者知道盐是什么没关系，只要每次用的盐不同，相同明文就不会产生相同密文。
+==
+
+但有一个陷阱：IV 不能重复使用。如果用同一把密钥和同一个 IV 加密两条不同的消息，那么两条密文的第
+一块满足 C0 = E(K, IV ⊕ P0)、C0' = E(K, IV ⊕ P0')。如果两条消息的第一块明文恰好相同，它们的
+密文第一块就完全相同，重复模式立刻暴露。更严重的是，两条密文异或可以得到两份明文的异或，与第 04 讲
+一次性密码本复用密钥的后果完全一致。==
+==
+
+参数与取值
+
+参数
+取值要求
+依据
+IV 长度
+与分组长度相同
+需要与明文块异或
+IV 随机性 必须随机
+课件原文
+IV 保密性 不必保密，可随密文传输
+课件原文
+IV 复用
+同一密钥下不能重复
+否则退化为 ECB 式的重复模式泄露
+并行性 解密可并行（Pi 只依赖 Ci-1 和 Ci）；加密不能并行 加密时必须先算出 Ci-1
+==最后一行的不对称性很有实际意义。CBC 的解密过程可以并行：P1 需要 C0 和 C1，P2 需要 C1 和 C2，各块
+的输入都是现成的密文，可以同时算。但加密过程必须串行：C1 依赖 C0，C2 依赖 C1，只能一块接一块。所以
+在需要高吞吐量的场景下，CBC 的加密会成为瓶颈。==
+5.28 What Is a Good Mode?
+
+（什么样的工作模式算好）
+
+Good properties:
+
+（密文依赖完整消息）
+Limited error propagation（错误传播有限）
+Works without block synchronisation（不依赖分块同步）
+Optimise use of decrypt/encrypt（充分利用加解密运算）
+Reduce padding（减少填充）
+==这五条是评估工作模式的通用标准，每一条都对应一类具体的实际问题。==
+性质
+原文
+含义
+反之会怎样
+密文依赖完 Message dependence of
+每个密文块都受整条 攻击者可以剪切粘贴、重排分块
+整消息
+ciphertext
+消息影响
+（ECB 的剪切粘贴攻击）
+错误传播有 Limited error propagation 一位出错不该导致大 传输信道有噪声时，一小段干扰会
+限
+段明文出错
+让整条消息无法还原
+Message dependence of ciphertext
+
+37 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+性质
+不依赖分块
+同步
+充分利用加
+解密运算
+
+课件扩展讲解.md
+
+2026-09-18
+
+原文
+
+含义
+反之会怎样
+Works without block
+不要求收发双方严格 一旦丢了一块，后续全部错位，需
+synchronisation
+对齐分块边界
+要重新同步
+Optimise use of
+加解密可以并行或有 吞吐量受限
+decrypt/encrypt
+流水线空间
+不满一块的数据不需 传输开销增加
+减少填充
+Reduce padding
+要补大量字节
+==第一条与第二条存在矛盾，这是本页最有价值的洞见。
+「密文依赖完整消息」意味着分块之间要相互牵连，
+而牵连越紧，错误传播就越严重。CBC 在这两端之间做了折中：链接只向前影响一块，所以既打破了重复模式
+（满足第一条），又只让错误传播两块（满足第二条）。CTR 和 CFB 则分别偏向两端——CTR 完全不传播错误，
+代价是密文不依赖完整消息（需要额外的完整性校验来补偿）；CFB 的错误传播是一整块。==
+==第三条「不依赖分块同步」对流式模式（CTR、CFB）是有利的。因为流模式可以逐位处理，只要密钥流的
+位置能对上，即使中间丢了若干位也不会导致后续全部错乱（CTR 尤其如此，因为它按计数器的位置生成密钥
+流，可以跳到任意位置）。分组模式（ECB、CBC）则必须按块对齐。==
+
+应用场景
+
+需求
+传输信道不可靠，允许少量丢
+包
+需要随机读写磁盘或数据库记
+录
+只需要顺序加密文件，硬件能
+力有限
+需要按密文值检索（确定性加
+密）
+
+优先满足的性质
+错误传播有限、不依赖分
+块同步
+
+推荐模式
+
+不依赖分块同步
+
+CTR
+
+充分利用加解密运算
+
+（错误不扩散，可跳到下一个位置）
+
+CTR
+
+（可按偏移量直接生成对应位置的密钥
+流）
+CBC
+
+（但需接受其弱点，且仅限无保密性要
+求的字段）
+ECB
+
+—
+
+（传输错误与错误传播）
+
+5.29 Transmission Errors and Error Propagation
+
+（传输错误的类型）
+
+Type of transmission errors
+Transmission errors
+
+（传输错误）：errors (a 1 becomes a 0 or a 0 becomes a 1) that occur in the
+
+communication channel.
+
+（传输丢失）：bits that get lost (they never arrive) in the communication channel.
+（课件注明这组内容取自 Keith Martin，《Everyday Cryptography: Fundamental Principles and Applications》）
+Transmission losses
+
+（错误传播）
+
+Error Propagation
+
+A decryption process involves error propagation if a ciphertext input that has one incorrect bit produces
+a plaintext output that has more than one incorrect bit.
+
+38 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+两类错误的区别
+类型 定义
+表现
+对后续内容的影响
+传输错 某位从 1 变 0 或从 0 变 1，位置和 位值被翻转
+可以通过纠错编码处理；接收方
+误
+长度都还是对的
+知道该位置存在
+传输丢 某些位根本没到达
+数据长度变短，后续 会破坏分块对齐，可能导致后续
+失
+全部错位
+全部无法解密
+==两者的处理方法完全不同。传输错误是「值错了」
+，可以用纠错码修复，或者靠模式的错误传播特性把影响
+局限在小范围；传输丢失是「位置错了」，一旦发生，接收方必须重新建立同步，否则后续所有数据都解不出
+来。所以在丢包频繁的信道上使用分组模式（CBC）会有问题，而 CTR 模式因为可以按计数器定位密钥流，丢
+一段之后可以直接跳到下一个位置继续解。==
+
+错误传播的定义与判定
+
+课件的定义写得很精确：如果密文中一位出错导致明文中不止一位出错，就说明解密过程存在错误传播。按
+这个定义逐个判断四种模式：==
+模式 一位密文出错导致多少位明文出错
+是否算错误传播
+ECB
+同块内经过雪崩效应，整块明文都错 是
+CBC
+当前块整块错 + 下一块在相同比特位错 是
+CTR
+只有对应位置的一位错
+否
+CFB
+当前块一位错 + 下一块整块错
+是
+==CTR 是唯一不产生错误传播的模式，原因在它的结构：密钥流只由「密钥与计数器」生成，与密文本身无
+关。所以密文某一位出错，只影响对应的那一位明文，不会像 CBC/ECB 那样经过分组密码的雪崩效应扩散到整
+块。这也是 5.28 节「错误传播有限」这条性质的最佳体现。==
+==需要注意的是这个定义把 ECB 也判为有错误传播。因为 ECB 虽然是「独立加密每一块」
+，但块内经过完整的
+分组密码运算，一位密文出错会让整块明文在雪崩效应下全部出错——所以它虽然不跨块传播，块内仍然是传
+播的。==
+==
+
+（计数器模式）
+
+5.30 Counter Mode (CTR)
+
+Use block cipher like stream cipher
+
+加密：
+C0 = P0 ⊕ E(K, IV)
+C1 = P1 ⊕ E(K, IV+1)
+C2 = P2 ⊕ E(K, IV+2), …
+
+解密：
+P0 = C0 ⊕ E(K, IV)
+
+39 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+P1 = C1 ⊕ E(K, IV+1)
+P2 = C2 ⊕ E(K, IV+2), …
+CTR is good for random access (both READ and WRITE)
+CBC is good for random READ only, but not WRITE
+
+机制说明
+
+模式的做法是把分组密码当成密钥流生成器使用：用一个递增的计数器作为分组密码的输入，把输出当
+作密钥流，再与明文逐块异或。==
+步骤 操作
+说明
+1
+计算 E(K, IV + i) 用分组密码加密「IV 加 i」，得到第 i 块的密钥流
+2
+与明文块异或
+Ci = Pi ⊕ E(K, IV + i)
+3
+解密时重复第 1 步 密钥流与密文无关，所以解密和加密做同一件事
+==CTR 的加密和解密是完全相同的操作：都是先算密钥流，再与数据异或。这与一次性密码本的结构一致（第
+04 讲 4.16 节：加密和解密都是再异或一次密钥）
+。因为它根本不做「解密」运算——分组密码只用来生成密钥
+流，不需要用它的逆变换。这也是 CTR 的一大实现优势：只需要实现加密方向的分组密码，省掉了逆变换的代
+码或电路。==
+==CTR
+
+为什么 CTR 适合随机访问
+
+课件给出的结论是：CTR 适合随机访问（读和写都可以），CBC 只适合随机读、不适合随机写。这个差别的
+来源是两种模式中「第 i 块密文依赖哪些东西」：==
+模 Ci 依赖什么
+能否直接算第 i 块
+能否直接改第 i 块
+式
+Ci = Pi ⊕ E(K, IV+i)， 可以——直接算出
+CTR
+可以——改 Pi 得到新 Ci，不影响其他块
+只依赖 K、IV、i
+E(K, IV+i) 即可
+Ci = E(K, Ci-1 ⊕ Pi)， 可以——从 IV 开始往
+不可以——改 Pi 会改变 Ci，进而改变
+CBC
+依赖前一块密文
+后算到第 i 块
+C(i+1)、C(i+2)……整条链全变
+==这就是「随机访问」在两种模式下的表现。假设要加密一个 1GB 的文件，只想读取其中某个偏移量处的一
+小块数据：CBC 需要从头解密到那个位置（或至少从最近的检查点开始），CTR 可以直接算出那个位置的密钥
+流，一步到位。反过来，如果要修改文件中间的一小块并保持其余部分不变：CTR 可以直接改（只影响对应
+块），CBC 则会导致该块之后的所有内容全部改变，等于重写整个文件。==
+==这也是为什么 CTR（及其变体，如 GCM）在现代磁盘加密、网络协议中被广泛使用，而以 CBC 为基础的方
+案在需要随机写入的场景中很受限。==
+==
+
+参数与取值
+
+40 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+参数
+
+2026-09-18
+
+取值要求
+随机（课件用 IV
+表示）
+每块加 1
+
+计数器初值
+
+依据
+与 CBC 的 IV 一样，必须随机且不重复
+
+计数器递增方式
+课件公式中写作 IV、IV+1、IV+2
+同一密钥下计数 绝对不允许
+否则两条消息的密钥流相同，异或即可消去（同第 04 讲一次性
+器复用
+密码本复用的问题）
+需要填充
+不需要（流模式） 可以逐位处理，最后一块不满也不必填充
+==「计数器不能复用」是 CTR 模式最关键的使用约束，比 CBC 的 IV 约束更严格。原因是 CBC 中 IV 重复只是
+让相同前缀的明文产生相同密文前缀，而 CTR 中计数器重复会让整段密钥流相同，两条消息异或后密钥流完全
+抵消，直接暴露两份明文的异或。这与一次性密码本复用密钥的后果完全一样。==
+
+（密码反馈模式）
+
+5.31 Cipher Feedback Mode (CFB)
+One more mode…
+
+Use block cipher like stream cipher (like counter mode)
+
+加密：
+C0 = P0 ⊕ E(K, IV)
+C1 = P1 ⊕ E(K, C0)
+C2 = P2 ⊕ E(K, C1), …
+
+解密：
+P0 = C0 ⊕ E(K, IV)
+P1 = C1 ⊕ E(K, C0)
+P2 = C2 ⊕ E(K, C1), …
+
+CFB Mode
+
+密钥 K
+
+的工作图示
+E
+
+（K）
+
+密钥流
+⊕
+明文 P
+
+密文 C
+
+回送寄存器
+
+移位寄存器
+（初始为 IV）
+
+传输
+
+接收方移位寄存
+器
+E
+
+密钥 K
+
+（K）
+
+密钥流
+⊕
+
+明文 P
+
+收到的密文 C
+
+课件用编号标出十个步骤，概括为：发送方把寄存器内容送入加密函数（步骤 1–2），输出与明文异或得到密文
+（步骤 3），密文同时被送回寄存器（步骤 4–5）；接收方把收到的密文送入寄存器（步骤 6–7），用同一把密钥
+加密得到相同的密钥流（步骤 7），与密文异或还原明文（步骤 8）；两侧的寄存器同步更新（步骤 9–10）。
+
+（ 的错误传播）
+
+CFB Error CFB
+
+41 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+第 i+1 块（受影响）
+
+第 i+2 块（恢复）
+
+（K）
+
+E
+
+密钥流（正常）
+
+Cᵢ₊₂
+
+寄存器（正常）
+E
+
+（K）
+
+（正常）
+
+（K）
+
+密钥流（正常）
+
+密钥流（整块异
+常）
+
+（出错）
+
+Cᵢ
+
+Cᵢ₊₁
+
+⊕
+
+⊕
+Pᵢ₊₂
+
+第 i 块（正常）
+
+寄存器（含出错
+的 Cᵢ，整块异
+常）
+
+寄存器（含正常
+的 Cᵢ₊₁）
+E
+
+2026-09-18
+
+⊕
+（整块出错）
+
+Pᵢ₊₁
+
+（在相同比特
+位出错）
+
+Pᵢ
+
+与 CTR 的相似之处是都把分组密码当流密码用，区别在于密钥流由什么生成：CTR 用递增的计数器，
+CFB 用前一块密文。==
+模式 密钥流来源
+公式
+CTR
+密钥 + 递增计数器 Ci = Pi ⊕ E(K, IV+i)
+CFB
+密钥 + 前一块密文 Ci = Pi ⊕ E(K, C(i-1))
+==CFB 的第一个分块没有「前一块密文」
+，所以同样需要一个初始值 IV 来填充寄存器（与 CBC 一样）。之后每
+一块加密完成后，生成的密文会被送回寄存器，作为下一块密钥流的输入。这就是「密码反馈」这个名称的由
+来——密文被反馈回输入端。==
+==CFB
+
+CFB
+
+的错误传播行为
+
+课件用一张三栏的图对比了三个连续分块的情况，结论是：一个密文块出错会同时影响当前块和下一块，从
+第三块起恢复正常。== 具体情况：
+位置 出错情况
+原因
+Pi 在出错的相同比特
+Pi = Ci ⊕ E(K, 寄存器)，Ci 的某位错了，Pi 的对应位就错；
+第 i 块 明文
+位上出错
+密钥流本身是对的
+第 i+1 明文 P(i+1) 整块出错
+第 i 块的出错密文被送回寄存器，导致寄存器内容整体错误，E(K,
+块
+寄存器) 的输出整块错误
+第 i+2 恢复正常
+寄存器里装的是第 i+1 块的密文，而它是正确的，所以密钥流恢复
+块
+正常
+==这解释了一个常被问到的问题：为什么 CFB 的错误会「跨块」传播？因为在 CFB 中密文本身就是密钥流的
+输入——错误被反馈回去了。这与 CTR 形成鲜明对比：CTR 的密钥流只依赖计数器，与密文无关，所以错误不
+会传播。==
+==同时也要注意 CFB 的一个优点：从第 i+2 块起就恢复了。也就是说错误不会无限传播下去，这是「自同步」
+特性——因为寄存器每次都被最新收到的密文块完全覆盖，只要有一块收到了正确的密文，同步就恢复了。
+==
+
+42 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+也有类似的自同步能力（见下一节），而 ECB 一旦某块出错，那一块永远好不了（因为它不依赖其他块，
+也就无法从其他块恢复）。==
+CBC
+
+参数与取值
+
+参数
+初始向量 IV
+密钥流来源
+错误传播范围
+恢复位置
+并行性
+需要填充
+
+取值要求
+与分组长度相同，随机
+前一块密文
+当前块（位级）+ 下一块（整块）
+第 i+2 块起
+加密不能并行（依赖前一块密文）；解密可以并行
+不需要（流模式）
+
+5.32 CBC Mode and CBC Error
+CBC
+
+的工作图示
+
+依据
+用于初始化寄存器
+课件公式 C1 = P1 ⊕ E(K, C0)
+课件图示
+课件图示中第三栏恢复正常
+Pi 只依赖 Ci 与 C(i-1)
+可逐位处理
+
+（CBC 的工作图示与错误传播）
+
+IV
+
+⊕
+
+E
+
+（K）
+
+C0
+
+⊕
+
+P0
+
+E
+
+（K）
+
+C1
+
+P1
+
+（
+
+的错误传播）
+
+CBC Error CBC
+
+第 i+1 块（受影响）
+
+第 i+2 块（恢复）
+
+（正常）
+
+（正常）
+（K）
+
+D
+
+D
+
+（正常）
+
+正常
+
+（出错）
+
+（正常）
+
+CBC
+
+D
+
+（正常）
+
+（在相同比
+特位出错）
+
+Pᵢ₊₁
+
+的错误传播规律与 CFB 相反，这是最容易搞混的一处对比：==
+43 / 53
+
+（K）
+
+整块异常
+
+Cᵢ₋₁
+
+⊕
+
+的错误传播行为
+
+==CBC
+
+Cᵢ
+
+（K）
+
+正常
+
+Cᵢ
+
+⊕
+Pᵢ₊₂
+
+（出错）
+
+Cᵢ₊₁
+
+Cᵢ₊₂
+
+Cᵢ₊₁
+
+第 i 块（受影响）
+
+⊕
+（整块出错）
+
+Pᵢ
+
+05-Symmetric-Key-Encryption-II-
+
+位置
+
+课件扩展讲解.md
+
+出错情况
+
+第 i 块 明文 Pi 整块出错
+
+2026-09-18
+
+原因
+Pi = C(i-1) ⊕ D(K, Ci)
+
+让输出的整块都变了
+
+，出错的 Ci 要经过分组密码解密，雪崩效应
+
+第 i+1 明文 P(i+1) 在相同 P(i+1) = Ci ⊕ D(K, C(i+1))，出错的 Ci 在这里只参与一次异或，不
+块
+比特位出错
+会扩散；D(K, C(i+1)) 本身是正常的
+第 i+2 恢复正常
+使用的 C(i+1) 是正确的
+块
+==把 CBC 和 CFB 并排放在一起看，规律就清楚了：==
+出错密文块在下一块中经过什 结果
+模式 出错密文块在当前块中经过什
+么
+么
+当前块整块错，下一块位级
+CBC
+经过分组密码的解密运算
+只参与一次异或
+错
+被送进寄存器再经分组密码加 当前块位级错，下一块整块
+CFB
+只参与一次异或
+密
+错
+==这张表把两种模式的结构差异解释得很彻底。判断「错误影响哪一块的哪些位」
+，只需要看那个出错的密文
+块在每一块中是被送进了分组密码运算，还是只参与了一次异或。被送进分组密码的，输出会因雪崩效应整块
+出错；只参与异或的，错误严格限定在对应的比特位上。==
+==两个模式都在第 i+2 块恢复，这是它们共同的自同步能力：只要有一块密文完整正确，链接就被重置到正确
+状态。而 ECB 完全没有这种能力——它每一块都独立，出错的那一块永远无法从其他块恢复，因为它从不依赖
+其他块。==
+==课件的第 104 页是 CBC 模式工作图的重复出现（与第 95 页内容相同）
+，第 105 页是 CBC 的错误传播图。这
+两页与 CFB 的两页（第 102、103 页）构成一一对应的对比结构，复习时建议成对阅读。==
+
+应用场景
+
+信道特征
+适合的模式
+原因
+可靠信道（如本地存 任意模式均可，CBC 不会出现传输错误，错误传播不构成问题
+储）
+常用
+有噪声、会出现位翻 CTR
+唯一不产生错误传播的模式，一位错只影响一位
+转的信道
+会丢包、会丢位的信 CTR
+可按计数器位置直接跳到下一个有效块，不必重新同步
+道
+需要检测而非容忍错 CBC，或 CTR 配合完 分组模式天然会因错误传播而「结果明显不对」，但需配
+误
+整性校验
+合 MAC 才能真正检测
+==最后一行值得强调：错误传播本身不是纯粹的好事或坏事。在很多场景下，错误传播反而是一种预警——密
+文被篡改后解出的明文会明显异常，接收方能察觉到。而 CTR 因为不传播错误，篡改一个字节能精确地只改一
+个明文字节，攻击者可以在不被察觉的情况下修改内容。这就是为什么 CTR 这类模式在实际使用中几乎总是搭
+44 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+配一个消息认证码（MAC）一起使用，单独使用是不安全的。这一点超出了本次材料的范围，但结论需要记
+住。==
+
+（补充材料：
+
+5.33 Supplementary Materials: Practical Cipher Knowledge
+
+实用密码判断）
+
+课件第 106 页标明后续内容为补充材料。第 107 页给出以下内容：
+I am not a cryptographer – how do I know a good cipher?
+Basic cipher analysis in under a minute
+
+：For symmetric ciphers key > 128 is now considered best practice
+Public：Security cannot come from obscurity (Kerkhoffs principle)
+Standard：If the cipher is as result of open competition good, if proprietary be wary? If it is old
+Keysize
+
+and public and still not 'broken' then could be OK.
+
+：Of the basic modes CBC is considered good (ECB not good)
+==这一页给出的是给非密码学专业的工程师用的四步判断法。命题的场景很具体：你不是密码学家，但需要判
+断一个现成的密码实现能不能用。==
+步 检查项
+判断标准
+依据
+骤
+第 5.8 节：现行最低推荐
+1
+密钥长度 Keysize 对称密码的密钥应大于 128 位
+128 位
+算法是否公开
+2
+安全性不能来自隐藏（Kerckhoffs 原则）
+第 4.5 节：算法必须公开
+Mode of operation?
+
+Public
+
+公开竞赛产生的算法是好的；专有算法需警惕； 第 5.11 节：AES 就是公开
+Standard
+老旧、公开且至今未被攻破的也可以接受
+竞赛的产物
+工作模式 Mode of 基本模式中 CBC 被认为是好的，ECB 不好
+第 5.26–5.27 节：ECB 有剪
+4
+operation
+切粘贴攻击与重复模式泄露
+==四步的顺序不是随意的，它们按「成本从低到高」排列：第 1 步看一个数字，第 2、3 步查一下算法来历，
+第 4 步检查配置。全部做完不到一分钟就能筛掉大部分不合格的实现。==
+==第 3 步的措辞值得留意，它给了三种情形的不同处理：==
+情形
+判断
+理由
+公开竞赛产生的算法
+好
+经历了大量公开分析（如 AES）
+Kerckhoffs 原则；未被公开检验；无法判断是否
+专有算法（proprietary） 需警惕（be wary） 违反
+有结构性缺陷
+老旧、公开、至今未被 可以接受（could be 经受住了时间检验，但要注意密钥长度是否满足第 1
+攻破
+OK）
+步
+==第 4 步「CBC 好、ECB 不好」是一个可以直接用于配置检查的经验结论。它之所以成立，是因为 ECB 的弱
+点（重复模式泄露与剪切粘贴攻击）不是靠调参能解决的，而是结构性的，只能换模式。==
+3
+
+是否是标准
+
+45 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+应用场景
+
+这四步在实际工作中的用法是筛选而非评估。它的定位是：你不需要证明某个实现是安全的（那是密码学家
+的事），只需要判断它是否明显不合格。所以四步的判定都用了「好 / 需警惕 / 可接受」这类分档表述，而不是
+「安全 / 不安全」的绝对结论。==
+==一个需要注意的局限：这四步只能检查「算法与配置」
+，检查不了「实现」。一个用 AES-256 加 CBC 模式的
+实现，如果随机数生成器有缺陷、密钥硬编码在固件里、或者侧信道防护没做好，仍然可能完全不安全。第五
+步（代码与实现审查）超出了本页的范围。==
+==
+
+5.34 Mifare Classic
+
+（Mifare Classic 案例）
+
+Developed in 1995 (NXP Semiconductor) – Crypto1 algorithm
+48 bit key
+
+，stream cipher（流密码）
+
+Used in a significant number of current systems
+
+（门禁）
+Travel（交通）
+Closed payment（封闭场景支付）
+Access control
+
+Cipher kept secret…was securely used for a long time
+Researchers reverse engineered cipher by analysis of the IC architecture
+Subsequently another group also used these findings to reconstruct the full cipher
+Mifare Classic also shown to have further security flaws
+
+课件随后用两页展示了逆向工程的过程，均标注来源为 Nohl, et al (2008)：
+第 109 页：Mifare Classic Metal Layers（芯片的金属层显微照片）
+第 110 页：Reconstructing the Algorithm（从版图重建算法）
+==这个案例是本章唯一一个现实产品被攻破的完整实例，它的价值在于把前面所有分散的知识点串在一起。
+==
+
+项目
+内容
+开发时间与厂商 1995 年，NXP 半导体
+算法名称
+Crypto1
+密钥长度
+48 位
+类型
+流密码
+应用领域
+门禁、交通、封闭场景支付
+设计取向
+算法保密（Cipher kept secret）
+==48 位密钥是一个关键数字。 按第 5.8 节的算法，密钥空间只有 2^48 ≈ 2.8×10¹⁴ 个。把 DES 的破解条件套
+进来——1977 年估算的 10^6 处理器 × 10^6 次/秒可以在 10 小时内破 2^56——那么 2^48 只需几分之一的时
+间。也就是说，即使算法本身没有任何缺陷，48 位的密钥长度也已经不够。这一点与前面讲「最低推荐 128
+位」直接呼应。==
+
+算法保密带来的问题
+46 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+课件的措辞是：Crypto1 的算法被保密，并且「在很长一段时间里安全地使用」（was securely used for a
+long time）
+。这句话里「很长时间」是理解本案的关键——它说明保密确实带来了一段时间的表面安全。==
+==但保密的问题不在「当下会不会被破」
+，而在于你无法评估自己是否安全。算法被保密意味着没有公开的分
+析能证明它没有结构性缺陷，设计者自己也难以确信。而且保密无法永久维持：芯片要量产、要授权给集成
+商、要交给代工厂制造，接触面越大越难控制。==
+==
+
+逆向工程的过程
+
+研究者没有拿到算法文档，也没有拿到密钥，而是从芯片的版图入手。课件第 109 页展示的是芯片的金属层
+显微照片——把芯片逐层剥离并拍照，就能看到电路的实际布局。第 110 页展示的是从这些版图重建出算法的
+过程。==
+==
+
+芯片实物
+
+逐层剥离
+拍摄金属层照片
+
+读出版图上的
+逻辑门与连线结
+构
+
+重建出算法
+（Crypto1）
+
+另一组研究者
+独立复现并验证
+
+发现更多安全缺
+陷
+
+这条路径值得注意：它绕过了整个密码学的防线。算法保密是为了防止攻击者知道算法，但攻击者不需要知
+道算法——他们可以直接从物理器件里把它读出来。这就是第 4.5 节 Kerckhoffs 原则背后那层更实际的考虑：
+在通用硬件上运行的算法，物理上无法保密。只要攻击者能接触到芯片，算法就相当于公开。==
+==课件还提到另有一组研究者用同样的发现独立重建了完整算法。这种「独立复现」在密码学分析中是重要的
+验证环节，它排除了偶然猜中的可能——与第 5.7 节 DES「三十多年分析未发现后门」是同一类保证，只是结
+论相反。==
+==最后一行「Mifare Classic 还被发现有其他安全缺陷」说明密钥长度和算法保密并不是它唯二的问题。加上
+后续发现的其他缺陷，这个产品已经不适合用于安全敏感场景。==
+==
+
+应用场景
+
+这个案例在实际工作中有两个直接用途。==
+==第一，用于说服采购决策。 当某个供应商声称「我们的算法是专有的、别人不知道，所以更安全」时，
+Mifare Classic 是一个现成的反例。判断依据不是「已有研究者公布了算法」
+，而是「算法保密使其无法被评
+估，而且物理上难以维持保密」。这与第 5.33 节四步判断法中第 3 步「专有算法需警惕」完全一致。==
+==第二，用于估算遗留系统的风险。 Mifare Classic 声称在门禁、交通、封闭支付中仍有大量部署。评估这类
+系统时，48 位密钥长度本身就是硬伤，不需要等待任何新发现。这与第 5.8 节给出的「最低推荐 128 位」是同
+一个判断标准，与算法是否已知无关。==
+==
+
+参数与取值
+参数
+取值
+与现行标准的对比
+密钥长度 48 位
+远低于现行最低推荐 128 位
+密钥空间 2^48 ≈ 2.8×10¹⁴ DES 的 2^56 已在 1977 年被估算为可破
+算法公开性 保密
+违反 Kerckhoffs 原则
+47 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+参数
+逆向方式
+
+课件扩展讲解.md
+
+2026-09-18
+
+取值
+与现行标准的对比
+从芯片版图重建 说明物理访问可绕过算法保密
+
+5.35 Security Through Obscurity
+
+（依赖隐藏的安全）
+
+Legacy/proprietary RFID systems available and possibly used for security sensitive applications.
+Several examples of reverse engineering
+
+、
+
+、
+
+、
+
+NXP Mifare Classic TI DST NXP HiTag Microchip Keeloq
+The first….
+
+、HID and Atmel CryptoRF
+
+TI DST algorithm reverse engineered (2005), used for Speedpass, car immobilizers
+Researchers had general idea of cipher architecture used black box, brute force method
+Recover the 40-bit key in a few hours and masquerade as a real DST device
+
+这一页把 Mifare Classic 从个案提升到一类问题：依赖算法保密来获得安全（security through obscurity）。
+课件指出这类系统并非孤例，而是有多个可查的逆向工程案例。==
+系统
+说明
+NXP Mifare Classic
+见 5.34 节
+TI DST
+本节详述
+NXP HiTag
+被逆向的老式 RFID
+Microchip Keeloq
+被逆向的无钥匙进入系统
+HID 与 Atmel CryptoRF 同一批被逆向的遗留系统
+==这份清单本身就是一个结论：依赖保密的安全方案在长期看几乎无一例外会被攻破。这里的每一个名字都对
+应一次公开的逆向工程。这为第 5.33 节那句「专有算法需警惕」提供了具体依据。==
+==
+
+TI DST
+
+案例
+
+课件重点介绍了清单里的第一个案例，它的方法与 Mifare Classic 不同，值得对比学习：==
+要素
+内容
+逆向时间 2005 年
+应用场景 Speedpass 支付、汽车防盗器（immobilizer）
+密钥长度 40 位
+攻击方法 研究者对密码架构有大致的推测，把它当黑盒处理，用暴力破解
+攻击结果 几小时内恢复出 40 位密钥，并能够冒充真实的 DST 设备
+==这个案例的攻击方法很有启发性：研究者没有拿到算法细节，也没有做物理逆向，而是先根据公开信息推测
+出密码的大致架构（属于哪一类结构、有哪些部件），然后把它当成一个黑盒，用暴力破解的方式把密钥搜出
+来。这说明即便攻不破算法本身，密钥长度不足也足以致命。==
+==
+
+48 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+位密钥空间只有 2^40 ≈ 1.1×10¹² 个。按第 5.8 节的计算方式，这个规模用普通算力就能在可接受的时间
+内穷举完。课件给的结论是「几小时内恢复出密钥」，与量级相符。==
+==「能够冒充真实的 DST 设备」是攻击成功的最终标志，也是比「恢复出密钥」更严重的后果——它意味着
+攻击者不仅能读取数据，还能伪造设备参与系统。在第 02 讲的攻击者分类里，这属于主动攻击者，破坏的是认
+证与完整性。（出自 5.8 节旁边那组定义：攻击目标是「找出密钥」还是「还原明文」，而这里达到了更严重的
+第一条。）==
+==40
+
+应用场景
+
+遗留系统的风险评估需要区分两种情形，因为应对方式完全不同：==
+情形
+判断方式
+应对方式
+算法保密但密钥足够长 需要评估算法本身是否有结构缺陷 如果拿不到分析报告，风险无法评估，只
+能按最坏情况处理
+密钥长度不足（如
+不需要任何额外信息，直接看密钥 必须替换，或至少在协议层加额外的防护
+40、48 位）
+长度即可判定
+与监控
+已有公开的逆向工程结 按「算法已公开」处理
+按公开算法的标准重新评估，若密钥也短
+果
+则属高危
+==TI DST 与 Mifare Classic 分别落在第二行和第三行。区分它们的方法很实用：如果密钥长度已经不够，你不
+需要等算法被逆向就可以判定它不安全；反过来，如果密钥长度足够而算法保密，那么问题就变成「无法评
+估」，这是与前者不同性质的风险。==
+==
+
+本章小结
+
+核心结论：分组密码的安全性由三件事决定——算法设计是否满足混淆、扩散、完备；密钥长度是否足
+够抵抗穷举；以及工作模式是否选对。三者的短板效应很强：DES 设计优秀但密钥太短，ECB 算法正确
+但模式错误，Mifare Classic 则是两头都错（48 位密钥加算法保密）。工作模式的重要性在这个意义上不
+低于算法本身，因为它决定了「相同的明文块会不会产生相同的密文块」。
+关键概念 / 公式：
+Feistel 结构：L1 = R0、R1 = L0 ⊕ f(R0, K)；加解密可共用硬件，f 不必可逆
+三条性质：混淆（密钥敏感）、扩散（明文敏感）、完备（密文每位依赖密钥每位）
+暴力破解：密钥空间 2^n，平均尝试 2^(n-1)，最低推荐 128 位
+AES：128 位分组，密钥 128/192/256 位，10–14 轮，四步变换，AddRoundKey 执行 N+1 次，第
+i 轮用 w[4i] 至 w[4i+3]
+有限域：GF(2^8) 加法即异或，乘法展开后对 m(x) = x8 + x4 + x3 + x + 1 取模
+四种模式：ECB Ci = E(K, Pi)；CBC Ci = E(K, Ci-1 ⊕ Pi)；CTR Ci = Pi ⊕ E(K,
+IV+i)；CFB Ci = Pi ⊕ E(K, C(i-1))
+错误传播：CBC 为「当前块整块错 + 下一块位级错」；CFB 为「当前块位级错 + 下一块整块错」；
+CTR 无传播
+常见误区：
+把「分组长度」和「密钥长度」混为一谈。DES 是 64 位分组、56 位密钥，两者是不同的参数。
+认为 Feistel 结构的轮函数也必须可逆。f 可以不可逆，因为它的输出只参与异或。
+把混淆与扩散搞反。混淆由密钥变化触发，扩散由明文变化触发。
+49 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+认为 AES 解密就是「把加密步骤倒着做一遍用同一套变换」。每一步都需要各自的逆变换，所以不
+能共用硬件。
+认为 AES 只在列混合一步用有限域。S 盒的构造同样基于 GF(2^8)。
+认为 CBC 的 IV 必须保密。IV 只需随机，不需要保密，但同一密钥下绝对不能重复。
+认为 CTR 不传播错误是优点。篡改一个字节能精确地只改一个明文字节而不被察觉，所以 CTR 单
+独使用不安全，必须配 MAC。
+把 CBC 和 CFB 的错误传播规律记反。判断方法：看出错的密文块在每一块中是进了分组密码运算
+（整块错），还是只参与异或（位级错）。
+认为「算法保密」等于更安全。第 5.34、5.35 节给出了五个被逆向的实例。
+
+考点提示
+
+推断考点 1：密钥空间与暴力破解时间的计算，含 2^n、2^(n-1) 与给定算力下的耗时。
+推断依据：第 5.8 节给出完整公式与两组具体数字（单机 1000 年以上、并行机 10 小时 / 2000 万
+美元），并在第 5.23 节连续追问 DES、AES、一次性密码本、RC4 四种算法的密钥空间，这种「公
+式 + 例 + 追问」的结构是典型的命题形式。
+推断考点 2：Feistel 结构的加解密公式与可逆性论证。
+推断依据：课件用两页分别给出结构的完整示图与逐条文字说明，并单独强调「解密时每一步可
+逆」。
+推断考点 3：AES 的四步变换及其分工，特别是「哪一步提供非线性」「哪一步用有限域」「最后一轮少
+哪一步」。
+推断依据：课件对四步变换逐一用单页展开（字节替换、行移位、列混合、轮密钥加各占一到多
+页），并在参数页专门用括号标注「最后一轮除外」。
+推断考点 4：有限域 GF(2^8) 上的加法与乘法运算，以及 MixColumn 的完整计算。
+推断依据：课件用两页给出有限域的基础定义、加法与乘法示例，再用一页给出 MixColumn 的八
+步完整算例（从代入字节值到得出 47h），计算过程完整到可以直接出题。
+推断考点 5：四种工作模式的公式与对比，尤其是 ECB 的剪切粘贴攻击、CBC 的 IV 要求、CTR 的随机访
+问优势。
+推断依据：课件对 ECB 用了连续四页（含专门的剪切粘贴攻击页与图像对比页），对 CBC 用了两
+页，对 CTR 与 CFB 各用了两页并配有错误传播图，篇幅分配说明这是本讲的重心。
+推断考点 6：错误传播的判定，即给定一种模式和一个出错的密文块，判断哪些明文块出错、错在哪些
+位。
+推断依据：课件第 98–105 页集中处理传输错误与错误传播，为 CBC 和 CFB 各配一张三栏对比
+图，并给出错误传播的正式定义。
+推断考点 7：实用密码判断四步法。
+推断依据：课件把它单列为补充材料的第一页，用四个带粗体标题的要点组织，这种清单式结构
+通常就是考点。
+说明：以上均为基于课件内容密度与演示篇幅的推断，课件未标注任何考点信息。另需注意课件第 106
+页把后续内容标明为「补充材料」（Supplementary Materials），是否纳入考核范围课件未作说明。
+
+自测题
+题1
+
+考查能力：计算
+题目：某系统使用一个密钥长度为 80 位的分组密码。假设攻击者拥有 10^15 次加密/秒的算力，请估算
+穷举密钥所需的平均时间，并判断这个密钥长度是否满足现行建议。
+50 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+题2
+
+题3
+
+课件扩展讲解.md
+
+2026-09-18
+
+参考答案：
+1. 密钥空间大小：2^80 ≈ 1.2×10^24
+2. 平均需要尝试的次数：2^79 ≈ 6.0×10^23
+3. 所需时间：6.0×10^23 ÷ 10^15 = 6.0×10^8 秒
+4. 换算：6.0×10^8 ÷ (3600 × 24 × 365) ≈ 19.0 年
+5. 判断：不满足现行建议。按第 5.8 节的标准，最低推荐 128 位。80 位在这台机器的算力下平均 19
+年可破，而 10^15 次/秒的算力在当今并非不可获得（专用硬件集群即可达到），对有能力长期投
+入的攻击者而言这个代价可以接受。
+错因分析：最常见的错误是用 2^80 而不是 2^79——题目问的是「平均时间」，应取密钥空间的一半。第
+二个错误是算完秒数不换算成可理解的单位，无法判断「19 年」是否算长。第三是只给出数字而不作判
+断——题目问了「是否满足现行建议」，必须对照 128 位这条标准给出结论。
+考查能力：解释
+题目：一位同事说：「AES 用 Feistel 结构，所以加密和解密可以共用同一套电路，实现很省资源。」请指
+出这段话中的错误并说明理由。
+参考答案：错误在于把 AES 的结构当成了 Feistel。正确说法有三点。
+1. AES 不使用 Feistel 结构，它用的是替换-置换网络（SPN）
+。课件明确写着「Not using Feistel
+round function (unlike DES)」
+。
+2. 两者每轮处理的数据量不同：Feistel 每轮只变换数据块的一半（另一半原样传递）
+，SPN 每轮变换
+整个数据块。
+3. 因此加解密能否共用硬件也不同。Feistel 之所以能共用，是因为它的轮函数 f 允许不可逆——f 的
+输出只参与一次异或，而异或自逆。AES 每轮作用在整个数据块上，每一步都必须是可逆的，所
+以加密用 S 盒、解密要用逆 S 盒；加密左移、解密要右移；加密乘矩阵、解密要乘逆矩阵。AES
+的加解密不能共用同一套硬件，这正是它放弃 Feistel 结构付出的代价。
+错因分析：常见错法只答「AES 不用 Feistel」而不解释为什么这关系到能否共用硬件。这道题的关键在
+于把「Feistel 允许 f 不可逆」与「SPN 要求每步可逆」这两件事联系起来，从而推导出硬件实现上的差
+别。
+
+考查能力：应用
+题目：某公司要为一个 5GB 的视频文件做本地存储加密，要求能够随机读写（播放器需要跳到文件的任
+意位置开始播放，剪辑软件还需要修改中间片段）。同时另有一个需求：为一条带宽受限、偶发丢包的无
+线链路加密实时语音流。请分别为这两个需求推荐一种工作模式，并说明理由。
+参考答案：
+推荐 理由
+需求
+模式
+① 随机读：Ci = Pi ⊕ E(K, IV+i)，只需算出目标位置的密钥流即可直接解密，不
+5GB 文
+必从头算起。② 随机写：修改第 i 块只影响第 i 块，其后内容不变；CBC 下修改一块会
+件的随 CTR 导致从该块起的所有密文全部改变（因为 Ci 依赖 Ci-1）。课件明确写着「CTR is good
+机读写
+for random access (both READ and WRITE)，CBC is good for random READ only, but
+not WRITE」
+51 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+推荐 理由
+模式
+无线链
+① 流模式，不需要填充，适合连续的语音比特流。② 错误不传播：语音链路会出现位
+路上的 CTR 翻转，CTR 下一位密文出错只影响对应的一位明文，其余部分完好；CBC 或 CFB 下一位
+实时语
+出错会导致一块甚至两块明文受损，听起来就是一段明显的噪声。③ 可以逐位处理，不
+音
+需要等待凑满一个分组
+补充说明：CTR 用于视频存储时需要额外注意两点。第一，计数器在同一密钥下绝不能重复，否则两条
+内容共用同一段密钥流，异或即可解出。第二，CTR 没有完整性保护——攻击者可以精确地翻转明文的
+某一位而不被察觉，因此如果文件需要防篡改，必须额外加消息认证码（MAC）。但就本题给出的两个需
+求（随机读写、抗丢包）而言，CTR 是四个基本模式中唯一同时满足的方案。
+错因分析：常见错法是给视频文件选 CBC 并认为「CBC 比 ECB 安全所以更好」。这是把「安全性」当成
+单一的排序维度。本题的约束是随机读写能力，而 CBC 的第二条公式 Ci = E(K, Ci-1 ⊕ Pi) 决定了
+它无法支持随机写——这是一条独立的、不受安全强度影响的限制。另一个常见错法是给语音流选 CFB
+（理由同样是「流模式」），但忽略了 CFB 的错误传播会让下一块整块出错，在有位翻转的信道上表现明
+显差于 CTR。
+需求
+
+题4
+
+题5
+
+考查能力：计算
+题目：已知 AES 的列混合矩阵第一行系数为 02 03 01 01。现有一列数据的第一个字节为 D4，其余三
+个字节分别为 02、BF、5D。请写出计算 s'0,0 的表达式（不必算出最终结果），并说明计算中用到的两
+条基本运算规则。
+参考答案：
+1. 表达式：s'0,0 = 02·D4 ⊕ 03·02 ⊕ 01·BF ⊕ 01·5D mod m(x)
+2. 其中 m(x) = x^8 + x^4 + x^3 + x + 1
+3. 两条基本运算规则：
+加法即逐位异或：GF(2^8) 上的加法就是按位异或，不进位。所以四个乘积之间用 ⊕ 连
+接，而不是普通加法。
+乘法需展开后取模：先把系数与被乘字节都写成多项式（02 对应 x，03 对应 x+1，01 对应
+1）
+，按普通多项式乘法展开，然后把次数 ≥ 8 的部分对 m(x) 取模，直到结果次数 ≤ 7。
+4. 系数为 01 的两项可以直接写成原值（乘以 1 不变）
+，所以 01·BF = BF、01·5D = 5D。
+错因分析：常见错法有三。第一，把异或写成普通加法，导致出现进位的错误结果。第二，把 02·D4 当
+成整数乘法算成 1A8，正确做法是「把 D4 对应的多项式乘以 x，若次数达到 8 则对 m(x) 取模」。第三，
+漏掉取模步骤，得到次数超过 7 的结果。另需注意 03·02 中的 03 对应多项式 x+1，不是整数 3。
+考查能力：识别
+题目：某公司采购了一批带门禁功能的智能卡，供应商的资料显示：卡片使用厂商自行研发的专有加密
+算法，密钥长度为 48 位，加密方式是流密码；资料中特别注明「算法不公开，因此无法被攻击者破
+解」。请用本章的标准评价这套方案，并指出需要向供应商追问的问题。
+参考答案：
+评价：方案在两处不达标。
+52 / 53
+
+05-Symmetric-Key-Encryption-II-
+
+课件扩展讲解.md
+
+2026-09-18
+
+密钥长度不足。48 位密钥的密钥空间只有 2^48 ≈ 2.8×10¹⁴。参照第 5.8 节的计算方式（1977 年
+估算的 10^6 处理器 × 10^6 次/秒可在 10 小时破开 2^56），48 位的规模更小、更容易穷举。现
+行最低推荐是 128 位，两者相差 80 位——不是小幅不达标，而是差了 2^80 倍的工作量。
+2. 依赖算法保密。资料中「算法不公开所以无法被破解」这个论断在第 4.5 节就被 Kerckhoffs 原则
+否定了：安全性不能来自隐藏。第 5.34 与 5.35 节给出了五个具体反例——NXP Mifare Classic
+（48 位流密码，算法保密，被从芯片版图逆向）、TI DST（40 位，2005 年被黑盒暴力破解并成功
+冒充真设备）、NXP HiTag、Microchip Keeloq、HID 与 Atmel CryptoRF。其中 Mifare Classic 的参
+数（48 位、流密码、算法保密、用于门禁与封闭支付）与本题几乎完全一致，是一个现成的对照
+案例。
+需要追问的问题：
+1. 48 位密钥是硬性限制，还是可以通过配置提升？（若为硬性限制，则属于设计缺陷，无法通过部
+署方式补救）
+2. 算法是否有经过公开分析或第三方评估的报告？（若没有，则风险无法评估，只能按最坏情况处
+理）
+3. 卡片与读卡器之间的通信是否还有算法之外的其他防护措施（如挑战应答协议、会话密钥、异常
+刷卡告警）？
+4. 系统是否支持密钥轮换？48 位密钥一旦泄露，更换密钥能否有效降低影响范围？
+5. 该产品是否有明确的替代计划或升级路径？
+错因分析：常见错法只答「不能用专有算法」这一条，而漏掉密钥长度问题。这道题实际上是两个独立
+缺陷——即使把算法换成 AES，48 位密钥仍然不合格；即使把密钥提到 256 位，算法保密仍使风险无法
+评估。完整的答案需要把两者分开指出，并对每一个给出依据。另一常见错法是把它当成「理论问题」
+而不给出可执行的追问清单，但本题明确要求「指出需要向供应商追问的问题」，因此必须落到具体问题
+上。
+1.
+
+53 / 53
+
+

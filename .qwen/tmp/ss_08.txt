@@ -1,0 +1,2846 @@
+第 08 讲 · Public Key Encryption（公钥加密）
+学习目标
+学完本章应能理解：对称密钥体制的两个死结（密钥怎么送到对方手里、人多起来要管多少把密钥）；公钥
+体制如何用一对密钥同时解开这两个死结；为什么公钥密码的安全性必须架在「单向函数」上，而分解问题
+与离散对数问题正好提供了这样的函数；为什么公钥算法比对称算法慢 100 到 1000 倍，实际系统因此必
+须把两者混起来用；为什么 Diffie-Hellman 能抗住窃听者却挡不住一个能改消息的主动攻击者。
+学完本章应能做到：计算 n 方系统中需要多少把对称密钥；按步骤完成一次完整的 RSA 加解密（由 p、q
+生成 n 与 φ(n)，取 e，用扩展欧几里得算法求 d，再算 C = M^e mod n 与 M = C^d mod n ）；按步骤完
+成一次完整的 ElGamal 加解密；区分分解问题、RSA 问题、离散对数问题与 Diffie-Hellman 问题这四个困
+难问题的相互关系；判断一段密钥长度建议是否满足特定数据保存期限的要求。
+本章在整门课中的位置与前后衔接：本章对应 CILO2 与 CILO5。第 06 讲准备的全部数学工具（gcd、模逆
+元、欧拉 φ 函数、模指数、平方-乘）在本章第一次被真正用上——RSA 的密钥生成过程几乎就是第 06 讲
+6.19 节那几道练习的重复。第 09 讲会用本章的公钥结构去解决对称加密留下的密钥分发问题。
+
+材料来源
+文件名
+
+类
+
+对应小节
+
+主要内容
+
+第 1–3 页（8.1）
+
+上节回顾、本讲内容与 CILO 落点
+
+第 4–7 页（8.2–8.5）
+
+对称密钥的分发规模问题、集中式密钥管理、公钥加密的基本构造与
+
+型
+Lecture 4 -
+
+课
+
+PKE.pdf
+
+件
+
+Lecture 4 -
+
+课
+
+PKE.pdf
+
+件
+
+Lecture 4 -
+
+课
+
+PKE.pdf
+
+件
+
+Lecture 4 -
+
+课
+
+PKE.pdf
+
+件
+
+Lecture 4 -
+
+动机
+第 8–10 页（8.6–8.8）
+
+单向函数、分解问题与离散对数问题、RSA 的完整构造
+
+第 11–12 页（8.9–8.10）
+
+RSA 的两组完整算例
+
+课
+
+第 13–16 页（8.11–
+
+RSA 问题与分解问题的关系、安全性强度、历次 RSA 挑战、密钥长度
+
+PKE.pdf
+
+件
+
+8.14）
+
+建议
+
+Lecture 4 -
+
+课
+
+第 17–20 页（8.15–
+
+ElGamal 方案的加解密流程、两组算例、安全性依据
+
+PKE.pdf
+
+件
+
+8.18）
+
+Lecture 4 -
+
+课
+
+第 21–22 页（8.19–
+
+PKE.pdf
+
+件
+
+8.20）
+
+Lecture 4 -
+
+课
+
+第 23–24 页（8.21–
+
+PKE.pdf
+
+件
+
+8.22）
+
+Lecture 4 -
+
+课
+
+第 25–26 页（8.23–
+
+PKE.pdf
+
+件
+
+8.24）
+
+离散对数问题、Diffie-Hellman 问题
+
+Diffie-Hellman 密钥交换、中间人攻击
+
+公钥与对称密钥的全面对比、后量子密码
+
+中英术语与翻译
+英文简称
+
+英文全称
+
+中文全称
+
+含义
+
+首次出
+现
+
+—
+
+Key Distribution Server
+
+密钥分发服务器
+
+集中保管并分发会话密钥的在线服务器
+
+8.3
+
+—
+
+Session Key
+
+会话密钥
+
+仅在单次会话中使用的临时密钥，真实数据由它
+
+8.3
+
+加密
+—
+
+Single-Point-of-Failure
+
+单点故障
+
+一处失效即导致整个系统失效的环节
+
+8.3
+
+—
+
+Long-term Secret Key
+
+长期密钥
+
+用户与服务器长期共享、只用于保护会话密钥的
+
+8.3
+
+密钥
+—
+
+Public Key Directory
+
+公钥目录
+
+公开发布各用户公钥的目录
+
+8.4
+
+—
+
+One-Way Function
+
+单向函数
+
+正向计算容易、反向求逆困难的函数
+
+8.6
+
+FACTORING
+
+Factorization Problem
+
+分解问题
+
+给定合数 n，求它的素因数分解
+
+8.6
+
+DLP
+
+Discrete Logarithm
+
+离散对数问题
+
+给定 g^a mod p = y 中的 g、y、p，求 a
+
+8.6
+
+RSA 问题
+
+给定 n、e 与 c = m^e mod n ，在不给出 p、
+
+8.11
+
+Problem
+RSAP
+
+RSA Problem
+
+q 的情况下求 m
+—
+
+Public Modulus
+
+公钥模数
+
+RSA 中的 n，等于两个素数 p 与 q 的乘积
+
+8.7
+
+—
+
+Public Exponent
+
+公钥指数
+
+RSA 中的 e，与 φ(n) 互素
+
+8.7
+
+—
+
+Private Exponent
+
+私钥指数
+
+RSA 中的 d，满足 de ≡ 1 (mod φ(n))
+
+8.7
+
+—
+
+ElGamal Encryption
+
+ElGamal 加密方案
+
+基于离散对数问题的公钥加密方案
+
+8.15
+
+本原根（生成元）
+
+能让 g^1, g^2, …, g^(p-2) mod p 全部不
+
+8.15
+
+Scheme
+—
+
+Primitive Root
+
+等于 1 的 g
+—
+
+Diffie-Hellman Problem
+
+Diffie-Hellman 问题
+
+已知 g^x mod p 与 g^y mod p ，求 g^(x
+
+8.20
+
+y) mod p
+—
+
+MITM
+
+Diffie-Hellman Key
+
+Diffie-Hellman 密钥
+
+双方公开交换数值、各自算出同一共享密钥的协
+
+Exchange
+
+交换
+
+议
+
+Man-in-the-Middle
+
+中间人攻击
+
+攻击者插入通信双方之间，分别与两边建立独立
+
+Attack
+ECC
+
+Elliptic Curve
+
+8.21
+
+8.22
+
+密钥
+椭圆曲线密码
+
+基于椭圆曲线离散对数问题的公钥方案
+
+8.23
+
+Cryptography
+—
+
+Post-Quantum Crypto
+
+后量子密码
+
+能抵抗量子计算机攻击的新型公钥密码
+
+8.24
+
+—
+
+Lattice-based
+
+格密码
+
+基于格上的困难问题构造的后量子方案
+
+8.24
+
+编码密码
+
+基于纠错码的译码困难性构造的后量子方案
+
+8.24
+
+Cryptography
+—
+
+Code-based
+Cryptography
+
+一段话总结
+本章解决的是第 04、05 讲留下的两个死结。第一个死结是「对称加密的密钥怎么安全地送到对方手里」——如
+果双方已经有安全信道，那加密本身就没必要了；第二个死结是规模问题， n 方两两通信需要 n(n-1)/2 把密
+钥，一百个人就是 4950 把。公钥体制用一对密钥同时解开这两个结：公钥公开、私钥自留，谁都能给 Bob 加
+密，只有 Bob 能解密，于是不需要事先共享任何秘密。但这套办法的代价很高：它没有暴力破解之外的安全性
+来源，必须架在一个「正向容易、反向极难」的数学落差上——RSA 架在分解问题上，ElGamal 与 DiffieHellman 架在离散对数问题上。这三个困难问题带来两个直接后果：一是公钥算法比对称算法慢 100 到 1000
+倍，所以真实系统里只用它来传递一把对称的会话密钥，数据本身仍由对称算法加密；二是安全性依赖「困难问
+题在当前算力下不可解」这个假设，一旦出现能高效分解大数或求离散对数的办法，整套体系就失效——量子
+计算机上的 Shor 算法正是这样的威胁，因此后量子密码的标准化从 2016 年起就一直在推进。最后，DiffieHellman 那一节给出了本章最重要的一个教训：一个协议可以抗住窃听者（被动攻击）却在被动的安全性上毫
+无问题的情况下，被一个能改消息的主动攻击者用中间人攻击完全击穿。这个区别在第 02 讲的「被动威胁与主
+动威胁」里已经讲过，本章给出了它最典型的实例。
+
+8.1 Lecture Recaps and This Lecture's Focus（上节回顾与本讲落点）
+Reminder of previous lecture（上节内容回顾）
+Number theory
+Basic number theory for cryptography
+Familiar with terminology
+Need to have functional knowledge
+课件对第 06 讲提了三点要求，第三点值得留意：要有"可用的知识"（functional knowledge），也就是不只
+是认得这些术语，而是能真的动手算。这个要求正好印证了第 06 讲 6.19 节那四道练习的必要性——本章 RSA
+的密钥生成步骤，几乎就是把那四道练习重做一遍。
+
+Today's Lecture（本讲内容与落点）
+Asymmetric encryption
+Difference between symmetric and asymmetric
+RSA and El-Gamal
+CILO2 and CILO5
+(technology that impact systems, and security mechanisms)
+落点
+
+要求
+
+本讲对应内容
+
+CILO2
+
+说出影响系统安全的因
+
+8.11–8.14：安全强度取决于分解难度、密钥长度必须匹配数据保存期限；8.22：一个协议的
+
+素
+
+安全性还取决于攻击者是否主动
+
+说明安全机制的性质并
+
+8.7、8.15、8.21：RSA、ElGamal、Diffie-Hellman 三个机制的完整构造与参数取值
+
+CILO5
+
+参与设计
+
+课件用的是 asymmetric encryption（非对称加密）这个说法，本讲标题写的是 public key encryption（公钥
+加密）。两者指的是同一件事，只是切入角度不同：前者强调「加密与解密用两把不同的密钥」，后者强调「其
+中一把可以公开」。本讲后续会混用这两个说法。
+
+8.2 Symmetric Key Management（对称密钥的管理问题）
+Each pair of communicating entities needs a shared key
+For an n-party system, there are n(n-1)/2 distinct keys in the system and each party needs to
+maintain n-1 distinct keys.
+How to reduce the number of shared keys in the system 1. Centralized key management 2. Public
+keys
+How to set up shared keys
+这一页把对称加密的第一个规模问题量化了出来。课件给出两个数字：整个系统中需要 n(n-1)/2 把密钥，每
+个参与方需要保管 n-1 把。
+参与方数量 n
+
+系统中密钥总数 n(n-1)/2
+
+每方需要保管 n-1 把
+
+2
+
+1
+
+1
+
+10
+
+45
+
+9
+
+100
+
+4,950
+
+99
+
+1,000
+
+499,500
+
+999
+
+10,000
+
+49,995,000
+
+9,999
+
+这张表要说明的是增长方式：密钥总数按 n² 增长，而每方保管的密钥数按 n 线性增长。一百个人互相通信需
+要将近五千把密钥，一万人接近五千万把。更麻烦的不只是数量，而是每一把密钥都必须通过一条已经安全的信
+道送达对方——这构成一个循环依赖：想安全通信，先得安全通信。
+课件给出的两条出路分别对应 8.3 与 8.4 节：第一条是集中式密钥管理，用一台服务器把密钥总数压到 n ；第
+二条是公钥体制，从根本上取消「双方必须事先共享秘密」这个前提。这两条路不是互斥的，实际系统往往两条
+都用。
+
+应用场景
+场景一：企业内部即时通信系统的密钥部署。
+如果一百名员工之间都要点对点加密通信，按对称密钥体制需要部署 4,950 把密钥。每换一个人（新入职、离
+职）都要重新分发几十把密钥，运维成本随人数平方增长。实际系统通常改为「每人只与服务器共享一把长期密
+钥」，由服务器在每次会话开始时下发临时密钥。
+场景二：跨机构的密钥协商。
+两家公司在合作期间需要交换数据。它们无法事先铺设一条安全信道来传密钥，也无法接受把密钥交给第三方服
+务器保管。这种跨信任域的场合，只能依靠公钥体制——双方互换公开信息，各自算出同一把共享密钥，全程
+不需要任何秘密的预先传递。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+系统中密钥总数
+
+n(n-1)/2
+
+每一对通信方需要一把独立密钥
+
+按 n² 增长，人数翻倍密钥数变四倍
+
+每方保管的密钥
+
+n-1
+
+该方需要与其余每一方各有一把密
+
+按 n 线性增长
+
+数
+
+钥
+
+密钥分发方式
+
+必须通过已有安全信
+
+明文传输密钥等于没有加密
+
+道
+
+这一要求构成循环依赖，是对称体制的根本难
+点
+
+8.3 Centralized Key Management（集中式密钥管理）
+Online Key Distribution Server
+Only n long-term secret keys, instead of n(n-1)/2 in the system.
+Each user shares one long-term secret key with the Server.
+The Server may become the single-point-of-failure and the performance bottleneck.
+Secret keys are used only for the secure delivery of session keys.
+Real data are encrypted under session keys.
+这一页给出的第一条出路是加一台密钥分发服务器，把架构从「网状」改成「星形」。改造后的密钥数量变化非
+常显著：
+架构
+
+系统中长期密钥总数
+
+每方保管的密钥数
+
+两两直连
+
+n(n-1)/2 （100 人时 4,950 把）
+
+n-1 （99 把）
+
+经中心服务器
+
+n （100 人时 100 把）
+
+1把
+
+数量从平方级降到线性级，这是这套架构最大的收益。代价写在第三条上：服务器成为单点故障（singlepoint-of-failure）和性能瓶颈。单点故障的含义是——这台机器一挂，全系统的通信全部中断；而性能瓶颈的
+含义是每次会话建立都要经过它，它的处理能力决定了整个系统的并发上限。
+第四条和第五条把两层密钥的分工讲清楚了，这是本页最容易读漏的地方：长期密钥只用来保护会话密钥的传
+递，真实数据全部由会话密钥加密。 为什么要分两层？因为如果长期密钥直接用来加密业务数据，那么这把密
+钥会长期、大量地使用，一旦被攻破，历史上所有用它的通信全部泄露。分两层之后，长期密钥只承载很小的数
+据量（一把会话密钥），会话密钥用完即弃，泄露的影响被限制在单次会话内。这个「用长期密钥保护短期密
+钥」的结构与实际系统中「用主密钥保护数据密钥」的做法是同一个思路。
+
+flowchart LR
+A["Alice"] -- "K1（长期密钥）" --> S["在线密钥分发服务器"]
+B["Bob"] -- "K2（长期密钥）" --> S
+S -- "下发会话密钥" --> A
+S -- "下发会话密钥" --> B
+A -- "真实数据（由会话密钥加密）" --> B
+
+看图的顺序：先看两侧的 Alice 与 Bob 各自与服务器之间有一条加密信道（用 K1、K2 这两把长期密钥保
+护），再看服务器向双方下发同一把会话密钥，最后看底部的直线——真实的业务数据在 Alice 与 Bob 之间直
+接传输，用会话密钥加密。结论有两点：第一，长期密钥从不直接用于业务数据；第二，业务数据不必绕经服务
+器，服务器只负责分发，不承担数据转发，这在设计上避免让它成为带宽瓶颈。
+
+应用场景
+场景一：单点登录与统一身份认证系统。
+企业内部的统一认证平台就是这种星形结构：员工只与认证中心共享一份凭据（长期密钥），登录后由中心签发
+一张短期有效的令牌（会话密钥），各业务系统凭令牌授权。好处是员工不必为每个系统记一套密码，代价是认
+证中心一旦故障，所有系统都进不去。
+场景二：智能卡与后台系统的交易认证。
+银行卡与发卡行之间共享一把长期密钥（存在卡内的安全芯片里），每次交易时由卡片与后台各自用这把密钥推
+导出本次交易的会话密钥，用它保护交易数据的完整性与真实性。会话密钥随交易变化，因此交易数据的泄露不
+会波及长期密钥。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+长期密钥总数
+
+n
+
+每个用户与服务器共享一把
+
+服务器上需要保存全部 n 把，它的泄露等于全系统
+失守
+
+每方保管的密钥数
+
+1把
+
+只需与服务器共享
+
+用户侧的管理成本降到最低
+
+长期密钥的用途
+
+只用于传递会话密
+
+缩小单次泄露的影响范围
+
+不得直接用于业务数据
+
+需要一套可靠的会话密钥分发与撤销机制
+
+钥
+会话密钥的生命周
+
+单次会话，用完即
+
+会话密钥泄露只影响本次会
+
+期
+
+弃
+
+话
+
+8.4 Public key Encryption（公钥加密的基本构造）
+Receiver Bob has a key pair: public and private
+publish the public key such that the key is publicly known
+Bob keeps the private key secret
+Other people use Bob's public key to encrypt messages for Bob
+Bob uses his private key to decrypt
+Security requirement 1: difficult to find private key or plaintext from ciphertext
+Security requirement 2: difficult to find private key from public key
+公钥加密的结构可以用一句话概括：加密用对方的公钥，解密用自己的私钥。注意这两个动作属于不同的两个人
+——Alice 加密、Bob 解密，这是与对称加密最根本的区别（对称加密里加密和解密是同一个人做的同一件
+事）。
+课件列出的两条安全要求必须分清，因为它们对应两种不同的攻击者能力：
+
+要求
+
+表述
+
+对应的问题
+
+攻击者掌握的信息
+
+安全要求 1
+
+从密文难以推出私钥或明文
+
+RSA 问题（见 8.11 节）
+
+攻击者拿到了密文
+
+安全要求 2
+
+从公钥难以推出私钥
+
+分解问题（见 8.11 节）
+
+攻击者只拿到了公钥
+
+注意这两条要求都比「不能从密文解出明文」更强。要求 1 说的是连私钥也不能推出来——因为如果攻击者能
+推出私钥，他就能解密这条以及今后所有用这把公钥加密的消息。要求 2 更严格：它要求即使攻击者拥有全部
+公开信息（而公钥本身是公开给全世界的），也无法算出私钥。
+课件配的图把完整流程画了出来，读图顺序如下：
+1. Alice 手中有一个待发送的密钥 K，她把它送进加密框。
+2. 加密框需要一把密钥才能工作，这把密钥从下方的「公钥目录」（Public key directory）取出，是 Bob 的
+公钥。
+3. 加密框输出「已加密的会话密钥」（Encrypted Session Key），经信道送到 Bob 一侧。
+4. Bob 一侧的解密框需要另一把密钥，从下方的「Bob 的私钥」取出。
+5. 解密框输出 K，Bob 拿到会话密钥。
+这张图里有一个细节值得留意：加密框和解密框用的是两把不同的钥匙，而从公钥目录取出的那把是公开的。
+图中要传输的东西被称为「会话密钥」而不是「消息」，说明本章的公钥算法在实际使用中主要就是干这件事
+——传递一把对称密钥，然后由它去加密真正的数据。这正是 8.23 节对比表里「公钥算法慢 100 到 1000 倍」
+这个结论的直接后果。
+
+应用场景
+场景一：网站 TLS 握手过程中的密钥传递。
+浏览器访问 HTTPS 网站时，服务器把自己的公钥（放在数字证书里）发给浏览器，浏览器生成一把随机的会话
+密钥，用服务器的公钥加密后发回去；服务器用自己的私钥解开，双方从此持有同一把会话密钥，后续全部网页
+数据用对称算法加密。整个过程里公钥算法只用来传一把几十字节的密钥，这是它最典型的用法。
+场景二：加密邮件与文件加密。
+给某个收件人发加密邮件时，直接用收件人的公钥加密正文在数学上是可行的，但正文通常有几兆字节，公钥算
+法会慢到不可接受。实际做法是随机生成一把对称密钥加密正文，再用收件人的公钥加密这把密钥，把两段内容
+一起发送；收件人先用私钥取出对称密钥，再解密正文。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+公钥的公开
+
+完全公开，可放入公共
+
+安全性不依赖公钥的保密，只依赖私钥
+
+公钥的真实性必须另行保证，见 8.22 节中
+
+程度
+
+目录
+
+私钥的保管
+
+必须严格保密
+
+公钥算法的
+
+主要用来传递对称的会
+
+用途
+
+话密钥
+
+间人攻击
+私钥泄露等于所有用该公钥加密的消息
+
+私钥一旦泄露无法撤回已发出的密文，只能
+
+全部可解
+
+更换密钥对
+
+速度约为对称算法的 1/100 到 1/1000
+
+不用于批量数据加密
+
+8.5 Motivation of Public Key Cryptography（公钥密码要解决的两个问
+题）
+One problem with symmetric key algorithms is that the sender needs a secure method for telling
+the receiver about the encryption key.
+Plus, you need a separate key for everyone you might communicate with (scalability issue).
+Public key algorithms use a public-key and private-key pair to tackle the two problems
+Each receiver has a public key pair.
+The public key is publicly known (published).
+A sender uses the receiver's public key to encrypt a message.
+Only the receiver can decrypt it with the corresponding private key.
+这一页把前两节的问题总结成两条，并说明公钥体制如何各自应对：
+对称密钥体制的
+
+具体表现
+
+公钥体制的应对方式
+
+发送方需要一条安全的方法把加密密钥告诉接收方，而这
+
+公钥可以直接公开传递，不需要任何保密信道
+
+问题
+密钥传递问题
+
+构成循环依赖
+可扩展性问题
+
+每多一个通信对象就要多一把密钥，总数按 n² 增长
+
+每个人只需要一对密钥，与他人数量无关；总数
+按 n 增长
+
+课件把这两条合称为「动机」，其含义是：公钥体制的存在理由不是「更安全」，而是「解决了对称体制无法解
+决的两个工程问题」。事实上按 8.23 节的对比，公钥算法在速度与密钥长度上都明显劣于对称算法，它唯一不
+可替代的价值就在这两点上。
+这里有一个容易忽略的地方：公钥体制解决的是「密钥怎么安全地公开传递」，但它没有解决「你拿到的这把公
+钥到底是不是对方的」。因为公钥是公开的，任何人（包括攻击者）都可以发布一把自称是 Bob 的公钥。这个
+问题在本章 8.22 节的中间人攻击里会完整展开，它的解法（数字证书与公钥基础设施）不在本章范围内，会在
+后续讲认证的章节里处理。
+
+应用场景
+场景一：与从未通信过的对象建立加密信道。
+在电商网站上第一次下单时，你与这家网站此前没有共享过任何密钥，也无法事先约定。因为网站的公钥是公开
+的，你可以直接用它加密本次会话的密钥，全程不需要任何预先的信任关系。这是对称加密做不到的。
+场景二：一对多的大规模分发。
+一家软件厂商要向十万台设备下发加密更新包，不可能为每台设备各维护一把对称密钥（那需要十万把）。改为
+每台设备自带自己的密钥对、把公钥登记在厂商处之后，厂商只需用各设备自己的公钥分别加密会话密钥，密钥
+总数与设备数同量级，管理成本大幅下降。
+
+8.6 What is public key crypto based on?（公钥密码建立在什么之上）
+Public key crypto is based on mathematical one way functions
+Easy to compute output given the inputs
+Difficult to compute input given the output
+Factorisation problem
+Multiplying two prime numbers
+Given prime x and y it is easy to compute x.y = z
+Given z it is not easy to compute x and y
+Discrete logarithm problem
+Exponentiation of a number
+Given a, b and prime n is it easy to calculate z = a^b mod n
+Given z, a and n it is not easy to compute b
+'Not easy' means it is currently not computationally feasible…
+单向函数的定义只有两句：给定输入算输出很容易；给定输出算输入很难。这一页给出的两个困难问题，就是公
+钥密码全部安全性的来源。
+困难问题
+
+正向（容易）
+
+反向（困难）
+
+哪些算法依赖它
+
+分解问题（Factorisation
+
+给定两个素数 x、y，算
+
+给定 z，求它的两个
+
+RSA（见 8.7 节）
+
+Problem）
+
+x·y = z
+
+素因子 x 和 y
+
+离散对数问题（Discrete
+
+给定 a、b、p，算 z =
+
+给定 z、a、p，求 b
+
+Logarithm Problem）
+
+a^b mod p
+
+ElGamal（见 8.15 节）、DiffieHellman（见 8.21 节）
+
+两个方向各自对应第 06 讲的哪一部分，这里可以说清：正向容易，靠的是「乘法」和「模指数」都有快速算法
+——模指数用第 06 讲 6.17 节的平方-乘算法；反向困难，靠的是目前没有已知的多项式时间算法——分解大数
+最好的已知算法要到第 8.12 节才给出它的复杂度估计。
+课件最后那句「'Not easy' means it is currently not computationally feasible…」里的省略号很重要，它留
+出了一个必须记住的限定：这里的"难"是"目前算不出来"，不是"数学上不可能"。 这个区别有两个后果。第
+一，随着算力提升与算法进步，原本"难"的问题可能变得"不难"——这正是 8.14 节密钥长度建议不断上调的原
+因。第二，如果将来有人证明了分解问题其实属于容易的问题，或者造出了能高效分解大数的量子计算机，那么
+整套 RSA 体系会在一夜之间失效——这就是 8.24 节后量子密码要处理的事。
+
+应用场景
+场景一：选择公钥算法时的依据判断。
+部署一套加密系统时要选算法，判断依据不是"哪个更流行"，而是"它背后是哪一类困难问题、这类困难问题当
+前被认为有多难"。RSA 依赖分解问题，ElGamal 与 Diffie-Hellman 依赖离散对数问题，ECC 依赖椭圆曲线上
+的离散对数问题——三类问题的困难程度与所需的密钥长度各不相同（见 8.23 节的对比）。
+场景二：判断长期数据该用多长的密钥。
+如果一段数据需要保密三十年，那么选密钥长度时必须考虑这三十年内算力的增长。8.14 节的建议表正是按这
+个逻辑给出的：保护期到 2010 年只需要 1024 位，到 2030 年要 2048 位，2031 年以后要 3072 位。
+
+8.7 Rivest, Shamir, and Adleman (RSA)（RSA 算法的完整构造）
+Randomly choose two large and roughly equal-length prime numbers, p and q.
+E.g. |p| = |q| = 512 bits
+Sets n = pq （n is called the public modulus）
+Randomly choose e such that gcd(e, φ(n)) = 1 .
+e is called the public exponent.
+
+φ(n) = φ(pq) = (p-1)(q-1)
+Compute d such that de ≡ 1 (mod φ(n)) .
+In other words, d is the modular inverse of e modular φ(n).
+d is called the private exponent.
+Public Key: PK = (n, e)
+Private Key: SK = d
+Encryption: C = M^e mod n
+Decryption: M = C^d mod n
+这一页是本章的核心，它的每一步都能在第 06 讲找到对应的工具。逐行对照：
+RSA 的步骤
+
+用到的第 06 讲内容
+
+本步的输入 → 输出
+
+选两个大素数 p、q
+
+素数的定义（6.7）、大数分解的难度（6.8）
+
+无 → p、q
+
+算 n = pq
+
+普通整数乘法
+
+p、q → n
+
+算 φ(n) = (p-1)(q-1)
+
+欧拉 φ 函数的积性与 φ(p) = p-1 （6.14）
+
+p、q → φ(n)
+
+取 e 使 gcd(e, φ(n)) = 1
+
+最大公约数与互素（6.9）、欧几里得算法（6.10）
+
+φ(n) → e
+
+求 d = e⁻¹ mod φ(n)
+
+扩展欧几里得算法（6.12、6.13）
+
+e、φ(n) → d
+
+加密 C = M^e mod n
+
+模指数运算与平方-乘算法（6.16、6.17）
+
+M、e、n → C
+
+解密 M = C^d mod n
+
+同上
+
+C、d、n → M
+
+这张对照表说明了一件容易忽略的事：RSA 从头到尾没有用到任何第 06 讲之外的新数学。第 06 讲之所以显得
+与密码学无关，只是因为它的工具到这里才第一次被组装起来。
+几个参数的选择理由需要说清：
+为什么两个素数长度要相当（ |p| = |q| = 512 bits ）：如果其中一个远小于另一个，小因子的位数就决
+定了分解难度。攻击者只要试除到小因子那么大就能分解出 n，而这一步是很快的（见第 06 讲 6.8 节的第
+3、4 个数字）。两个等长的素数使两者都接近 √n ，试除法必须试到 √n 那么远才可能碰到。
+为什么 e 要与 φ(n) 互素：只有互素时模逆元才存在（见第 06 讲 6.11 节）。如果取了不互素的 e，第 4
+步求 d 会直接失败，密钥对根本生成不出来。
+为什么 d 是 e 在模 φ(n) 下的逆元：这是整个算法的数学核心。由 ed ≡ 1 (mod φ(n)) 可以写成 ed = 1
+
++ kφ(n) ，于是对与 n 互素的 M 有 M^(ed) = M^(1+kφ(n)) = M · (M^φ(n))^k ≡ M · 1^k = M (mod n) 。
+
+中间那一步 M^φ(n) ≡ 1 (mod n) 用的正是欧拉推广（第 06 讲 6.15 节）。这条推导解释了为什么解密能
+把加密还原回来。
+
+flowchart TD
+subgraph KEYGEN["密钥生成"]
+P["随机选两个等长的大素数 p, q"] --> N["n ← p × q"]
+N --> PHI["φ(n) ← (p-1)(q-1)"]
+PHI --> E["随机选 e，使 gcd(e, φ(n)) = 1"]
+E --> D["求 d ← e⁻¹ mod φ(n)"]
+end
+D --> PK["公钥 PK = (n, e)<br/>可公开"]
+D --> SK["私钥 SK = d<br/>严格保密"]
+PK --> ENC["加密：C ← M^e mod n"]
+SK --> DEC["解密：M ← C^d mod n"]
+ENC -- "密文 C 经信道传输" --> DEC
+看图的顺序：先看上方「密钥生成」这个整体，四条步骤依次执行；生成完成后，结果分成两条并行的路线
+——公钥 (n, e) 走右边可以公开，私钥 d 走左边必须保密。然后看下方的加解密：任何人拿公钥做加密得到
+密文，只有拿私钥的一方能做解密。结论是：加密与解密用的指数不同（e 与 d），但模数相同（n），这一点
+与对称加密里「同一把密钥加解密」形成根本区别。
+
+例题
+RSA 小算例： p = 13, q = 11, e = 7, M = 10
+题目原文见 8.9 节，这里先把完整过程写清楚，8.9 节会逐行解释课件给出的每一步。
+命题意图：考察 RSA 的完整密钥生成与加解密流程，且特意把参数取得很小，让每一步都能手算校验。
+（推断依据：课件在给出完整算例（8.10 节）之前先插了一页参数极小的例子，说明它想让人先走通流
+程、再处理大数。）
+通用思路： 1. 由 p、q 算出 n 与 φ(n)。 2. 验证 e 与 φ(n) 互素（本题已给定 e = 7，需自行确认）。 3. 用
+扩展欧几里得算法求 d = e⁻¹ mod φ(n) 。 4. 写出公钥与私钥。 5. 用 C = M^e mod n 加密，用 M = C^d
+
+mod n 解密，两者应能互相还原。
+详细解答：
+第一步，算 n 与 φ(n)： n = 13 × 11 = 143 ； φ(n) = (13-1)(11-1) = 12 × 10 = 120 。
+第二步，确认互素： gcd(7, 120) = 1
+
+✓，逆元存在。
+
+第三步，求 d。用第 06 讲的扩展欧几里得算法：
+
+text 120 = 17 × 7 + 1
+只有一行就出现了余数 1，说明 7 与 120 互素且余数收敛很快。继续回代：
+
+text 1 = 120 - 17 × 7 = 120 × 1 + 7 × (-17)
+所以 1 ≡ -17 × 7 (mod 120) ，逆元是 -17 。化为非负值： d = -17 mod 120 = 103 （ 120 - 17 = 103 ）。
+第四步，写出密钥：公钥 (e = 7, n = 143) ；私钥 (d = 103) 。
+
+第五步，加密： C = 10^7 mod 143 。
+
+text 10^7 = 10,000,000 143 × 69,930 = 9,999,990 10,000,000 - 9,999,990 = 10
+所以 C = 10 。
+第六步，解密： M = 10^103 mod 143 。用平方-乘算法可以逐步算出结果同样是 10（因为这道题里 10^7 ≡ 1
+
+0 ，这个值恰好是加密运算的一个不动点，所以 C 与 M 数值相同）。
+验算： d 的正确性： e × d = 7 × 103 = 721 ，而 721 mod 120 = 1
+
+✓
+
+3) ，解密再取 103 次方又回到 10 。
+
+✓。加密的正确性： 10^7 ≡ 10 (mod 14
+
+易错点：
+d 取成 -17 而不是 103。 -17 与 103 在模 120 下同余，但私钥指数必须是正数——平方-乘算法里的指数
+按二进制展开，负数无法使用。必须按第 06 讲 6.5 节的办法化到 [0, n) 区间。
+用 φ(n) 以外的数做模数求逆元。d 是 e 在模 φ(n) 下的逆元，不是模 n 下的逆元。本题里 n = 143 而
+φ(n) = 120，两者不同，用 143 去求会得到完全错误的结果。
+误把 M = 10 与 C = 10 当成"加密失败了"。这只是这组参数下恰好出现的不动点， 10^7 ≡ 10 (mod 14
+
+3) 是一个真实成立的等式。判断加解密是否正确应看 C^d mod n 是否等于 M ，而不是看 C 与 M 是否不
+同。
+
+8.8 RSA on a T-shirt（第 10 页的照片页）
+本页是一张照片：一件黑色 T 恤，胸前印着 RSA 算法的完整公式，下摆处印着一行字。
+这一页是课件安排的一个小插曲，本身不含新知识点，但它印的内容正好是 8.7 节的缩写版，可以当成一张速记
+卡来用：
+
+P & Q PRIME
+N = PQ
+ED ≡ 1 MOD (P-1)(Q-1)
+C = M^E MOD N
+M = C^D MOD N
+照片右下角的小字说明这来自「RSA public-key cryptosystem US patent 4,405,829」，也就是 RSA 在美国
+的专利号；底部一行字写的是「IT'S JUST AN ALGORITHM」（它不过是一个算法）。把这五行与 8.7 节对
+照，可以看到完全一一对应：两个素数、公钥模数、私钥指数的求法、加密、解密。这里唯一需要留意的是 T
+恤把 φ(n) 直接写成了 (P-1)(Q-1) ，这正是 8.7 节里 φ(n) = φ(pq) = (p-1)(q-1) 那一步的结果。
+
+8.9 Your Turn（课堂小练习：RSA 与模逆元）
+Given p = 13 , q = 11 and choosing e = 7 . Use RSA to encrypt M = 10
+
+n = p.q = 143; φ(n) = (p - 1)(q - 1) = 120
+120 = 17 × 7 + 1, so...
+1 = 120 × 1 - 17 × 7 mod 120 so 1 = -17 × 7 mod 120… modulo inverse of 7 is -17
+d = -17 mod 120 = 103
+Public key (e = 7, n = 143), Private key (d = 103)
+C = M^e mod n = 10^7 mod 143 = 10
+M = C^d mod n = 10^103 mod 143 = 10
+课件这一页的算式很紧凑，有三处值得展开：
+1. 120 = 17 × 7 + 1 这一步就是欧几里得算法唯一的一行。因为 120 除以 7 的余数正好是 1，所以 gcd
+两步就出来了，不需要多行取余。这一行同时也给出了回代所需的全部信息。
+2. 1 = 120 × 1 - 17 × 7 是把上一行移项得到的： 120 = 17 × 7 + 1 移项即 1 = 120 - 17 × 7 。写成这
+个形式之后，对 120 取模就能消掉 120 × 1 这一项，剩下 1 ≡ -17 × 7 (mod 120) ，按模逆元定义即得
+7 的逆元是 -17 。
+3. d = -17 mod 120 = 103 是化到非负区间的那一步。这一步在本章里会反复出现，凡是求模逆元都要做。
+最后两行值得单独看： C = 10^7 mod 143 = 10 ，而 M = 10^103 mod 143 = 10 。两者数值相同看似可疑，实
+际是成立的——这道题的明文 10 恰好满足 10^7 ≡ 10 (mod 143) 。选到这样一个"不动点"作为教学例子并不
+理想，因为它会让人误以为 RSA 加密不改变数值；但反过来说，这一组参数也正好说明了一件重要的事：判断
+加解密是否正确，不能靠"密文看起来不一样"，只能靠 C^d mod n 是否回到 M。8.10 节的例子里 C 与 M 数
+值就完全不同了（M = 688，C = 1570），可以对照着看。
+
+8.10 Example of RSA Encryption and Decryption（RSA 完整算例）
+Choose two primes p = 47 and q = 71
+
+⇒ n = pq = 3337 .
+
+Choose e such that it is relatively prime to φ(n) = 46 × 70 = 3220 .
+e.g. e = 79 .
+Compute d = e⁻¹ mod φ(n) using extended Euclidean algorithm.
+
+d ≡ 79⁻¹ (mod 3220) = 1019
+Public key PK = (n, e) = (3337, 79)
+Private key SK = d = 1019
+
+⇒ 688^79 mod 3337 = 1570
+Decrypt C = 1570 ⇒ 1570^1019 mod 3337 = 688
+Encrypt M = 688
+
+这一页比上一页更完整，因为它是唯一一处给出了 p 与 q 取值、并且 d 的求法要在别处才能找到的算例。核对
+下面几处：
+步骤
+
+算式
+
+求n
+
+47 × 71 = 3337
+
+求 φ(n)
+
+(47-1) × (71-1) = 46 × 70 = 3220
+
+验算
+
+✓
+✓
+
+步骤
+
+算式
+
+验算
+
+选e
+
+e = 79 ，需满足 gcd(79, 3220) = 1
+
+✓
+
+求d
+
+d ≡ 79⁻¹ (mod 3220) = 1019
+
+79 × 1019 = 80,501 ， 3220 × 25 = 80,500 ，余 1
+
+加密
+
+688^79 mod 3337 = 1570
+
+解密
+
+1570^1019 mod 3337 = 688
+
+✓
+✓
+
+✓
+
+d = 1019 的推导过程在别处。 课件在这一页只给了结果，完整的扩展欧几里得算法过程在第 06 讲课件的第
+24 页（本讲义 6.19.1 节），那里从 3220 = 40 × 79 + 60 一路取余到 19 = 6 × 3 + 1 ，再回代得到 1019 ×
+
+79 - 25 × 3220 = 1 。两处给的是同一个数，可以互相印证。这也印证了 8.1 节那句话——第 06 讲的"可用知
+识"到这里就要真的用上了。
+注意本题的 C 与 M 数值完全不同（M = 688，C = 1570），这是正常的加密行为；上一页的例子恰好取了不
+动点，两页放在一起正好可以对照。另外这一对参数仍然很小（ n = 3337 只有 12 位二进制），用试除法能瞬
+间分解，所以它只是教学算例，不能用于任何真实系统。
+
+参数与取值
+参数
+
+本算例取值
+
+实际系统取值
+
+依据
+
+p、q 的位
+
+各约 6 位（47、
+
+各 1024 位以上
+
+见 8.14 节密钥长度建议
+
+长
+
+71）
+
+n 的位长
+
+12 位
+
+2048 位或 3072 位
+
+n 的位长约等于 p、q 位长之和
+
+e 的取值
+
+79
+
+常用 65537（ 2^16 +
+
+小的 e 使加密更快；65537 的二进制只有两个 1，平方-乘时乘
+
+1）
+
+法次数极少
+
+与 n 相当
+
+由 d ≡ e⁻¹ (mod φ(n)) 得出，通常在 [0, φ(n)) 内
+
+d 的位长
+
+与 n 相当
+
+8.11 Security of RSA（RSA 的安全性：两个困难问题的关系）
+Remember Factorization Problem (FACTORING): Given a positive integer n, find its prime
+factorization; that is, write n = p1^e1 p2^e2 … pk^ek where the pi are primes and each ei ≥ 1 .
+E.g. 72 = 2^3 · 3^2
+RSA Problem (RSAP): Given
+a positive integer n that is a product of two distinct equal-length primes p and q,
+a positive integer e such that gcd(e, (p-1)(q-1)) = 1 , and
+an integer c chosen randomly from Zn*
+find an integer m such that m^e ≡ c (mod n) . Note: p and q are not given.
+The intractability of the RSAP forms the basis for the security of the RSA public-key cryptosystem.
+RSAP is closely related to the Factorization Problem but not known to be equivalent.
+If one can solve FACTORING, then one can solve RSAP.
+Is FACTORING ≤p RSAP ?
+
+It is widely believed that it is true, although no proof of this is known
+这一页把 RSA 的安全性拆成两个不同的问题，并说明它们之间的关系。分清这两者很重要：
+问题
+
+输入
+
+要求的东西
+
+攻击者掌握的信
+息
+
+FACTORING（分解问
+
+一个正整数 n
+
+把 n 写成素数幂的乘积
+
+只有 n
+
+n、e、以及从 Zn* 中随机取的
+
+求 m 使 m^e ≡ c (mod n) ，且不给
+
+有 n、e、c 三样
+
+c
+
+p、q
+
+题）
+RSAP（RSA 问题）
+
+两者的关系是本章最需要注意的推理方向问题。课件写了三条，逐条解释：
+1. 「RSAP is closely related to the Factorization Problem but not known to be equivalent」——两个问
+题关系密切，但还没有被证明等价。等价意味着「能解其中一个就能解另一个」，而目前只知道单向的蕴含
+关系。
+2. 「If one can solve FACTORING, then one can solve RSAP」——能分解 n 就能解 RSAP。原因很直接：
+分解出 p 和 q 之后立刻能算出 φ(n) = (p-1)(q-1) ，再由 d ≡ e⁻¹ (mod φ(n)) 求出私钥 d，最后 m = c
+
+^d mod n 就得到答案。所以 FACTORING 至少和 RSAP 一样难（能解难的就能解容易的）。
+3. 「Is FACTORING ≤p RSAP ?」——反过来，能解 RSAP 是否就能分解 n？课件回答「It is widely believed
+that it is true, although no proof of this is known」，即普遍相信成立、但没有证明。如果这个方向也被
+证明成立，两个问题就等价了。
+这个未证明的方向为什么事关重大？因为 RSA 的安全性建立在「RSAP 难」这个假设上。如果将来有人发现一
+种解 RSAP 的方法却不需要分解 n，那么 RSA 会被攻破，而「分解问题很难」这个被广泛相信的结论却依然成
+立——RSA 的安全依据就被抽掉了。这就是为什么课件要把这个开放问题单独列出来。
+课件里那个 Zn* 的记号需要解释一下：它指的是模 n 的乘法可逆元集合，也就是 [0, n) 中与 n 互素的那些
+数。取 c 时限定在这个集合里，是为了保证问题有解——如果 c 用了与 n 不互素的数， m^e ≡ c (mod n) 可能
+根本无解，问题就退化了。
+
+应用场景
+场景一：判断"RSA 被攻破了"这类新闻的严重程度。
+看到"某研究团队攻破了 RSA"的说法时，第一件事是分清攻破的是哪个问题：是分解了一个特定长度的 n
+（FACTORING），还是找到了通用的解 RSAP 的方法。前者只影响对应密钥长度以下的所有密钥，通过加长密
+钥即可应对；后者会动摇整个体系。8.13 节的历次 RSA 挑战全是前者。
+场景二：把密钥长度作为量化安全强度的依据。
+因为 FACTORING 与 RSAP 之间只有单向蕴含被证明，所以实际工程中衡量 RSA 的安全性一律以「分解 n 需要
+多少运算量」为标准（见 8.12 节）。这也是为什么 8.14 节的建议表直接按"最小 RSA 密钥长度"来给，而不是
+按某个抽象的难度单位。
+
+8.12 More about RSA Security Strength（RSA 安全强度的进一步说明）
+The strength of the RSA algorithm depends on the difficulty of doing prime factorization of large
+numbers:
+Knowing the public key <e, n> , if the cryptanalyst could factor n = pq , then φ(n) (= (p - 1)(q -
+
+1)) is obtained
+Knowing e and φ(n) , d can be obtained with a known algorithm (Euclid's algorithm) for finding
+multiplicative inverse ( de = 1 mod φ(n) )
+To break an RSA encryption (i.e., finding the decryption key) by brute force (i.e., by trying all
+possible keys) is not feasible given the relative large size of the keys
+A better approach is to solve the prime factorization problem.
+The best known factorization algorithms seem to indicate that the number of operations to
+factorize a number n is estimated by
+
+exp( (ln n)^(1/3) · (ln ln n) )
+这一页把「分解 n 就能攻破 RSA」这条链路完整写了出来，一共三步：
+步骤
+
+攻击者已知
+
+攻击者得到
+
+用到的工具
+
+1
+
+公钥 <e, n>
+
+分解 n 得到 p 与 q
+
+大数分解算法（这一步是瓶颈）
+
+2
+
+p与q
+
+φ(n) = (p-1)(q-1)
+
+欧拉 φ 函数（第 06 讲 6.14 节）
+
+3
+
+e 与 φ(n)
+
+d ≡ e⁻¹ (mod φ(n))
+
+扩展欧几里得算法（第 06 讲 6.12 节）
+
+这条链路说明了一件关键的事：RSA 的安全性完全集中在第 1 步上。第 2、3 步都是毫秒级的运算，攻击者一
+旦拿到 p 和 q，剩下的完全是顺水推舟。所以"保护 RSA"等于"让第 1 步做不下去"，也就是让 n 足够大。
+课件接着说明了为什么不能靠暴力破解：RSA 的密钥空间太大了。按 8.7 节的取值，n 是 1024 位以上，光尝试
+所有可能的密钥就不现实。所以攻击者不会去穷举密钥，而是走第 1 步——分解 n。这就是为什么整章反复
+把"分解难度"当作 RSA 安全强度的度量。
+关于课件给出的那个估算式 exp( (ln n)^(1/3) · (ln ln n) ) ：这是「分解 n 所需运算次数」的量级估计。
+按课件原样呈现，不做改动。需要单独说明的是，通常文献中引用这类估计时会写成带常数因子、且 ln ln n
+的指数为 2/3 的形式；课件此处印出的形式没有常数因子，且 ln ln n 的指数未标出。两种写法给出的量级
+结论一致——分解所需运算量随 n 的增长是次指数级的，增长速度远慢于 n 本身的位数，但又远快于任何一个
+多项式。这也是为什么密钥长度必须不断上调：算力增长线虽然也是指数级，但分解难度的增长率更低，两者的
+交叉点会持续向前推进。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+分解难度的
+
+约 exp( (ln n)^(1/3) · (l
+
+已知最好的分解算法的复
+
+这是次指数级，因此 n 加长一倍并不能让难度
+
+量级
+
+n ln n) )
+
+杂度估计
+
+翻倍，必须加长很多
+
+攻击者的可
+
+分解 n，而不是穷举密钥
+
+密钥空间过大导致穷举不
+
+所有实际攻击都集中在分解上
+
+行路线
+
+可行
+
+参数
+
+实际取值
+
+依据
+
+边界
+
+安全性的落
+
+全部落在 n 的大小上
+
+第 2、3 步的代价可忽略
+
+换更长的密钥即换更大的 n
+
+点
+
+8.13 RSA Challenge（历次 RSA 挑战与破解记录）
+First RSA challenge (for cracking) was posted by the inventors in 1978: a message was encrypted
+by a key of 430 bits (129 decimal digits). It was solved 16 years later.
+Over the years, computing power and factorization techniques have improved. The RSA challenges
+ended in 2007.
+Based on the above actual trial attacks, 512-bit RSA keys, which previously were considered as
+adequate for some commercial applications, are now in doubt. For high security requirements,
+2048-bit keys may be considered
+Challenge Number
+
+Key size (bits)
+
+Prize ($US)
+
+Factored
+
+RSA-129
+
+430
+
+100
+
+Apr 1994
+
+RSA-155
+
+512
+
+9,383
+
+Aug 1999
+
+RSA-576
+
+576
+
+10,000
+
+Dec 2003
+
+RSA-640
+
+640
+
+20,000
+
+Nov 2005
+
+RSA-704
+
+704
+
+30,000
+
+July 2012（奖金已撤回）
+
+RSA-768
+
+768
+
+50,000
+
+Dec 2009（奖金已撤回）
+
+RSA-1024
+
+1024
+
+100,000
+
+—
+
+RSA-2048
+
+2048
+
+200,000
+
+—
+
+2048-bit RSA keys are considered secure and widely used in e-commerce
+这张表是 8.12 节那条推理的实测证据。把「破解年份」与「密钥长度」两条线并列看，趋势很清楚：
+时间线
+
+事件
+
+含义
+
+1978
+
+发明者发布第一个 RSA 挑战，430
+
+当时认为 430 位足够安全
+
+位
+1994
+
+RSA-129（430 位）被破解
+
+用了 16 年，说明难度确实高，但并非不可破
+
+1999
+
+RSA-155（512 位）被破解
+
+512 位在 21 年后失守，而它曾被用于部分商业应用
+
+2003–
+
+RSA-576、RSA-640 相继被破解
+
+破解间隔缩短，说明算力与算法都在快速进步
+
+RSA 挑战赛终止
+
+组织方不再提供奖金（表中 RSA-704、RSA-768 的"奖金已撤回"即指此
+
+2005
+2007
+
+事）
+至今
+
+RSA-1024 与 RSA-2048 未被公开破
+解
+
+表中这两行在「Factored」一列为空
+
+几处细节值得留意：表中 RSA-768 的破解时间是 2009 年 12 月，却排在 RSA-704 的 2012 年 7 月之前，说
+明这两行不是严格按时间排序的，而是按密钥长度排序。另外「奖金已撤回」这个标注出现在 704 与 768 两行
+——挑战赛在 2007 年终止，而这两把密钥是在终止之后才被分解的，因此奖金没有实际发放。
+把 512 位这条线单独拎出来看，它是对实际系统最有警示意义的一行：512 位的 RSA 曾被用于部分商业应用，
+而它在 1999 年就被破解了。这段历史正是 8.14 节那份密钥长度建议表的直接来源——建议会不断上调，因
+为"曾经够用"的密钥长度会被实测攻破。
+
+应用场景
+场景一：判断历史系统的存量风险。
+如果一套仍在运行的设备（例如某些嵌入式网关、老式智能卡）使用 512 位或 1024 位 RSA，那么按这张表，
+512 位已经被公开破解，1024 位也已经处在"不建议继续使用"的范围。这类评估的判断依据就是这张表，而不
+是设备厂商当年声称的安全等级。
+场景二：规划新系统的密钥长度。
+新系统若按 2048 位部署，可以对照表中 1024 与 2048 两行均未被破解的事实；同时参考 8.14 节的建议表，
+按数据的保存期限进一步上调到 3072 位。
+
+8.14 Recommendations for RSA Key Sizes（RSA 密钥长度的建议）
+According to RSA Laboratories (year 2003)
+Protection Lifetime of Data
+
+Present – 2010
+
+Present – 2030
+
+Present – 2031 and Beyond
+
+Minimum symmetric security level
+
+80 bits
+
+112 bits
+
+128 bits
+
+Minimum RSA key size
+
+1024 bits
+
+2048 bits
+
+3072 bits
+
+Key size recommendations are continuously updated from time to time due to the advancement in
+technology (e.g. factorization techniques) and computing power.
+Schedule of key sizes should take into account the lifetime of the data, spanning the next several
+decades.
+E.g. 80-bit security level (i.e. 1024-bit RSA keys) for protecting data through the year 2018, and
+112-bit security level through the year 2038.
+Ref: NIST: Recommendation for Key Management. Part 1: General Guideline
+这张表把 8.12 节的困难问题、8.13 节的实测记录，落到了一张可以直接查的取值表上。表的读法是按数据的保
+存期限选行，按需要的安全等级选列。
+第一行的「最低对称安全等级」与第二行的「最低 RSA 密钥长度」是两种不同的单位，不能混着用。它们的对
+应关系是：
+对称安全等级
+
+对应的 RSA 密钥长度
+
+倍数关系
+
+含义
+
+80 bits
+
+1024 bits
+
+约 12.8 倍
+
+用 80 位密钥的对称算法与 1024 位 RSA 大致同样难攻破
+
+112 bits
+
+2048 bits
+
+约 18.3 倍
+
+同上，112 位对应 2048 位
+
+对称安全等级
+
+对应的 RSA 密钥长度
+
+倍数关系
+
+含义
+
+128 bits
+
+3072 bits
+
+24 倍
+
+同上，128 位对应 3072 位
+
+这张对照表说明了一件很重要的事：要拿到同样的安全性，RSA 的密钥必须比对称密钥长 13 到 24 倍。原因是
+两者依赖的困难程度不同——对称算法没有可被利用的数学结构，攻击者只能穷举密钥空间，所以 112 位就是
+实实在在的 2^112 次尝试；而 RSA 依赖分解问题，分解算法虽然不是多项式的，却比穷举幂密钥空间快得
+多，所以数字必须取得大很多。这个倍数关系直接解释了 8.23 节对比表里「公钥算法密钥更大、速度更慢」这
+两行。
+第二条说明「按数据保存期限选长度」这一点值得展开。课件的例子是：保护数据到 2018 年用 80 位安全等级
+（1024 位 RSA），保护到 2038 年用 112 位安全等级（2048 位 RSA）。这个逻辑是：攻击者可以在数据被加
+密之后的任意时刻发起攻击，包括三十年后。也就是说，一段 2026 年加密、要求保密到 2056 年的数据，必须
+按 2056 年的攻击能力来选密钥，而不是按 2026 年的算力。这是"现在够用"与"全程够用"的区别。
+第三条给出的出处是 NIST 的《Recommendation for Key Management》第 1 部分。课件在此引用了这份指
+南，说明这些取值不是随意拟定的，而是来自标准化机构的定期评估。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+保护期到 2010 年
+
+80 位对称等级 / 1024 位 RSA
+
+RSA Laboratories 2003 年建
+
+该组合已不适合新系统
+
+议
+保护期到 2030 年
+
+112 位对称等级 / 2048 位
+
+同上
+
+目前新建系统的最低推荐
+
+同上
+
+长期数据应取此列
+
+算力与分解技术在持续进步
+
+不能把这张表当作永久有效的结
+
+RSA
+保护期到 2031 年及以
+
+128 位对称等级 / 3072 位
+
+后
+
+RSA
+
+建议的更新频率
+
+持续更新
+
+论
+
+8.15 ElGamal Encryption Scheme（ElGamal 加密方案）
+Let p be a large prime.
+Let Zp* = { 1, 2, 3, …, p-1 }
+Let Zp-1 = { 0, 1, 2, …, p-2 }
+
+a ∈R S means that a is randomly chosen from the set S
+Let g ∈ Zp* such that none of g^1 mod p, g^2 mod p, …, g^(p-2) mod p is equal to 1.
+Public Key Pair:
+Private key: x ∈R Zp-1
+Public key: y = g^x mod p
+Encryption:
+1. r ∈R Zp-1
+
+2. A = g^r mod p
+3. B = M·y^r mod p where M ∈ Zp* is the message.
+Ciphertext C = (A, B) .
+Decryption:
+1. K = A^x mod p
+2. M = B·K⁻¹ mod p
+ElGamal 是把 8.6 节的离散对数问题直接变成一个加密方案的产物。先把记号理清：
+记号
+
+含义
+
+取值范围
+
+p
+
+一个大素数，公开
+
+按 8.19 节的要求至少 1024 位
+
+Zp*
+
+模 p 的乘法可逆元集合
+
+{1, 2, …, p-1} ，共 p-1 个元素
+
+Zp-1
+
+指数的取值集合
+
+{0, 1, 2, …, p-2} ，共 p-1 个元素
+
+a ∈R S
+
+从集合 S 中随机取 a
+
+强调取值的随机性
+
+g
+
+满足条件的生成元，公开
+
+使得 g^1, …, g^(p-2) mod p 没有一个是 1
+
+x
+
+私钥
+
+从 Zp-1 中随机取
+
+y
+
+公钥
+
+g^x mod p
+
+M
+
+明文
+
+从 Zp* 中取
+
+先解释 g 的那个条件。「 g^1, g^2, …, g^(p-2) mod p 没有一个是 1」，这条要求使 g 成为模 p 的本原根
+（生成元）。它保证 g^1, g^2, …, g^(p-1) 这 p-1 个值恰好把 Zp* 里的每一个元素都取到一次，没有重复也
+没有遗漏。这个性质是必要的：如果 g 不满足它，那么 y = g^x mod p 能取到的值会变少，攻击者可以缩小私
+钥的搜索范围。
+再看加密的三步。第 2 步算出的 A 是一个「临时公钥」——每次加密都随机取一个新的 r，因此每次的 A 都不
+同。第 3 步把明文 M 与 y^r 相乘，这里的 y^r = (g^x)^r = g^(xr) ，与 A 有关但攻击者无法从 A 推出它。
+密文因此是一对值 (A, B) ，长度是明文的两倍，这是 ElGamal 的一个固有代价（对比 8.23 节的对比表，公钥
+算法本来就更慢）。
+最后看解密为什么能还原。接收方用自己的私钥 x 算出 K = A^x mod p 。把 A 的定义代入： K = (g^r)^x = g^
+
+(rx) = g^(xr) ，与加密时用到的 y^r = g^(xr) 完全相同。所以 K 正是加密时乘在 M 上的那个量，解密只
+要做一次「乘以 K 的逆元」就还原了。第 2 步用到的模逆元，就是第 06 讲 6.11–6.13 节的内容。
+
+flowchart TD
+subgraph KG["密钥生成（接收方Bob）"]
+X["随机选私钥 x"] --> Y["公钥 y ← g^x mod p"]
+end
+Y -- "公钥 y 公开" --> ENC
+subgraph ENC["加密（发送方Alice）"]
+R["随机取临时值 r"] --> A["A ← g^r mod p"]
+R --> B["B ← M × y^r mod p"]
+end
+A --> C["密文 C = (A, B)"]
+B --> C
+C -- "经信道传输" --> DEC
+subgraph DEC["解密（接收方Bob）"]
+K["K ← A^x mod p"] --> M["M ← B × K⁻¹ mod p"]
+end
+X --> K
+看图的顺序：先看左上角 Bob 生成密钥对，公钥 y 公开、私钥 x 自留；再看右上角 Alice 加密，她每次都要随
+机取一个新的临时值 r，用它生成 A 和 B，密文是这两个数；最后看右下角 Bob 解密，他用自己的私钥 x 和收
+到的 A 算出 K，再乘上 K 的逆元还原明文。结论有两点：第一，加密只用到公开信息（g、p、y）加上一次性
+随机的 r；第二，随机数 r 必须每次更新，否则同一条消息每次加密都会得到相同的密文，而这会泄露明文是否
+重复等信息。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+p的
+
+至少 1024 位
+
+见 8.19 节「In practice, p should at
+
+太短的 p 使离散对数可解
+
+长度
+g的
+
+least be 1024 bits long」
+必须是模 p 的本原根
+
+取值
+
+使 g^1…g^(p-2) 中无 1，从而生成整
+
+不满足条件时私钥搜索空间被压缩
+
+个 Zp*
+
+x的
+
+从 Zp-1 中均匀随
+
+取值
+
+机取
+
+r 的取
+
+每次加密都从 Zp-1
+
+值
+
+中新随机取
+
+密文
+
+明文的 2 倍（A 与 B
+
+长度
+
+各一份）
+
+私钥的安全性依赖随机性
+
+弱随机会被针对性搜索
+
+保证同一明文每次加密得到不同密文
+
+绝不能重复使用 r，重复会使两条密文共享同一个
+
+y^r ，把两者相除即可消掉它
+密文是 (A, B) 一对值
+
+这是 ElGamal 相对对称加密的固有开销
+
+8.16 Your Turn（课堂小练习：ElGamal）
+Let p = 23 , g = 11 and x = 6 . Encrypt M = 10 with r being 3
+
+Compute public y: 11^6 mod 23 = 9
+Public key is 9 and private key is 6.
+Encrypt
+C1 = 11^3 mod 23 = 20
+C2 = 10 × 9^3 mod 23 = 10 × 16 mod 23 = 22
+Decrypt
+K = 20^6 mod 23 = 16
+M = 22 × 16⁻¹ mod 23 = 22 × 13 mod 23 = 10
+逐步核对每一步的算术：
+步骤
+
+算式
+
+核对
+
+求公钥
+
+11^6 mod 23 = 9
+
+11^2 = 121 ≡ 6 （ 121 - 115 = 6 ）； 11^4 ≡ 6^2 = 36 ≡ 13 ； 11^6
+
+✓
+
+= 11^4 × 11^2 ≡ 13 × 6 = 78 ≡ 9 （ 78 - 69 = 9 ）
+
+✓
+
+11^3 mod 23 = 20
+
+11^3 = 1331 ； 23 × 57 = 1311 ； 1331 - 1311 = 20
+
+10 × 9^3 mod 23
+
+9^3 = 729 ； 729 - 713 = 16 （ 23 × 31 = 713 ）； 10 × 16 = 160 ；
+160 - 138 = 22 （ 23 × 6 = 138 ）
+
+解密算 K
+
+20^6 mod 23 = 16
+
+20 ≡ -3 (mod 23) ； (-3)^6 = 729 ≡ 16
+
+求 K 的逆元
+
+16⁻¹ mod 23 = 13
+
+16 × 13 = 208 ； 208 - 207 = 1 （ 23 × 9 = 207 ）
+
+还原明文
+
+22 × 13 = 286 ； 28
+
+23 × 12 = 276 ； 286 - 276 = 10
+
+算 A（本题写
+作 C1）
+算 B（本题写
+作 C2）
+
+✓
+
+✓
+
+✓
+
+✓
+
+6 mod 23 = 10
+有两处值得单独指出。第一，本题把加密输出的两个分量写作 C1 、 C2 ，而 8.15 节的公式里写作 A 、 B ，两
+处指同一个东西（ C1 = A 、 C2 = B ），只是记号不同。第二，解密时算出的 K = 16 与加密时用到的 9^3 mo
+
+d 23 = 16 是同一个值——这正是 8.15 节那条推导 K = (g^r)^x = g^(rx) = (g^x)^r = y^r 的具体体现，两
+边从不同的路径算出了同一个数，这就是协议能工作的原因。
+这道题的规模很小， p = 23 只有 5 位二进制，用穷举就能求出离散对数，所以它只能用于理解流程。实际使用
+中 p 至少要 1024 位。
+
+8.17 Example of ElGamal Encryption and Decryption（ElGamal 完整
+算例）
+Let p = 2357 , g = 2
+Private key: x = 1751
+Public key: y = g^x = 2^1751 = 1185 (mod 2357)
+Encryption:
+
+say M = 2035 1. Pick a random number r = 1520 2. Computes A, B and C
+
+A = g^r ≡ 2^1520 ≡ 1430 (mod 2357)
+B = M·y^r ≡ 2035 × 1185^1520 ≡ 697 (mod 2357)
+The ciphertext C = (A, B) = (1430, 697)
+Decryption: 1. Computes K ≡ A^x ≡ 1430^1751 ≡ 2084 (mod 2357) 2. M ≡ B·K⁻¹ ≡ 697 × 2084⁻¹ ≡ 2
+
+035 (mod 2357)
+这一页与第 06 讲的两道练习直接咬合，是本章最值得留意的一处细节。先核对数值：
+步骤
+
+结果
+
+核对依据
+
+公钥 y
+
+1185
+
+课件给出
+
+A
+
+1430
+
+课件给出
+
+B
+
+697
+
+课件给出
+
+K
+
+2084
+
+课件给出
+
+K⁻¹ mod 2357
+
+872
+
+来自第 06 讲 6.19.2 节的练习
+
+明文 M
+
+2035
+
+697 × 872 = 607,784 ； 2357 × 257 = 605,749 ； 607,784 - 605,749 = 2035
+
+✓
+
+课件在这里做了一个有意为之的设计： K = 2084 ，而第 06 讲第 25、26 页的那道练习求的正是 2084⁻¹ mod 2
+
+357 = 872 。 也就是说，第 06 讲那道看起来只是练手的模逆元题，到这里直接成了 ElGamal 解密的关键一
+步。两处结合起来看，第 06 讲的定位就很清楚了：它不是一段独立的数学附录，而是本章算例所需的中间步
+骤。
+
+✓
+
+验算完整流程： 697 × 872 = 607,784 ，模 2357 后是 2035，与加密前的 M 一致 。同时可以核对 K 的理论
+值——按 8.15 节的推导， K = A^x = (g^r)^x = g^(rx) ，也等于 y^r = (g^x)^r = g^(xr) 。两次从不同路
+径出发应当得到同一个 2084，这正是协议能工作的原因。
+
+参数与取值
+参数
+
+本算例取值
+
+实际系统取值
+
+说明
+
+p
+
+2357（12 位）
+
+至少 1024 位
+
+位数太短时离散对数可被穷举
+
+g
+
+2
+
+需为模 p 的本原根
+
+2 是否为本原根需单独验证
+
+x（私钥）
+
+1751
+
+从 Zp-1 中随机取
+
+本算例固定取值以便复现
+
+r（临时值）
+
+1520
+
+每次加密新随机取
+
+本算例固定取值以便复现
+
+M
+
+2035
+
+从 Zp* 中取
+
+明文必须与 p 互素
+
+8.18 Security of ElGamal Encryption Scheme（ElGamal 的安全性）
+Encryption:
+1. r ∈R Zp-1
+2. A = g^r mod p
+
+3. B = M·y^r mod p where M ∈ Zp* is the message.
+Ciphertext C = (A, B) .
+Given C = (A, B) and public key y = g^x mod p , find M without knowing x. 1. If adversary can get
+r from A = g^r mod p , then the scheme is broken. 2. If adversary can get x from y = g^x mod p ,
+then the scheme is broken. 3. From A = g^r mod p and y = g^x mod p , if adversary can compute
+
+g^(rx) mod p , then the scheme is broken.
+First two correspond to DLP (Discrete Logarithm Problem)
+The last one corresponds to Diffie-Hellman Problem
+这一页把 ElGamal 的安全性拆成三条攻击路线，并指出前两条归结为同一个困难问题、第三条归结为另一个。
+这三条要分清：
+攻击路线
+
+攻击者要算出什么
+
+有了它为什么就能攻破
+
+对应哪个困难问题
+
+1
+
+从 A 求出临时值 r
+
+有了 r 就能算出 y^r ，再除一次即得 M
+
+离散对数问题（DLP）
+
+2
+
+从公钥 y 求出私钥 x
+
+有了 x 就能算出 A^x = g^(rx) ，同上
+
+离散对数问题（DLP）
+
+3
+
+直接算出 g^(rx) mod p
+
+这个值就是加密时乘在 M 上的量，除一次即得 M
+
+Diffie-Hellman 问题
+
+第 1 条和第 2 条其实是同一个式子：都是从 g 的某次幂 反推出那个指数。 A = g^r 反推 r、 y = g^x 反推
+x，两者形式完全一致，所以都归到 DLP（8.19 节）。
+第 3 条是最有意思的一条，也是本页的重点。它说的是：攻击者不需要分别求出 r 和 x，只要能算出它们的乘积
+
+rx （更准确地说，算出 g^(rx) ），就足以攻破方案。这在直观上是一个更弱的任务——不用求两个未知数，
+只求它们的组合。这个更弱的问题就是 8.20 节的 Diffie-Hellman 问题。
+这三条合起来给出的安全性依据是：只要 DLP 与 Diffie-Hellman 问题都难，ElGamal 就是安全的。注意这两
+条依据是并列的，必须都成立；只证明 DLP 难，并不自动保证 Diffie-Hellman 问题也难（这正是 8.20 节那个
+开放问题的含义）。
+
+应用场景
+场景一：评估 ElGamal 部署中的参数选择风险。
+因为安全性归结到 DLP，所以部署时的关键决策是 p 的长度。8.19 节要求 p 至少 1024 位。另一个容易出错的
+参数是 r——如果实现对不同的消息复用了同一个 r，那么 y^r 就是同一个值，攻击者把两条密文的 B 相除，
+就能消掉 y^r 只剩下明文的比值，明文随即暴露。这是实现层面最常见的 ElGamal 失败方式。
+场景二：理解为什么 ElGamal 的密文比明文长一倍。
+密文是 (A, B) 一对值，A 用来让接收方算出 K，B 是加密后的明文。攻击者拿到 A 也无法从中算出 r（那是
+DLP）。这个"多传一个数"的结构是安全性换来的代价，在带宽受限的场景中需要计入成本。
+
+8.19 Discrete Logarithm Problem (DLP)（离散对数问题）
+Let p be a prime number. Given two integers: g, y
+g and y are integers chosen randomly in Zp* .
+Find a such that g^a mod p = y
+
+a is called the discrete log of y to the base g mod p.
+DLP (Discrete Log Problem)
+Given a, g and p, compute y ≡ g^a mod p is EASY
+However, given y, g and p, compute a is HARD
+Factoring (revisit)
+Given p and q, compute n = pq is EASY
+However, given n, compute the prime factors p and q is HARD
+DLP Example:
+For p = 97 , g = 5 and y = 35 , compute a such that g^a mod p = 35 .
+We need to try all possibilities (from 1 to 96) to obtain such a
+When p is large, DLP is hard
+In practice, p should at least be 1024 bits long.
+Practical problems (not to be discussed in this course): How to generate and verify such a large
+prime number p? How to generate g?
+离散对数问题的定义是把「指数运算」这个方向反过来：已知底数 g、模数 p 和结果 y，求指数 a。a 被称作 y
+以 g 为底、模 p 的离散对数。
+这一页把两个困难问题并列写出来，对照关系很清楚：
+困难问题
+
+正向（EASY）
+
+反向（HARD）
+
+离散对数问题（DLP）
+
+给定 a、g、p，算 y = g^a mod p
+
+给定 y、g、p，算 a
+
+分解问题（Factoring）
+
+给定 p、q，算 n = pq
+
+给定 n，算 p 和 q
+
+两者共享同一个结构：正向是一次运算，反向要把运算的结果倒推回去。课件把这两行并排放在一起，是想说明
+8.6 节那两类单向函数其实是同一种思路的两种实例。
+课件给的小例子是 p = 97, g = 5, y = 35 。它的解法写得很直白：「We need to try all possibilities (from
+1 to 96)」。逐个尝试的结果是 5^32 mod 97 = 35 ，即离散对数为 32。
+这个例子说明的正是困难之所在：求离散对数目前唯一通用可靠的办法就是穷举，而穷举的次数与 p 同量级。
+当 p 只有 97 时，最多试 96 次就能出结果，手算都能做（虽然很枯燥）；但当 p 是 1024 位时，要试的次数会
+达到 2^1024 量级，完全不可行。这就是课件那句「When p is large, DLP is hard」的量化含义。
+课件明确给出了一条实践要求：p 至少要有 1024 位。并且划出了两道本课不讨论的工程问题——怎么生成并
+验证这么大的素数、怎么生成 g。这两件事在实际密码库中都有成熟做法（p 通常取安全素数，g 取本原根），
+本课只要求知道它们存在、并且是部署时必须处理的步骤。
+
+应用场景
+场景一：把整数表示的密钥映射到椭圆曲线上（ECC 的由来）。
+课件在 8.23 节的对比表里把 ECC 列为公钥算法的一个例子。ECC 用的困难问题与本章的 DLP 同族，只是把底
+数从整数换成椭圆曲线上的点。好处是在同等安全性下密钥长度短得多——这也是为什么移动设备与物联网场
+景更偏好 ECC。
+
+场景二：选择 p 的长度时的依据。
+部署 ElGamal 或 Diffie-Hellman 时的关键参数就是 p 的长度，依据来自这一页的「p 至少 1024 位」以及
+8.14 节按数据保存期限上调的建议。需要注意的是，离散对数问题与分解问题的最优算法复杂度不同，因此相
+同安全等级下所需的位长并不完全一致。
+
+8.20 Diffie-Hellman Problem（Diffie-Hellman 问题）
+Given A = g^x mod p and B = g^y mod p , find C = g^(xy) mod p .
+If DLP can be solved, then Diffie-Hellman Problem can be solved.
+Open Problem: If Diffie-Hellman Problem can be solved, can DLP be solved?
+这个问题的定义只有一行：已知两个量 g^x 和 g^y （都取模 p），求它们的「指数乘积次幂」 g^(xy) 。
+它和 DLP 的关系是本页的重点，而且方向要看清：
+命题
+能解 DLP
+
+⇒ 能解 Diffie-
+
+是否成立
+
+理由
+
+成立
+
+用 DLP 从 A = g^x 求出 x，再算 B^x = (g^y)^x = g^(x
+
+Hellman 问题
+
+能解 Diffie-Hellman 问题
+解 DLP
+
+y) ，一步完成
+
+⇒能
+
+未证明（Open
+
+课件明确标为开放问题
+
+Problem）
+
+第一条给出的结论是：Diffie-Hellman 问题不会比 DLP 更难。因为存在一条从 DLP 通向它的现成路线，所以
+只要能解 DLP，Diffie-Hellman 问题就顺带被解了。这也意味着，如果 DLP 被攻破，8.18 节里 ElGamal 的三
+条攻击路线会全部成立，方案彻底失效。
+第二条是反向的命题，课件标为 Open Problem——也就是至今无人证明也无人否证。这个方向如果成立，两
+个问题就等价；如果不成立，说明 Diffie-Hellman 问题是一个真正更弱的问题，那么存在一种不经 DLP 就能算
+出 g^(xy) 的方法。
+这一页的意义和第 8.11 节的「Is FACTORING ≤p RSAP ?」是同一个位置的问题：两个困难问题之间只证明了单
+向的蕴含关系，反方向是开放问题。密码学的安全证明经常停在这一步——我们能证明「攻破 A 就能攻破
+B」，但不能证明「攻破 B 就能攻破 A」，于是只能说明「B 至少和 A 一样难」，而不能说明「B 和 A 一样
+难」。这也是为什么整章反复强调「not known to be equivalent」和「widely believed but no proof」。
+
+8.21 Diffie-Hellman Key Exchange（Diffie-Hellman 密钥交换）
+Alice computes (g^b)^a = g^(ba) = g^(ab) mod p
+Bob computes (g^a)^b = g^(ab) mod p
+Could use K = g^(ab) mod p as symmetric key
+This key exchange scheme is secure against eavesdroppers if Diffie-Hellman Problem is assumed
+to be hard to solve.
+However, it is insecure if the attacker in the network is active: man-in-the-middle attack. "Active"
+means that the attacker can intercept, modify, remove or insert messages into the network.
+
+Diffie-Hellman 密钥交换要解决的问题正是 8.2 节留下的那个死结：双方此前没有任何共享秘密，如何在不安
+全的信道上商定一把共享密钥。它的做法是让双方各自公开一个数值，再各自用自己的私密数值去算，最终算出
+同一个结果。
+步骤
+
+Alice（私密值 a）
+
+公开信道
+
+Bob（私密值 b）
+
+1
+
+计算 g^a mod p
+
+→
+
+—
+
+2
+
+—
+
+←
+
+计算 g^b mod p
+
+3
+
+收到 g^b 后算 (g^b)^a = g^(ab)
+
+—
+
+收到 g^a 后算 (g^a)^b = g^(ab)
+
+4
+
+双方各自得到 K = g^(ab) mod p
+
+—
+
+同上
+
+第 4 步之所以成立，靠的是指数运算的一条性质： (g^b)^a 与 (g^a)^b 都等于 g^(ab) ，两次乘方的先后顺序
+不影响结果。所以虽然双方永远不会把 a 或 b 送出去，他们算出来的却是同一个数。
+攻击者在信道上只看到 g^a 、 g^b 、 g 、 p 这四样，要算出 g^(ab) 就必须解决 8.20 节的 Diffie-Hellman
+问题。课件因此给出结论：「只要 Diffie-Hellman 问题被假定为困难，这个方案对窃听者是安全的」（secure
+against eavesdroppers）。注意这里的限定词是"窃听者"，下一句马上给出了反例。
+最后一句是本章最重要的结论之一：「如果网络中的攻击者是主动的，这个方案就不安全」。课件对"主动"给了
+明确定义——攻击者能够截获、修改、删除或插入消息。这与第 02 讲里"被动威胁无法检测、主动威胁可以检
+测"的分类是同一套划分，而这里给出了不设防的具体后果，就是下一节的中间人攻击。
+
+工作流程
+以 Alice 与 Bob 建立共享密钥为例：
+1. 双方约定公开参数：选定大素数 p 与本原根 g。这两个值不需要保密，可以写在协议标准里。
+2. Alice 生成并发送：随机取一个私密整数 a，计算 A = g^a mod p ，把 A 发给 Bob。a 始终留在自己手
+里。
+3. Bob 生成并发送：随机取一个私密整数 b，计算 B = g^b mod p ，把 B 发给 Alice。b 同样不外传。
+4. Alice 侧计算共享密钥：用收到的 B 和自己的 a，算 K = B^a mod p = g^(ab) mod p 。
+5. Bob 侧计算共享密钥：用收到的 A 和自己的 b，算 K = A^b mod p = g^(ab) mod p 。
+6. 输出：双方得到同一个 K，把它当作对称加密的会话密钥使用。
+
+sequenceDiagram
+participant A as Alice（私密值 a）
+participant B as Bob（私密值 b）
+Note over A,B: 公开参数：大素数 p、本原根 g
+A->>B: A = g^a mod p
+B->>A: B = g^b mod p
+Note over A: K = B^a = g^(ab) mod p
+Note over B: K = A^b = g^(ab) mod p
+Note over A,B: 双方得到同一把共享密钥 K
+
+看图的顺序：先看顶部的公开参数（这两个值可以放心公开），再看中间两次交换——Alice 只送 g^a 、Bob
+只送 g^b ，两者都不是密钥本身；最后看两侧各自的计算结果，Alice 用收到的 g^b 配上自己的 a，Bob 用收
+到的 g^a 配上自己的 b，得到同一个 K。结论是：密钥从未在信道上出现过，出现在信道上的只有两个无法反
+推出私密值的幂。下一步就是把 K 当成 8.3 节里的会话密钥使用。
+
+参数与取值
+参数
+
+实际取值
+
+依据
+
+边界
+
+p
+
+大素数，至少 1024 位
+
+见 8.19 节
+
+太短时 DLP 可解
+
+g
+
+模 p 的本原根
+
+使 g^1…g^(p-2) 无 1，生成整个 Zp*
+
+不满足会压缩搜索空间
+
+a、b
+
+各自独立随机取，不外传
+
+私密性是方案安全的前提
+
+弱随机会被针对性搜索
+
+K 的用途
+
+作为对称加密的会话密钥
+
+见 8.3 节两层密钥结构
+
+不能直接当长期密钥反复使用
+
+8.22 Man-in-the-Middle Attack (MITM)（中间人攻击）
+Trudy shares secret g^(at) mod p with Alice
+Trudy shares secret g^(bt) mod p with Bob
+Alice and Bob don't know Trudy exists!
+这一页给出的攻击把上一节的方案完全击穿。攻击者 Trudy 的做法是：让自己插在 Alice 与 Bob 中间，对
+Alice 冒充 Bob、对 Bob 冒充 Alice。
+步
+
+Alice 侧发生的事
+
+Trudy 侧的动作
+
+Bob 侧发生的事
+
+1
+
+发送 g^a mod p
+
+截获并扣下，不转发
+
+—
+
+2
+
+—
+
+用自己的私密值 t 生成 g^t mod p ，发给
+
+收到 g^t ，以为是 Alice 发来的
+
+骤
+
+Bob
+3
+
+—
+
+也生成 g^t mod p ，发给 Alice
+
+发送 g^b mod p
+
+4
+
+收到 g^t ，以为是 Bob 发来的
+
+截获 Bob 的 g^b ，扣下
+
+—
+
+5
+
+算出 K1 = (g^t)^a = g^(a
+
+与 Alice 共享 K1，与 Bob 共享 K2
+
+算出 K2 = (g^t)^b = g^(b
+
+t)
+
+t)
+
+攻击成功的关键在于：Alice 与 Bob 都无法分辨手上的 g^t 到底是谁发来的。Diffie-Hellman 协议本身不包
+含任何身份验证环节——它只保证"双方算出了同一个数"，不保证"对方真的是谁"。所以 Trudy 只需要替换掉交
+换过程中的两个数值，就能分别与两边建立两把不同的密钥。
+之后 Trudy 就成了一个透明的中转站：Alice 用 K1 加密发消息，Trudy 用 K1 解开、读到明文，再用 K2 加密
+转发给 Bob；Bob 收到的消息内容完全正常，用 K2 解密毫无异常。课件的最后一句「Alice and Bob don't
+know Trudy exists!」说的就是这个状态——通信在双方看来一切正常，唯一的异常是消息多经过了一个人。
+把这一节与 8.21 节合起来看，结论是一个关于"安全目标要写清楚"的典型例子。Diffie-Hellman 在 8.21 节被
+判定为"对窃听者安全"，在 8.22 节被判定为"对主动攻击者不安全"。这两个判定并不矛盾，它们针对的是两种
+
+不同的攻击者能力：窃听者只能看，无法修改；主动攻击者能看到什么就改什么。一个协议的安全性必须连同威
+胁模型一起说明，否则"安全"这个词是没有意义的。
+
+应用场景
+场景一：公共 Wi-Fi 环境下的密钥交换。
+在没有身份验证的公共网络上，攻击者完全有能力拦截并伪造中间消息。这正是真实世界中 TLS 必须依赖数字
+证书的原因——证书的作用就是把"这把公钥确实属于这个域名"这件事变成可验证的，从而让攻击者无法用自己
+伪造的公钥替换掉真的。
+场景二：理解为什么"加密了"不等于"安全了"。
+用户看到连接已加密，会认为通信是安全的。但如果密钥交换阶段被中间人替换了公钥，那么攻击者掌握着两把
+密钥，可以直接读到全部明文，而用户的界面上仍然显示"已加密"。这说明机密性必须建立在双方身份确认的基
+础上，只有加密而没有身份验证，机密性是可以被绕过的。
+
+8.23 Public key vs. Symmetric key（公钥与对称密钥的对比）
+Symmetric key
+
+Public key
+
+Two parties MUST trust each other
+
+Two parties DO NOT need to trust each other
+
+Both share the same key (or one key is
+
+Two separate keys: a public and a private key
+
+computable from the other)
+Attack approach: bruteforce
+
+Attack approach: solving mathematical problems (e.g.
+factorization, discrete log problem)
+
+Faster
+
+Slower (100-1000 times slower)
+
+Smaller key size
+
+Larger key size
+
+Examples: DES, 3DES, DESX, RC6, AES, …
+
+Examples: RSA, ElGamal, ECC,…
+
+这张对比表是本章的收口，五行分别对应信任前提、密钥结构、攻击方式、性能与密钥规模。逐行解释：
+对比维
+
+对称密钥
+
+公钥
+
+这个差别的实际后果
+
+双方必须互相信任
+
+双方不需要互相信任
+
+公钥体制可用于此前毫无关系的双方（见 8.5
+
+度
+信任前
+提
+
+节）
+
+密钥结
+
+双方共享同一把密钥（或一把可由
+
+公钥与私钥分开，公钥可公
+
+对称体制的死结在于"怎么把密钥送过去"，公钥
+
+构
+
+另一把推出）
+
+开
+
+体制取消了这个前提
+
+攻击方
+
+暴力破解（穷举密钥空间）
+
+求解数学难题（分解、离散
+
+两者的安全依据完全不同，因此密钥长度不可直
+
+对数）
+
+接比较
+
+慢 100 到 1000 倍
+
+真实系统只用公钥传会话密钥，数据走对称加密
+
+式
+速度
+
+快
+
+（见 8.3、8.4 节）
+密钥长
+度
+
+小
+
+大
+
+同等安全性下 RSA 要 13 到 24 倍于对称密钥的
+长度（见 8.14 节）
+
+对比维
+
+对称密钥
+
+公钥
+
+这个差别的实际后果
+
+DES、3DES、DESX、RC6、AES
+
+RSA、ElGamal、ECC
+
+前一组在第 05 讲讲过，后一组是本讲内容
+
+度
+例子
+
+第一行「双方必须互相信任」需要解释一下它的准确含义。它不是说"双方必须关系好"，而是说双方必须已经共
+享了一样秘密——那把对称密钥。而这把密钥的传递本身就需要一条安全的信道，构成循环依赖。公钥体制打
+破这个循环的方式是：公开的那部分信息可以走不安全的信道，秘密的那部分从不离开持有者。所以"不需要互
+相信任"准确地说应当是"不需要事先共享秘密"。
+第三行「攻击方式」这一栏是两个体系最根本的分野：对称算法的安全性没有数学结构可钻，唯一的通用攻击就
+是穷举；公钥算法的安全完全建立在一个数学难题之上，一旦那个难题被解，整套算法的攻击成本会从"天文数
+字"跳到"多项式时间"。这个差别带来了两个不同的风险：对称算法的风险随算力提升缓慢累积，公钥算法的风
+险可能在某个算法突破的瞬间集中爆发（8.24 节）。
+
+应用场景
+场景一：混合加密体制（实际系统的标准做法）。
+真实系统几乎不会只用一种。以 HTTPS 为例：握手阶段用 RSA 或 Diffie-Hellman 传递会话密钥，之后全部网
+页数据用 AES 加密。这样做同时拿到了两者的优点——公钥部分解决了密钥分发，对称部分解决了性能。
+场景二：根据场景选择算法。
+如果通信双方已有一把预置的密钥（例如智能卡与后台），用对称算法即可，因为公钥算法在这里只会带来额外
+开销。如果双方此前毫无关系（例如首次访问某个网站），必须用公钥算法。判断依据只有一条：双方是否已经
+共享了秘密。
+
+参数与取值
+参数
+
+对称密钥
+
+公钥
+
+说明
+
+典型密钥长度
+
+128 / 192 / 256 位（AES）
+
+2048 / 3072 位（RSA）
+
+见 8.14 节的对应关系
+
+相对速度
+
+基准
+
+慢 100 到 1000 倍
+
+这是必须用混合体制的量化理由
+
+密钥对数量
+
+每对通信方一把
+
+每人一对
+
+见 8.2、8.5 节
+
+8.24 Post-Quantum Crypto（后量子密码）
+The need for quantum-resistant cryptography
+Schor's algorithm
+Implications for symmetric and asymmetric crypto?
+NIST competition
+Key exchange (Round 4: 4 candidates)
+Signatures (2 standards)
+Encryption (1 standard)
+Mostly lattice and code-based cryptography
+
+Based on different NP-hard problems
+课件的最后一段把话头引向未来。核心威胁是量子计算机上的 Shor 算法（课件写作 Schor's algorithm）——
+它能高效地解决大数分解与离散对数这两个问题。而这两个问题正是本章全部公钥算法的安全依据：分解问题支
+撑 RSA，离散对数问题支撑 ElGamal 与 Diffie-Hellman。所以一旦出现足够规模的量子计算机，本章讲的所有
+公钥算法会同时失效。
+课件接着抛出一个思考题：「Implications for symmetric and asymmetric crypto?」（对对称加密与非对称
+加密分别有什么影响？）这个问题值得单独回答，因为两类算法受影响的差别很大：
+算法类型
+
+是否受 Shor
+
+原因
+
+应对方式
+
+严重受威胁
+
+其安全性正是建立在 Shor 算法能解的那两个问题上
+
+必须整体替换为后量子方案
+
+影响有限
+
+Shor 算法解不了"穷举密钥"这件事；真正相关的是
+
+把密钥长度加倍即可（例如
+
+Grover 算法，它只能把穷举次数开平方
+
+128 位升级到 256 位）
+
+算法威胁
+公钥算法（RSA、
+ElGamal、ECC）
+对称算法（AES 等）
+
+这个差别的实际意义很大：公钥部分必须换算法，对称部分只需要加长密钥。所以在迁移过程中，改动量最小、
+也最紧急的是公钥算法（尤其是密钥交换与签名），而加密数据本身所用的对称算法基本不需要重构。
+课件列出了 NIST 标准化竞赛的进展：密钥交换类进入第 4 轮、有 4 个候选；签名类已有 2 个标准；加密类已
+有 1 个标准。方案的技术路线以格密码（lattice-based）与编码密码（code-based）为主，这两种路线分别建
+立在不同类型的困难问题之上。
+最后一句「Based on different NP-hard problems」是本页的要点：新的公钥算法必须换一批数学难题作为依
+据，而不能沿用分解问题与离散对数问题——因为这两个问题已经被量子算法攻破了。所以后量子密码不是"把
+RSA 的密钥加长"，而是"换一套完全不同的数学结构"。这也是为什么它的迁移成本远高于普通的密钥长度升
+级。
+
+应用场景
+场景一：长期数据的提前防护。
+如果一段数据需要保密二十年以上，而量子计算机有可能在这段时间内成熟，那么现在加密的数据将来可能被解
+密。这类"先截获、等以后再解"的风险（通常称为"现在收割、以后解密"）是推动后量子迁移的主要动力之一。
+场景二：密码库的算法可替换性设计。
+既然整套公钥算法将来可能整体失效，那么在系统设计阶段就应把算法选择做成可配置项，而不是把 RSA 的调
+用散落在各处。这样迁移时只需替换密码库层，不必改动业务代码。
+
+本章小结
+核心结论：公钥密码用一对密钥同时解决了对称体制的两个死结——密钥如何安全传递、密钥数量随人数平
+方增长。它做到这一点的方式是把安全性从"密钥有多长"转移到"某个数学难题有多难"上：RSA 依赖分解问
+题，ElGamal 与 Diffie-Hellman 依赖离散对数问题。这个转移带来三个后果：公钥算法慢 100 到 1000
+倍，所以真实系统必须采用混合体制；密钥必须比对称密钥长 13 到 24 倍；一旦困难问题被攻破，整套体
+系会同时失效。
+
+关键概念 / 公式：
+密钥数量： n 方直连需 n(n-1)/2 把，集中管理需 n 把
+RSA： n = pq ， φ(n) = (p-1)(q-1) ， gcd(e, φ(n)) = 1 ， d ≡ e⁻¹ (mod φ(n)) ， C = M^e mod n ， M
+
+= C^d mod n ；公钥 (n, e) ，私钥 d
+ElGamal：公钥 y = g^x mod p ；加密 A = g^r mod p 、 B = M·y^r mod p ；解密 K = A^x mod p 、 M =
+
+B·K⁻¹ mod p
+Diffie-Hellman：双方各算 (g^b)^a 与 (g^a)^b ，都得 g^(ab) mod p
+四个困难问题的关系：能解 DLP 就能解 Diffie-Hellman 问题（反向未证明）；能解 FACTORING 就能解
+RSAP（反向未证明）
+密钥长度建议：保护期到 2030 年用 112 位对称等级 / 2048 位 RSA；2031 年以后用 128 位 / 3072 位
+常见误区：
+把「公钥加密」理解成「用公钥能解开自己的私钥加密」。本章只讲机密性方向——用公钥加密、用私钥解
+密。反方向（私钥加密、公钥验证）属于签名，是另一项服务。
+以为公钥算法更安全。它只是解决了密钥分发，速度慢 100 到 1000 倍、密钥长 13 到 24 倍，两者是互补
+关系而非替代关系。
+以为「分解问题与 RSA 问题等价」。只证明了单向蕴含：能分解就能解 RSAP；反方向是开放问题。
+以为 Diffie-Hellman 不安全。它对被动的窃听者是安全的，失败的场景是主动攻击者。
+以为加密了就等于安全了。8.22 节的中间人攻击里，通信全程加密，攻击者却能看到全部明文——因为公
+钥本身被替换了。机密性必须建立在身份确认之上。
+以为后量子迁移只是加长密钥。公钥部分必须整体换算法；只有对称部分（AES）才可以通过加长密钥应
+对。
+
+考点提示
+以下均为基于本次课件内容的推断。课件本身没有标注任何考点信息，请以教师说明为准。
+推断考点：RSA 的完整密钥生成与加解密手算。
+推断依据：课件用了三页（第 9、11、12 页）讲 RSA 的构造与两组算例，其中第 11 页是专门的课堂练
+习，第 12 页的完整算例甚至把 d = 1019 的推导留到第 06 讲课件里。这种"留一步给上一讲"的安排说明
+课件预期学生能独立完成整条链路。
+推断考点：ElGamal 的加解密手算，尤其是解密时求模逆元那一步。
+推断依据：课件同样用了两页（第 18、19 页）给 ElGamal 算例，且第 19 页的解密步骤中 2084⁻¹ mod 23
+
+57 的答案（872）正是第 06 讲练习 2 的结果。两讲之间这种精确的数值咬合说明这是刻意设计的考点链
+路。
+推断考点：中间人攻击的完整步骤与「Diffie-Hellman 对窃听者安全、对主动攻击者不安全」这一结论。
+推断依据：课件用了两页（第 23、24 页）连续讲 Diffie-Hellman，并在第 23 页最后一句主动区分了"主
+动"与"被动"，第 24 页给出完整攻击步骤。这个篇幅分配与第 8.21 页那句「secure against
+eavesdroppers」的限定语说明它想考察的是威胁模型的区分。
+推断考点：按数据保存期限选择 RSA 密钥长度。
+
+推断依据：第 16 页单独给了完整的建议表，并配了两条说明与一个具体例子（保护到 2018 年用 1024
+位、到 2038 年用 2048 位）。表格 + 举例的组合通常意味着需要能查表作答。
+推断考点：分解问题与 RSA 问题的关系（哪个蕴含哪个）。
+推断依据：第 13 页用了三个子项专门处理这两个问题的关系，并单独把开放问题列成一行问句。这种把"已
+知结论"与"开放问题"并列的写法说明它要考察的是蕴含方向能否分清。
+推断考点：对称与公钥体制的对比，以及混合加密的必然性。
+推断依据：第 25 页给出完整的六行对比表，第 4、5、6、7 页反复强调密钥数量与传递问题。对比表的存
+在意味着需要能逐条说出差异。
+
+自测题
+题1
+考查能力：计算
+题目：设 p = 5 、 q = 11 ，取 e = 3 。请生成一组 RSA 密钥，并加密 M = 7 ，再验证解密能还原。
+参考答案：
+第一步，算 n 与 φ(n)： n = 5 × 11 = 55 ； φ(n) = (5-1)(11-1) = 4 × 10 = 40 。
+第二步，确认互素： gcd(3, 40) = 1
+
+✓，逆元存在。
+
+第三步，求 d。用扩展欧几里得算法：
+
+text 40 = 13 × 3 + 1
+移项得 1 = 40 - 13 × 3 ，所以 1 ≡ -13 × 3 (mod 40) ，逆元为 -13 。 化为非负值： d = -13 mod 40 = 2
+
+7。
+第四步，写出密钥：公钥 (e = 3, n = 55) ；私钥 (d = 27) 。
+第五步，加密： C = 7^3 mod 55 = 343 mod 55 。 55 × 6 = 330 ， 343 - 330 = 13 ，所以 C = 13 。
+第六步，解密： M = 13^27 mod 55 。用平方-乘算法：
+
+text 13^2 = 169 ≡ 169 - 165 = 4 (mod 55) 13^4 = 4^2 = 16 (mod 55) 13^8 = 16^2 = 256 ≡ 256 - 220 =
+36 (mod 55) 13^16 = 36^2 = 1296 ≡ 1296 - 55×23 = 1296 - 1265 = 31 (mod 55)
+27 = 16 + 8 + 2 + 1 ，所以 13^27 ≡ 31 × 36 × 4 × 13 。
+逐步算： 31 × 36 = 1116 ， 1116 - 55×20 = 1116 - 1100 = 16 ； 16 × 4 = 64 ≡ 9 ； 9 × 13 = 117 ≡ 117
+
+- 110 = 7 。
+得到 M = 7
+
+✓。
+
+验算： e × d = 3 × 27 = 81 ， 81 mod 40 = 1
+
+✓。
+
+错因分析：常见错法有三处。一是把 d 取成 -13 ，负指数无法在平方-乘算法里展开，必须化到 [0, 40)
+得到 27。二是用 n = 55 而不是 φ(n) = 40 去求逆元，两者不同，结果全错。三是在解密时把指数 27 的二
+进制写错——27 的二进制是 11011 ，对应 16 + 8 + 2 + 1 ，四项缺一不可。
+
+题2
+考查能力：计算
+题目：设 ElGamal 的参数为 p = 2357 、 g = 2 。接收方的私钥 x = 1751 。发送方取临时值 r = 1520 ，
+要发送的消息 M = 2035 。请写出公钥、密文，并说明解密时需要的模逆元是多少，以及这个模逆元在课件
+中出现过几次、分别在哪里。
+参考答案：
+公钥： y = g^x mod p = 2^1751 mod 2357 = 1185 。
+加密：
+
+text A = g^r mod p = 2^1520 mod 2357 = 1430 B = M × y^r mod p = 2035 × 1185^1520 mod 2357 = 697
+密文 C = (A, B) = (1430, 697) 。
+解密：
+
+text K = A^x mod p = 1430^1751 mod 2357 = 2084 M = B × K⁻¹ mod p = 697 × 2084⁻¹ mod 2357
+需要的模逆元是 2084⁻¹ mod 2357 = 872 。
+这个模逆元在课件中出现过两次：
+1. 第 06 讲课件第 25、26 页（本讲义 6.19.2 节）：题目为「Calculate 2084⁻¹ mod 2357 」，用欧几里得算
+法取余十步后回代，得到 872 × 2084 - 771 × 2357 = 1 ，所以结果是 872。
+2. 第 08 讲课件第 19 页（本讲义 8.17 节）：ElGamal 的解密步骤中直接写出 M ≡ 697 × 2084⁻¹ ≡ 2035 (m
+
+od 2357) ，这里的 2084⁻¹ 就是 872。
+即：上一讲的一道练习，正是这一讲算例中缺的那一步。
+
+✓
+
+验算： 697 × 872 = 607,784 ； 2357 × 257 = 605,749 ； 607,784 - 605,749 = 2035 ，与 M 一致 。
+错因分析：常见错法是把 K⁻¹ 当成 K 的倒数去算小数除法。模运算里没有除法，只有乘模逆元，必须用
+扩展欧几里得算法求 2084⁻¹ mod 2357 。另一常见错法是把解密写成 M = B × K mod p ，漏掉那
+个"逆"字；代入验算一次即可发现结果不等于 2035。
+
+题3
+考查能力：应用
+题目：某公司需要为一批医疗记录选定加密方案，这批数据必须保密到 2045 年。请根据课件的密钥长度建
+议表，说明应当选用多长的 RSA 密钥，并说明判断依据。同时说明为什么这批数据不能只按"当前的算力水
+平"来选密钥。
+参考答案：
+选用 3072 位 RSA 密钥。
+判断依据：按课件的建议表，密钥长度的选择按数据的保存期限分三档：
+Protection Lifetime of Data
+
+Present – 2010
+
+Present – 2030
+
+Present – 2031 and Beyond
+
+Minimum symmetric security level
+
+80 bits
+
+112 bits
+
+128 bits
+
+Minimum RSA key size
+
+1024 bits
+
+2048 bits
+
+3072 bits
+
+这批数据的保密期限到 2045 年，落在「2031 and beyond」这一列，对应的最低 RSA 密钥长度是 3072 位
+（对应的对称安全等级是 128 位）。
+为什么不能只按当前算力选：攻击者可以在数据被加密之后的任意时刻发起攻击，包括十九年后。所以一段要求
+保密到 2045 年的数据，必须按 2045 年前后的攻击能力来选密钥，而不是按 2026 年的算力。课件的说法是
+「Schedule of key sizes should take into account the lifetime of the data, spanning the next several
+decades」，并且给出了对应的例子——保护数据到 2018 年用 80 位安全等级、到 2038 年用 112 位安全等
+级。选短了会导致数据在保密期内被解开，而这个损失无法事后补救（数据已经被拿走了）。
+另外需要说明的是，这张表来自 RSA Laboratories 2003 年的建议，课件明确写着「Key size
+recommendations are continuously updated」，因此实际选型时应查最新的 NIST 指南，本表给出的是一套
+判断方法而非永久有效的数值。
+错因分析：常见错法有两条。一是按"当前是新系统"选 2048 位，忽略了数据本身需要长期保密——密钥长
+度是按数据的寿命选的，不是按系统的部署年份选的。二是把「最低对称安全等级」与「最低 RSA 密钥长
+度」混用，例如答成"112 位"，那是对称算法的单位，RSA 必须用 3072 位才能达到同等级别的安全性。
+
+题4
+考查能力：应用
+题目：Alice 与 Bob 用 Diffie-Hellman 交换密钥，随后用协商出的会话密钥加密全部通信内容。中间人
+Trudy 插在两人之间，成功完成了中间人攻击。请说明：Trudy 能看到通信内容的明文吗？Alice 和 Bob 的
+通信界面上是否显示"通信已加密"？由此可以得出什么结论？
+参考答案：
+Trudy 能看到明文。 她的做法是分别与 Alice 和 Bob 建立两把不同的密钥：与 Alice 共享 g^(at) mod p ，与
+Bob 共享 g^(bt) mod p （t 是 Trudy 自己的私密值）。之后 Alice 发消息时用 g^(at) 加密，Trudy 用自己的
+这把密钥解开读到明文，再用 g^(bt) 重新加密转发给 Bob；Bob 一侧收到的内容完全正常，用 g^(bt) 解密
+毫无异常。反向亦同。所以 Trudy 是一个透明的中转站，双向明文全部可见。
+双方的界面上会显示"通信已加密"。 因为从 Alice 的角度看，她与"Bob"之间确实建立了一把共享密钥并用它加
+密了全部数据，加密过程本身完全正常，协议的每一步都没有报错。协议缺的不是加密，而是身份验证——它
+无法确认手上的 g^b 到底是不是 Bob 发来的。
+结论有三点：
+1. 加密本身不等于安全。 机密性必须建立在双方身份已确认的基础上。只有加密而没有身份验证，机密性可
+以被中间人完全绕过。
+2. 协议的安全性必须连同威胁模型一起说明。 Diffie-Hellman 对被动的窃听者是安全的（攻击者只能看，无
+法算出 g^(ab) ），但对主动攻击者不安全（能截获、修改、删除、插入消息）。课件在第 23 页用
+「secure against eavesdroppers」这个限定语明确划了这条线，第 24 页紧接着给出反例。这与第 02 讲
+「被动威胁无法检测、主动威胁可以检测」的分类是同一套划分。
+3. 解法必须从身份验证入手。 真实系统中的做法是引入数字证书，把"这把公钥确实属于这个域名/这个人"变
+成可验证的事实，使 Trudy 无法用自己的公钥替换掉真的。这是后续讲认证的章节的内容。
+错因分析：常见错法是答"Trudy 只能看到密文，因为她不知道 a 和 b"。这个错法的来源是只考虑了窃听者
+模型——确实，被动观察 g^a 和 g^b 算不出 g^(ab) 。但中间人攻击不靠计算，它靠替换：Trudy 从不
+
+需要算出 g^(ab) ，她只需让 Alice 与 Bob 分别和自己协商。另一个常见错法是答"Alice 和 Bob 会发现异
+常"，但协议里没有任何可以察觉异常的信号—— g^t 与 g^b 在格式上完全一样，都是 Zp* 中的元素。
+
+

@@ -1,0 +1,1148 @@
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+第 03 讲 · Exercise 1 and Weekly Reading（习题 1 与每
+周阅读讨论）
+学习目标
+
+学完本章应能理解：第 02 讲那张「服务—机制—算法—威胁」对照表在真实场景里怎么用；为什么同一
+种机制可以对应多项服务；为什么某些需求根本没有现成机制可用，只能靠流程设计绕过去；以及可用
+性为什么在 1980 年代不被列为安全服务。
+学完本章应能做到：拿到一段场景描述，能拆出它包含几个独立问题、每个问题缺哪项服务、该用什么
+机制；能向非技术同事用日常语言解释认证、机密性、完整性三个概念；能说明为什么采用现成标准而
+不是自研。
+本章在整门课中的位置与前后衔接：本章是第 02 讲全部概念的直接应用，也是唯一一章以「题目」为主
+体的内容。它的价值在于展示期末题的出题形式——全部是场景判断与选型，不考定义背诵。第 04、05
+讲的对称加密是本章第 3.3 节那张表里「机密性 → 加密」一格的展开。
+
+材料来源
+文件名
+
+Exercise 1.pdf
+Exercise 1 + Weekly
+Reading Solutions.pdf
+Exercise 1 + Weekly
+Reading Solutions.pdf
+Exercise 1 + Weekly
+Reading Solutions.pdf
+
+类
+型
+讲
+义
+课
+件
+课
+件
+
+对应小节
+
+主要内容
+
+第 1 页（3.1） 习题 1 的全部题干，共 5 题
+第 2–6 页
+（3.2）
+第 7–15 页
+（3.3–3.7）
+
+课 第 17–21 页
+件 （3.8）
+
+中英术语与翻译
+
+习题课开头的知识回顾：服务、机制、算法三层与业
+务场景对照
+习题 1 五道题的课堂解答
+第 2 周阅读材料的讨论题解答：漏洞是否总要技术
+性、攻击者类型、加密能减轻多少损失、电商安全为
+何重要
+
+英文简称
+
+英文全称
+
+中文全称
+
+含义
+
+DoS
+
+Denial of Service
+
+拒绝服务
+
+使服务在需要时不可用，是可
+用性对应的威胁
+用共享密钥生成的校验值，可
+同时检验内容与来源
+
+MAC
+
+HMAC
+
+Message Authentication
+Code
+Hash-based Message
+Authentication Code
+
+消息认证码
+
+基于哈希的消 以哈希函数构造的 MAC
+息认证码
+1 / 15
+
+首次
+出现
+3.4
+
+3.3
+
+3.3
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+英文简称
+
+英文全称
+
+中文全称
+
+DES
+
+Data Encryption Standard
+
+3DES
+
+Triple DES
+
+含义
+
+数据加密标准 见第 05 讲
+三重 DES
+见第 05 讲
+
+Standard
+
+高级加密标准 见第 05 讲
+
+RSA
+
+Rivest–Shamir–Adleman
+
+RSA
+
+DSA
+
+Digital Signature Algorithm
+
+SQL Injection
+
+SQL Injection
+
+Phishing
+
+Phishing
+
+AES
+
+Anonymous /
+LulzSec
+
+Advanced Encryption
+
+—
+
+一段话总结
+
+算法
+见第 05 讲之后的内容
+数字签名算法 基于非对称密钥的签名算法
+把恶意 SQL 语句注入应用程
+SQL 注入
+序查询参数，从而操纵数据库
+通过伪造通信骗取凭证或诱导
+钓鱼
+点击，属非技术弱点
+匿名者 /
+两个黑客活动团体，第 2 周
+LulzSec
+阅读材料的主体
+
+首次
+出现
+3.3
+3.3
+3.3
+3.3
+3.3
+3.8
+
+3.8
+
+3.8
+
+本章的五道题全部是同一件事的不同变体：给你一段业务场景，让你从里面挑出安全需求，再把它翻译成服务
+名和机制名。第 1 题是纯对照表的默写，第 2 题考一项服务的历史（可用性为何后来才被列入），第 3、4 题是
+把一段混合描述拆成多个独立问题并逐一配对，第 5 题问的是工程决策——为什么用标准而不是自研。做题时
+有两个反复出现的判断点：一是同一项机制可以支撑多项服务，所以像第 4a 题那样的描述同时命中完整性和来
+源认证，两者都算对；二是有些需求没有现成机制，第 4b 题的送达不可否认就属于这一类，答案必须落到流
+程设计上（先验签再给密钥），而不是硬凑一个算法名。把这两点记住，这类题的答法就固定了。
+3.1 Exercise 1 Questions
+
+（习题 1 题目）
+
+CS5285 – Exercise 1 Questions
+1. Complete the five blank spaces in the following table.
+Service
+Confidentiality
+
+Non-repudiation
+
+Algorithm
+Encryption
+
+AES
+
+MAC
+
+HMAC
+RSA/DSA
+
+Threat
+
+Repudiation
+
+2.a) Availability is seen as a basic security service. Briefly explain what this service does and give an example of
+the type of behavior it prevents in e-commerce.
+2.b) Availability was not seen as a security service in the late 1980s when network/communication security
+services were written into prominent standards – but it is today. What do you think changed?
+
+2 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+3. You are hired to work for an online newspaper as IT security advisor. They have several problems: At the
+moment they use a username and password to allow paying subscribers to view the news content, but
+they have found that some of their customers have shared their passwords and unauthorized people
+are viewing content; some criminals, listening to network traffic has obtained customer payment data
+during the subscription process; and a rival newspaper has been modifying the content between their
+servers and the client causing some customers to leave. Explain to your new employer what
+authentication, confidentiality and integrity are and tell them which of these concepts apply to each of
+the problems they are having.
+4.a) You are working for a software vendor. Customer purchase and then download the software from your
+company. Recently the company has been losing customers as they do not trust the downloaded software.
+They say it is possible that hackers could change the software after it is sent from your server and that they
+need proof that the software they received has not been modified. What security service do you need? What
+mechanism could you use?
+4.b) Customers start to falsely claim that they have not received software and want their money back! What
+security service do you need? What mechanism could you use?
+5.a) You are asked to implement a new security mechanism to provided confidentiality for online-chat
+messages. How could you use standards in building your solution?
+5.b) What reason would you give your boss/client when asked why you are using existing standards and not
+developing your own solution from the beginning?
+
+题目本身没有复杂的地方，难点在于题干的写法。这几题有个共同特征：它们不说「我们需要机密性」，而
+是描述一个业务现象。比如第 4a 题写的是「公司在流失客户，因为客户不信任下载到的软件」，真正要你从这
+句话里提取的是「客户需要证据证明软件没被改过」这个技术需求。做题的第一步永远是先把业务语言翻译成
+技术语言，再落到服务名上。==
+==
+
+3.2 Tutorial Review: Services, Mechanisms and Algorithms
+
+服务、机制与算法）
+
+（习题课回顾：
+
+（安全服务与机制）
+
+Security Services and Mechanisms
+
+习题课开头把第 02 讲的三层定义原样重述了一遍：
+
+A security threat is a possible means by which your security goals may be breached (e.g. loss of integrity
+or confidentiality).
+A security service is a measure which can be put in place to address a threat (e.g. provision of
+confidentiality).
+A security mechanism is a means to provide a service (e.g. encryption, digital signature).
+
+（数据机密性、完整性与可用性）
+
+Data Confidentiality, Integrity and Availability
+
+Confidentiality is protection against unauthorised disclosure of information.
+Integrity is protection against unauthorised modification of data
+Availability is the prevention of unauthorised withholding of information or resources.
+
+3 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+注意这里把可用性的定义补成了完整句式：「防止未授权地扣留信息或资源」。这一点在第 3.4 节还会用到
+——可用性管的不是系统有没有故障，而是「有没有人故意不让你用」
+。==
+==
+
+（认证与访问控制）
+
+Authentication and Access Control
+
+Entity authentication provides checking of a claimed identity at a point in time.
+Origin authentication provides verification of source of data.
+Access Control provides protection against unauthorised use of resource
+Is the entity allowed to use this resource?
+
+这里给访问控制补了一句判断标准：「这个实体被允许使用这份资源吗」。它点出了访问控制与认证的分工
+——认证先确定「你是谁」
+，访问控制再判断「你能不能」。第 3.5 节里客户共享密码的问题之所以同时涉及两
+者，原因就在这里。==
+==
+
+（不可否认性）
+
+Non-repudiation
+
+Protects against a sender of data denying that data was sent (non-repudiation of origin).
+Protects against a receiver of data denying that data was received (non-repudiation of delivery).
+
+（服务与机制的对应）
+
+Mechanisms
+
+Confidentiality (encryption)
+Integrity (MAC/digital signature)
+Availability (redundancy)
+Entity Authentication (authentication protocol)
+Origin Authentication (MAC/digital signature)
+Non-repudation (digital signature)
+Access Control (Access control model)
+==
+
+这一页与第 02 讲完全相同，是习题课专门拿出来重述的，原因很直接——第 1 题就是考这张表。==
+
+应用场景
+
+习题课在第 3–6 页把同一批知识换了个说法重讲了一遍，落点是业务场景。把课件里散布的说法收拢起来，
+服务与业务场景的对应关系如下：==
+安全服务 业务语言的说法
+典型业务场景
+机密性
+「别人看不到我们的数据」
+支付信息在订阅流程中被窃听
+完整性
+「别人改不动我们的数据」
+竞争对手在传输途中篡改新闻内容
+可用性
+「要用的时刻用得着」
+发薪日、大促当天的服务不能停
+实体认证 「确认登录的是本人」
+订阅账号被共享出去
+来源认证 「确认这份东西确实是对方给的」 下载的软件要能确认来自厂商
+不可否认性 「事后不能翻案」
+客户谎称没收到软件
+访问控制 「能干什么由规则说了算」
+谁能看哪些栏目
+==
+
+4 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+这张表的用法是：拿到题目先在里面找一句业务语言的说法，找不到就说明题干描述的需求不在这七项里，
+需要重新读题。==
+==
+
+3.3 Tutorial Q1
+
+题目
+
+（习题 1 第 1 题：填表）
+
+Complete the five blank spaces in the following table.
+
+课堂解答
+Service
+
+Mechanism
+
+Algorithm
+
+Threat
+
+Confidentiality
+
+Encryption
+
+DES/3DES/AES
+
+Data disclosure
+
+Integrity
+
+MAC
+
+HMAC
+
+Modification
+
+Non-repudiation
+
+Digital Signature
+
+RSA/DSA
+
+Repudiation
+
+课件把五个答案用红色标出，分别是：表头缺的 Mechanism、第一行缺的威胁 Data disclosure、第二行缺
+的服务 Integrity 与威胁 Modification、第三行缺的机制 Digital Signature。另外课件把题干的 AES 扩写成了
+DES/3DES/AES，这不是空格，而是一处补充说明——加密机制在日常说法里常被默认成 AES，但可用的对称分
+组算法不止一个，第 05 讲会讲清三者的关系。==
+==这张表要真正背下来的是三条跨行的规律，而不是三行内容本身：==
+规律
+具体表现
+原因
+一项机制可 MAC 与数字签名既提供完整性，也提供 机制提供的是一段可验证的数据，验证的内容
+支撑多项服 来源认证；数字签名还提供不可否认性 既包含「内容有没有变」也包含「谁生成的」
+务
+==
+
+一项服务可 完整性既可用 MAC 也可用数字签名
+两者都能检测改动，差别在于密钥是共享的还
+有多种机制
+是单方持有
+唯一严格一 不可否认性只能靠数字签名，不能用
+MAC 密钥双方共享，接收方能自己造出一份相
+对一的一行 MAC
+同的 MAC，第三方无法裁决
+==第三条是本讲最重要的单点结论。它的实际含义是：如果一项需求要「拿给第三方说得清」
+，就必须用非对
+称密钥的数字签名；只要双方自己确认、不需要第三方介入的场合，MAC 就够用，而且速度更快。第 3.6 节第
+4b 题正是「要拿给第三方说」的场景，所以答案只能落在数字签名相关方案上。==
+
+公式与变量
+记号
+
+DES / 3DES / AES
+RSA / DSA
+HMAC
+
+含义
+对称分组加密算法
+非对称签名算法
+基于哈希的消息认证码
+
+说明
+加密与解密使用同一密钥，见第 05 讲
+签名用私钥、验证用公钥，因此可提交第三方裁决
+用共享密钥与哈希函数构造，属于对称机制
+5 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+3.4 Tutorial Q2
+
+（习题 1 第 2 题：可用性）
+
+（可用性做什么）
+
+2.a
+
+题目
+
+Availability is seen as a basic security service. Briefly explain what this service does and give an example of the
+type of behavior it prevents in e-commerce.
+
+课堂解答
+It tries to preserves authorised access to services.
+The main threat here is Denial of Service (DoS)
+
+答案只有两句，但第一句的措辞值得留意：课件说的是「保留已授权的访问」，而不是「保证服务一直能
+用」。这个限定把可用性与可靠性区分开了——可用性保护的是授权用户访问权的持续有效，而不是硬件不出故
+障。第 02 讲的定义「防止未授权地扣留信息或资源」说的是同一件事：破坏可用性的行为必须是未授权的。
+==
+
+==
+
+电商场景里的例子：攻击者在大促开始前用大量请求淹没下单接口，使真实用户无法下单。这里没有任何数
+据被读取或修改，被破坏的只有「授权用户在需要时能够访问」这一点。==
+==
+
+（为什么 1980 年代没有把可用性列为安全服务）
+
+2.b
+
+题目
+
+Availability was not seen as a security service in the late 1980s when network/communication security services
+were written into prominent standards – but it is today. What do you think changed?
+
+课堂解答
+In the 1980s there was no Internet, there were limited public networks – the idea that you would connect and
+receive content over the Internet (and that someone would try to deny you this) was not foreseen…
+
+这题的答案不是技术性的，而是环境性的：当时没有互联网，公开网络规模有限，「通过互联网连接并获取
+内容」这件事本身还没被设想过，自然也就没人设想「有人会阻止你获取」这种情形。==
+==这题背后的启示比答案本身更有用。它说明安全服务的清单会随环境变化而增补——服务的定义不是从密码
+学原理推出来的，而是从「现实中会出现什么威胁」反推出来的。1980 年代的标准起草者手里只有专线和小型
+专用网络，威胁模型里没有大规模匿名攻击者，所以可用性不需要单列。到了有互联网的年代，任何人都能对
+任何地址发起请求洪泛，可用性才成为一个必须明确规定的问题。==
+==这也解释了为什么第 02 讲把 CIA 三项并列为「最基本的」目标——它们不是同一年代提出来的，而是逐步
+补全的。做题时如果被问到「某项服务为什么重要」，从对应的威胁是否已经普遍存在来回答，比背定义更贴近
+这题的思路。==
+==
+
+概念辨析
+
+6 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+概念
+可用性 vs
+可靠性
+可用性 vs
+机密性
+
+核心区别
+可用性防的是有人故意让你用不了；可靠性
+管的是设备自然不出故障
+一个防「该用的用不了」，一个防「不该看
+的看到了」
+
+3.5 Tutorial Q3
+
+题目
+
+常见混淆点
+把「服务器宕机」一律当成可用性问题。没
+有攻击者时它是可靠性问题
+DoS 攻击中数据完好无损，容易被误判为
+「没有安全事件」
+
+（习题 1 第 3 题：在线报纸的三类问题）
+
+Explain to your new employer what authentication, confidentiality and integrity are and tell them which of
+these concepts apply to each of the problems they are having.
+
+题干描述了三个问题：① 客户共享密码，未授权的人在看内容；② 犯罪分子监听网络流量，在订阅流程中拿到
+了客户支付数据；③ 竞争对手在服务器与客户端之间修改内容，导致客户流失。
+
+课堂解答
+Authentication – entity authentication prevents unauthorised viewers
+Confidentiality – prevent unauthorised disclosure of payment data
+Integrity – prevent unauthorised modification of news between your server and clients.
+
+这题的答法是三段式：先用一句日常语言解释概念，再指出它对应哪个问题。整理成表：==
+问题
+现象
+对应概念 概念的一句话解释
+① 密码被共享
+未授权的人在看内容 实体认证 在某一时间点核验所声称的身份
+② 支付数据被监听获取 犯罪者拿到了付款信息 机密性 防止未授权地披露信息
+③ 传输途中内容被改 竞争对手改了新闻
+完整性 防止未授权地修改数据
+==题目要求的是「解释概念并指出哪个概念对应哪个问题」
+，所以答案必须两个部分都在。如果只写「①认证
+②机密性 ③完整性」而不解释这三个词是什么意思，就没有答到「你的新老板不懂技术」这个前提。反过来，
+如果只解释概念而不做配对，也没答完。==
+==这题还有一处值得展开：问题 ① 严格来说同时涉及认证和访问控制。认证解决的是「确认登录的是本人」
+，
+但如果客户决意共享账号密码，「本人」这个概念就失效了——密码本身就是共享凭证。所以实际方案通常要加
+访问控制（限制同一账号的并发会话数、绑定设备）或改用不可共享的凭证形式。课件在习题课回顾里特意补
+上了访问控制「这个实体被允许使用这份资源吗」这句判断标准，就是为了呼应这一点。==
+==问题 ② 的描述里有「listening to network traffic」这个短语，这是判断的关键——它明确指向被动攻击者
+（第 02 讲 2.8 节）。被动攻击的特点是只读不写，所以对策就是加密：让截获到的数据不可理解。问题 ③ 说的
+是「modifying the content」，明确是主动攻击者，加密对它无效，必须用完整性校验。这两问放在一起，正好
+演示了第 02 讲那条规则：被动威胁用加密，主动威胁用完整性机制。==
+==
+
+例题
+
+7 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+命题意图：检验能否把一段混杂的业务描述拆成独立问题，并逐项映射到安全服务（推断依据：题干用
+分号把三件事串成一句，其中两件混在同一句话里，这种「需要拆句」的写法是刻意设计的；且课件把
+CILO3「选用合适机制满足安全要求」标注为本单元落点）
+。
+通用思路：① 按分号或「而且」「另外」等连接词把题干切成独立问题；② 对每个问题问两个问题——
+被保护的东西是什么？它是被看到了、被改了，还是拿不到了？③ 查第 02 讲 2.14 的服务—威胁对照表
+得出服务名；④ 最后补一句这个概念用日常语言怎么解释。
+详细解答：见上面的三行对照表。第 ① 项还可补充访问控制的必要性；第 ② 项可补充「被动攻击无法
+被检测，只能靠预防」，因为监听不留痕迹；第 ③ 项可补充「加密不解决篡改，必须另加完整性机制」，
+这是本题最容易漏的延伸。
+易错点：把整个题干当成一个需求来答，只给一个服务名。题干里三件事的受保护对象和破坏方式都不
+同，必须分开处理。另一个错法是把第 ③ 项也归到机密性上，理由是「传输加密」——但题干说的是内
+容被修改，不是被读取。
+3.6 Tutorial Q4
+
+（习题 1 第 4 题：软件供应商的两个问题）
+
+（客户需要「没被改过」的证据）
+
+4.a
+
+题目
+
+Customers say it is possible that hackers could change the software after it is sent from your server and that
+they need proof that the software they received has not been modified. What security service do you need?
+What mechanism could you use?
+
+课堂解答
+Integrity / Data origin authentication – be sure where it came from.
+Can use digital signature of vendor, or MAC.
+(Integrity/data origin authentication can both be considered correct).
+
+课件在这里明确写了两个答案都算对，并给出了理由——「要确认它从哪来」。这就是第 3.3 节那条规律的
+实际应用：一份经过签名的软件，既证明了内容没被改（完整性），也证明了它确实出自厂商（来源认证），这
+两件事在同一份签名里同时成立，所以两个服务名都能覆盖需求。==
+可选机制
+中文 适用条件
+取舍
+客户端需要拿到可信的公钥；验证速
+Digital signature of
+厂商数 客户需要用厂商公开的公钥
+验证，不需要预先与厂商共 度较慢，但软件下载场景只验一次，
+vendor（厂商数字签名） 字签名
+享秘密
+速度不重要
+==
+
+验证更快，但密钥分发本身是个难
+消息认
+客户与厂商之间必须预先共
+MAC（消息认证码）
+题，且共享密钥无法向第三方证明来
+证码 享一个密钥
+源
+==两种机制都能防篡改，但适用条件不同，选择依据是验证方是否持有共享密钥。软件下载场景里，客户是陌
+生人，没法预先共享密钥，因此实际方案用厂商数字签名；如果场景换成公司内部把软件分发给已经部署了共
+享密钥的分支机构，MAC 也可以。==
+8 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+课件在这个答案里还藏了一处细节：题目说的是「黑客可能在软件从服务器发出之后修改它」。这个措辞把
+问题限定在传输途中，所以答案不需要考虑「软件在厂商服务器上就已经被改过」这种情形。如果题干改成后
+者，那么签名就没用了——攻击者改完再签一次即可，此时需要保护的是厂商的签名私钥。读题时注意攻击发
+生的位置。==
+==
+
+（客户谎称没收到软件）
+
+4.b
+
+题目
+
+Customers start to falsely claim that they have not received software and want their money back! What
+security service do you need? What mechanism could you use?
+
+课堂解答
+Non-repudiation of delivery. No easy answer for mechanism – client downloads encrypted file. Upon receiving
+a correct digital signature computed over the downloaded filed you provide them with decryption key (the
+signature proves they have the entire file)
+
+这题的答案明确写着「机制方面没有简单的答案」，这是本讲最值得记住的一句话。原因是第 3.3 节那条规
+律：不可否认性需要能让第三方裁决的证据，而证据必须由「需要被约束的那一方」产生——这里是客户。厂
+商无法替客户生成一份「客户已收货」的证据。既然如此，就只能设计一个流程，让客户不得不产生这份证
+据。==
+课件的方案分三步：
+步骤 谁做 做什么
+1
+厂商 把软件以加密形式提供给客户下载。此时客户拿到的是密文，没有密钥就用不了
+2
+客户 下载完成后，对整个下载到的文件计算数字签名并回传
+3
+厂商 验证签名正确后，向客户发放解密密钥
+==这套设计的关键在于第 3 步的条件：只有验证通过才发放密钥。客户想要拿到能用的软件，就必须先交出一
+份覆盖整份文件的签名；而这份签名一旦存在，客户日后就无法否认自己已经持有完整文件——签名成了送达
+的凭证。==
+==
+
+厂商: 提供加密
+软件
+（客户下载到的
+是密文）
+
+客户: 下载完整
+密文
+
+客户: 对整份文
+件计算签名
+并回传
+
+通过
+
+厂商: 发放解密
+密钥
+
+不通过
+
+不发放密钥
+客户拿不到可用
+软件
+
+厂商: 验证签名
+
+客户获得可用软
+件
+且签名已留存
+
+这里有个必须注意的前提，也是这题唯一的技术陷阱：签名覆盖的必须是完整文件。如果签名只覆盖文件的
+一部分，客户可以只对那部分签名、拿到密钥后否认收到过其余部分，这套方案就失效了。所以「签名输入范
+围」的设计和「签名算法」的选择同样重要——这也是为什么答案强调「computed over the downloaded file」
+这个限定。==
+==
+
+9 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+另一个隐含前提是：客户必须有不可抵赖的身份凭证（自己的签名私钥），而且厂商要能证明这把私钥确实
+属于该客户。否则客户可以辩称「那把私钥不是我的」。所以不可否认性方案永远同时依赖密钥管理与身份绑
+定，第 9、10 周的密钥管理会处理这部分。==
+==
+
+应用场景
+
+场景：软件许可交付与纠纷防范。 采用「先验签、后发密钥」的流程，可以在不引入第三方托管的情况
+下形成双方都认可的交付凭证。约束条件是它要求客户端具备签名能力（需要客户端证书），而面向普通
+消费者的下载场景通常不具备这一前提，因此这类设计多见于企业软件与企业间交付。
+约束条件：方案的有效性依赖于签名覆盖完整文件，且客户私钥的归属可证明，两者缺一不可。
+
+参数与取值
+
+设计项
+签名的输入范围
+发放密钥的时机
+客户身份凭证
+
+取值要求
+依据
+必须覆盖完整文件
+4b 课堂解答的原文限定
+签名验证通过之后，不可提前 流程的有效性依赖这一顺序
+需要有可证明归属的签名私钥 否则客户可否认签名归属
+
+3.7 Tutorial Q5
+
+题目
+
+（习题 1 第 5 题：如何借助标准）
+
+5.a) You are asked to implement a new security mechanism to provided confidentiality for online-chat
+messages. How could you use standards in building your solution?
+5.b) What reason would you give your boss/client when asked why you are using existing standards and not
+developing your own solution from the beginning?
+
+这两小题没有在课件上给出独立答案页，答案需要从第 02 讲的标准部分推出来。课件随后重现了「How to
+use standards?」与「Why standards?」两页内容，说明答案就在这两页里。==
+==
+
+课堂回顾内容
+
+How to use standards?
+Three common ways in use a standard.
+Certification is when a neutral third-party attests to a claim of compliance.
+Compliance may be declared without recourse to third-party certification.
+Use as the basis for new design (use the parts you need)
+Most security standards do not really "require" certification.
+Why standards?
+"Standards are essential to trade in increasingly competitive markets. They ensure any business offering
+products, services or processes is:
+cost-effective and time efficient
+commercially viable
+10 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+credible
+safe."
+
+5.a
+
+的答法
+
+第 5.1 题问的是「怎么用」，对应标准三种使用方式里的第三种——把标准当作设计基础，只取需要的部
+分。给在线聊天做机密性，可行做法是：==
+步骤 做什么
+取标准的哪一部分
+1
+确定需要哪类机制 机密性对应加密（第 02 讲 2.15 节）
+2
+选加密算法
+采用标准化的对称分组算法（如 AES），不选未公开的算法
+3
+确定算法怎么用 采用标准规定的工作模式（第 05 讲会讲哪种模式适合会话数据）
+4
+确定密钥怎么来 采用标准规定的密钥交换与协商方式，而不是自己发明协议
+5
+确定消息格式
+采用标准的编码与格式定义，使两端可以互操作
+==要注意 5.a 题的前提是「为在线聊天提供机密性」
+，聊天数据的特点是小块、连续、双向、实时。因此第 3
+步选择工作模式时，需要考虑它对小分块和丢失数据的适应能力，这一点第 05 讲会给出具体依据。==
+==另外要留意课件那句「多数安全标准并不真的『要求』认证」
+。这句话在 5.a 里的含义是：采用标准做设
+计，不等于必须去申请一张合规证书。是否要认证取决于你的行业监管环境，不取决于标准文档本身。聊天应
+用通常不需要第三方认证，只需要正确实现标准。==
+==
+
+5.b
+
+的答法
+
+第 5.b 题问的是「怎么向老板解释」，答案直接来自 Why standards 那四条。整理成一段可以向非技术同事
+说的话：==
+==省时间、省成本：现成标准已经过长时间的公开分析，直接用可以把验证成本外包给整个行业；自研
+要从零开始做设计与验证，周期长很多。==
+==商业上可行：客户和合作方会看是否采用了通行标准，自研方案在采购评估中往往是减分项。==
+==可信：第三方能够独立检验我们的方案，不需要只凭我们的声明。这对涉及用户通信内容的系统尤其
+重要。==
+==更安全：标准方案的弱点已经被大量研究者找过一遍，问题的暴露时间更早；自研方案的实际弱点往
+往在出事之后才被发现。==
+==还有一层理由课件没有明说，但可以从第 02 讲的「为什么不用标准」四条推出来：自研方案最终也会被要
+求符合标准。如果一开始就自己设计，后面遇到互操作需求或监管要求时，还是要改造成符合标准的形态，等
+于白做一遍。==
+==
+
+（第 2 周阅读讨论）
+
+3.8 Weekly Reading Discussion
+
+课件第 17 页是第 2 周的课次分隔页，随后三页是阅读材料的讨论题解答，最后一页是补充思考题。
+
+（漏洞是否总与技术的相关）
+
+Weekly Reading Q1
+
+题目
+
+11 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+Is a security vulnerability always related to technical aspects of the target? Is an attack always technical in
+nature? In the article, find an example of a technical and non-technical weakness exploited by attackers.
+
+课堂解答
+Technical: Denial of Service (DoS), SQL Injection, poor firewall, web server with known security vulnerabilities
+Non-technical: Phishing
+
+类型
+
+文中例子
+
+中文
+
+属于哪
+一层
+
+SQL 注入、防火墙
+、poor firewall、web 拒绝服务、
+系统与
+配置不当、存在已知漏洞的
+弱点）
+server with known security vulnerabilities
+配置层
+Web 服务器
+Non-technical
+人的层
+Phishing
+钓鱼
+（非技术性弱点）
+面
+==两个问题的答案都是「不是」
+。漏洞可以是技术性的（代码缺陷、配置错误），也可以是非技术性的（人会相
+信伪造的邮件）；攻击同样可以是非技术性的（第 02 讲 2.4 节的社会工程）。这道题与第 02 讲的社会工程部分
+直接对应，考的是同一个判断。==
+==这里要注意「poor firewall」和「web server with known security vulnerabilities」这两项的性质。它们不是
+设计缺陷，而是运维配置问题——防火墙规则没设好、已知漏洞没打补丁。这一点在下一题里会成为关键。==
+
+（技术性
+
+、
+
+Technical
+
+DoS SQL Injection
+
+（文中提到哪几类攻击者）
+
+Weekly Reading Q2
+
+题目
+
+What types of adversaries are mentioned in the article?
+
+课堂解答
+Mostly hacktivists (Anonymous and LulzSec)
+
+把答案放回第 02 讲 2.8 节的攻击者谱系，这两者属于最后一档：黑客活动分子（hacktivists），课件对它的
+描述是「动机和技术水平都不易预测」。这一定位解释了文中攻击的一个特点——攻击者不是以获利为主要目
+的，所以「成本收益」这类针对犯罪团伙的分析方式在这里不完全适用。==
+==
+
+（哪项服务能减轻泄露的严重程度）
+
+Weekly Reading Q3
+
+题目
+
+Which security service and associated mechanism is said to be capable of making this data breach less
+serious?
+
+课堂解答
+Confidentiality (Encryption) – would not prevent data physically being 'taken' but it would be useless to
+the attacker. Not implemented due to cost concerns…
+Real issue – was not even security but poor procedure (failing to patch/update and configure) allowing
+well known vulnerabilities to remain
+12 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+答案两部分，第二部分比第一部分更重要：==
+层次
+内容
+说明
+服务与 机密性（加密）
+加密不能阻止数据被拿走，但能让拿到
+机制
+的数据无法使用
+真正的 不是安全问题，而是流程问题——没有打补丁、没有 已知漏洞因此长期存在
+问题
+更新、没有正确配置
+==第一部分的措辞很精确：加密「不会阻止数据在物理上被拿走」
+。这是一条重要的认知边界——加密保护的
+是数据的可读性，不是数据的物理存在。数据被复制走这件事本身无法用加密阻止，能做的是让复制走的东西
+没有价值。这个区别在做题和方案说明时都必须讲清，否则会给人「上了加密就不会泄露」的错误预期。==
+==第二条才是这份材料的落点。文中事故的根因不是密码强度不够、也不是加密没上，而是预防措施（第 02
+讲 2.5 节）在流程层面失效——补丁没打、配置没改，已知漏洞长期敞开。课件的用词是「Real issue」，说明
+它认为这一点比「该不该上加密」更值得记住。==
+==把这条结论和第 02 讲的攻击者谱系连起来看，逻辑就完整了：攻击者是技术水平和动机都不确定的黑客活
+动分子，但他们的成功并不依赖高超技术，只依赖目标方没有做基本功。所以防御的重点也不在高强度加密，
+而在及时的补丁与配置管理。==
+==
+
+（补充思考题：电商安全为何重要）
+
+Weekly Reading: Quick Additional Question
+
+题目
+
+Security in e-commerce is very important these days. Why do you think this is? Who is harmed by weak
+security and what type of damage does security breaches cause?
+
+课堂解答
+Important as we are all connected – More attackers! More customers (money/revenue is at risk)!
+Breaches harms our business (money and reputation), our customers (money, loss of privacy), and other
+businesses (money, reputation)
+
+这道题的答案可以拆成「为什么重要」和「谁受损」两部分。==
+==为什么重要，课件给了两条并列的理由：一是网络互联让攻击者变多（攻击面扩大）
+，二是客户变多让收益
+面临风险（损失规模扩大）。两条合在一起说明：弱安全的期望损失等于「攻击概率 × 单次损失」，而互联网同
+时抬高了这两个因子。==
+==谁受损，课件列了三方，可以在后面补上各自的损失类型：==
+受损方
+损失类型 具体表现
+Our business（我方企业）
+金钱与声誉 赔付、监管罚款、客户流失
+Our customers（客户）
+金钱与隐私 被盗刷、个人信息被用于诈骗
+Other businesses（其他企业） 金钱与声誉 供应链上被波及，第三方数据处理者同样受牵连
+==这三方里，第三项最容易被忽略。实际事故中，数据往往由第三方服务商处理，出事后承担后果的却包括使
+用该服务的企业。这也是第 02 讲 2.16 节里支付卡行业数据安全标准（PCI DSS）之所以要求认证的原因——支
+==
+
+13 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+付链条上任何一环的弱安全都会波及全体参与者。==
+
+本章小结
+
+核心结论：所有安全需求题的答法是同一个流程——把业务语言翻译成技术需求，再查「威胁 → 服务 →
+机制 → 算法」四层链条得出答案。
+关键概念 / 公式：第 3.3 节的对照表是本讲的核心；三条规律必须记住——一项机制可支撑多项服务、
+一项服务可有多种机制、不可否认性只能靠数字签名。
+常见误区：
+把整段题干当成一个需求，只答一个服务名。题干里通常包含多个独立问题。
+看到「传输加密」就把篡改问题也归到机密性。篡改属完整性，加密不解决。
+认为可用性问题是「服务器会不会宕机」。可用性管的是有没有人故意让你用不了。
+认为「上了加密就不会泄露」。加密保护的是数据的可读性，不能阻止数据被复制走。
+认为不可否认性有现成的机制可以直接用。第 4b 题的答案是流程设计，不是某个算法。
+
+考点提示
+
+推断考点 1：填表类题目，即给出服务/机制/算法/威胁四列中的部分内容，要求补全其余。
+推断依据：习题 1 第 1 题就是这种形式，且第 02 讲用连续三页铺陈这张表；习题课又专门用第
+3.3 节重讲一遍。
+推断考点 2：场景配对题，给一段含多个问题的业务描述，要求指出各问题对应的安全服务与机制。
+推断依据：习题 1 的第 3、4 两题均为该形式，占全部题目的一半。
+推断考点 3：「没有现成机制」类的需求如何用流程解决（送达不可否认）。
+推断依据：第 4b 题的课堂解答明确写「No easy answer for mechanism」，课件在此处刻意展开了
+完整的三步流程，属于重点讲解的位置。
+推断考点 4：可用性作为安全服务的历史成因。
+推断依据：第 2 题分成两小问，第 2b 问专门问「什么变了」，这种设问方式本身就说明课件想让
+学生理解结论的来由而不只是结论。
+推断考点 5：采用标准的理由。
+推断依据：第 5 题的 a、b 两小问都围绕标准，课件在解答页后重现了「How to use standards」
+与「Why standards」两页原文。
+说明：以上均为基于题目与课件内容分布的推断，课件未标注任何考点信息。
+
+自测题
+题1
+
+考查能力：识别
+题目：补全下表空格。
+
+Service
+
+Mechanism
+
+Algorithm
+
+Threat
+
+AES
+Integrity
+
+HMAC
+Encryption
+
+Data disclosure
+
+参考答案：
+14 / 15
+
+课件扩展讲解.md
+
+2026-09-18
+
+03-Exercise-1-and-Weekly-Reading-
+
+Service
+
+Mechanism
+
+Algorithm
+
+Threat
+
+Confidentiality
+
+Encryption
+
+AES
+
+Data disclosure
+
+Integrity
+
+MAC
+
+HMAC
+
+Modification
+
+Confidentiality
+
+Encryption
+
+AES
+
+Data disclosure
+
+题2
+
+题3
+
+错因分析：第一行容易漏掉 Service 列的 Confidentiality，因为看到 AES 容易直接联想「加密」而忘了加
+密提供的服务叫机密性。第三行容易把 Threat 填成「曝光」或「窃听」，按课件用词应为 Data
+disclosure。另需注意 HMAC 属于 MAC 这一机制类别，不是独立的机制名。
+考查能力：应用
+题目：一家小型电商把商品图片托管在第三方对象存储上。最近发现有竞争对手批量下载了尚未上架的
+新品图片并提前发布。技术团队提出的方案是「给图片加上加密，这样别人下载了也看不到」。请评价这
+个方案。
+参考答案：方案方向对，但前提没说清。问题定位：新品的图片属于机密性范畴，威胁是未授权获取，
+技术团队的判断没有错。但方案存在三个缺口。第一，图片最终要展示给已授权的用户浏览，因此密钥
+必须下发给客户端，而客户端一旦拿到密钥，批量下载同样可以解密——加密只能阻止「拿到密文的人」
+理解内容，挡不住拥有合法凭据的批量抓取。真正需要补的是访问控制（2.12 节）与频率限制，而不是
+更强的加密。第二，题干说「竞争对手批量下载」，这属于主动行为且发生在对象存储的访问接口上，加
+密不产生任何检测能力，被动行为也无法事后追查，因此需要补访问日志审计。第三，方案完全没有涉
+及检测与恢复（2.5 节），无法回答「已经泄露的图片怎么办」。
+错因分析：常见错法是只答「加密有用」或「加密没用」而缺少条件。加密在这个场景里确实有用（能
+防住直接读取存储桶的越权访问），但对「有合法凭据的批量下载」无效——判断的关键是分清攻击者是
+否持有有效凭据，而不是笼统评价加密是否有效。
+考查能力：解释
+题目：某企业需要「证明某条内部指令确实由财务总监发出，并且指令内容没有被改动，且财务总监事
+后不能否认发出过这条指令」。请指出这需要哪些安全服务，并说明为什么不能只用一个 MAC 解决。
+参考答案：需要三项服务——来源认证（确认由财务总监发出）、完整性（确认内容未被改动）、不可否
+认性（总监事后不能否认）。前两项可以用 MAC 或数字签名实现，但第三项只能用数字签名。原因是
+MAC 使用双方共享的密钥，接收方自己也能生成一份完全相同的 MAC，因此当总监否认时，第三方无
+法判断这份 MAC 到底是谁生成的——证据不具备可裁决性。数字签名基于非对称密钥，只有总监持有签
+名私钥，第三人可以用公开的公钥独立验证，因此可以作为证据。实际做法是用总监的私钥对指令签
+名，验证方用公钥验签，一次操作同时满足三项要求。
+错因分析：容易只答「用数字签名」而不说明为什么 MAC 不行。这道题的考点恰恰在后半句——服务与
+机制的对应关系里，不可否认性是唯一严格一对一的一行，说清这个「唯一」的原因才是完整答案。
+
+15 / 15
+
+

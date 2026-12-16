@@ -1,0 +1,2089 @@
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第 02 讲 · Introductory Security Concepts（信息安全基
+本概念）
+学习目标
+
+学完本章应能理解：安全为什么是「相对」的；机密性、完整性、可用性这三个基本目标各自在防什
+么；威胁、漏洞、攻击、对策四个词的区别；被动攻击者与主动攻击者的行为差异；安全服务与安全机
+制如何一一对应；以及标准在安全工程中扮演什么角色。
+学完本章应能做到：拿到一个真实场景，能判断它缺的是哪一项安全服务、该用哪一类机制来补；能区
+分「这是威胁还是漏洞」；能说清无条件安全与计算安全的差别；能说明标准为什么既必要又不可靠。
+本章在整门课中的位置与前后衔接：本章是全部后续内容的词汇表。第 03 讲的习题全部用本章的术语作
+答；第 04、05 讲的对称加密是「机密性」这一项服务对应的机制；第 5 周之后的数论与公钥、第 6 周
+的完整性、第 7 周的认证，也都在本章给出的「服务—机制—算法」三层结构里各占一格。
+
+材料来源
+文件名
+Lecture 1-
+
+Introduction - HK Slides.pdf
+
+中英术语与翻译
+
+类 对应小节
+型
+
+CIA
+课 第 12–41 页 安全的相对性、社会工程、信息安全的防护三类措施、
+件 （2.1–2.16） 三目标、威胁与攻击者分类、七项安全服务、机制与算法的
+层级、标准的定义与使用方式、四类标准组织
+
+英文简 英文全称
+称
+CILO
+
+CIA
+
+Course Intended Learning
+Outcome
+Confidentiality, Integrity,
+Availability
+
+DoS
+
+Denial of Service
+
+APT
+
+Advanced Persistent Threat
+
+MAC
+
+Message Authentication Code
+
+HMAC
+
+DES
+
+主要内容
+
+中文全称
+
+含义
+
+课程预期学习
+成果
+机密性、完整
+性、可用性
+拒绝服务
+高级持续性威
+胁
+
+课件用 CILO 编号指代第 01 讲
+列出的五条预期学习成果
+三个最基本的保护目标，合称
+
+消息认证码
+
+Authentication Code
+
+基于哈希的消
+息认证码
+
+Data Encryption Standard
+
+数据加密标准
+
+Hash-based Message
+
+1 / 27
+
+CIA
+
+使数据或服务在需要时无法获得
+有资源、有耐心、长期潜伏的攻
+击方
+用共享密钥生成的一段校验值，
+用于检验完整性与来源
+
+首次
+出现
+2.1
+
+2.6
+2.7
+2.8
+
+2.15
+
+以哈希函数构造的 MAC
+
+2.15
+
+对称分组加密算法，详见第 05
+讲
+
+2.15
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+英文简 英文全称
+称
+
+中文全称
+
+含义
+
+3DES
+
+Triple DES
+
+三重 DES
+
+DES
+
+AES
+
+Advanced Encryption Standard
+
+高级加密标准
+
+RSA
+
+Rivest–Shamir–Adleman
+
+RSA
+
+ECC
+
+Elliptic Curve Cryptography
+
+椭圆曲线密码
+
+DSA
+
+Digital Signature Algorithm
+
+数字签名算法
+
+SHA
+
+Secure Hash Algorithm
+
+安全散列算法
+
+ISO
+
+IEC
+
+ITU
+
+IEEE
+
+NIST
+
+ANSI
+
+IETF
+
+PKCS
+
+SECG
+
+PCI
+
+International Organization for
+Standardization
+International Electrotechnical
+Commission
+International
+Telecommunications Union
+Institute of Electrical and
+Electronics Engineers
+National Institute of Standards
+and Technology
+
+算法
+
+国际标准化组
+织
+国际电工委员
+会
+
+的三次迭代组合，详见第
+05 讲
+现行的对称分组加密标准，详见
+第 05 讲
+最常用的公钥算法，可用于加密
+和签名
+基于椭圆曲线离散对数问题的公
+钥算法
+美国标准的数字签名算法
+哈希函数标准族，SHA-3 为最
+新一代
+
+首次
+出现
+2.15
+
+2.15
+
+2.15
+
+2.15
+2.15
+2.15
+
+最主要的国际标准机构
+
+2.16
+
+电工电子领域国际标准机构
+
+2.16
+
+国际电信联盟
+
+电信领域国际标准机构
+
+2.16
+
+电气电子工程
+师学会
+美国国家标准
+与技术研究院
+美国国家标准
+学会
+互联网工程任
+务组
+
+美国专业工程学会，其标准具国
+际影响
+美国联邦标准机构，AES 即由其
+组织遴选
+
+2.16
+
+2.16
+
+美国的 ISO 成员机构
+
+2.16
+
+制定互联网标准的组织
+
+2.16
+
+公钥密码标准
+
+由 RSA 实验室发布的事实标准
+
+2.16
+
+Cryptography Group
+
+高效密码标准
+组织
+
+Payment Card Industry
+
+支付卡行业
+
+含 Certicom、VeriSign、NIST
+等成员
+支付卡行业数据安全标准的制定
+方
+
+American National Standards
+Institute
+Internet Engineering Task Force
+Public-Key Cryptography
+Standards
+Standards for Efficient
+
+一段话总结
+
+2.16
+
+2.16
+
+本讲要建立的是整门课的词汇体系，核心是一条三层链条：威胁 → 服务 → 机制。威胁说的是「可能出什么事」
+（数据被泄露、被篡改、被阻断），服务说的是「用什么措施应对」（机密性、完整性、可用性、认证、访问控
+2 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+制、不可否认性），机制说的是「用什么手段实现这项服务」（加密、MAC、数字签名、冗余、认证协议）。再往
+下还有第四层——算法，即机制内部具体用什么算法（AES、RSA、SHA-3 等）。这条链条的价值在于：面对任
+何安全需求，你都能沿着链条往下推——先确定要防什么威胁、再确定需要哪项服务、再选机制、最后选算
+法；反过来看任何一个系统，也能沿链条往上追——它用了什么算法，因此提供了什么机制、什么服务，因此
+能防住什么威胁。本讲另一个必须建立的意识是：安全永远相对于「期望达成什么性质」和「对手具备什么能
+力」而存在，不存在绝对的、脱离上下文的「安全」。
+2.1 Lecture Outline
+
+（本讲内容与落点）
+
+（今天讲什么）
+
+Today's Lecture
+
+Information security
+Basic concepts and terminology
+Where to find security protocols/algorithms?
+Brief discussion of standards
+CILO1, CILO2 and CILO3
+(Security requirements and threats that impact systems, and basic standards for design)
+
+本讲分两块：第一块是信息安全的基本概念与术语，第二块是「去哪找安全协议和算法」，也就是标准。课
+件同时标注本讲落在前三条预期学习成果上，具体解释见下表。==
+落点 要求
+本讲的对应内容
+2.9–2.15：七项服务的定义、服务与机制的对应表、机
+CILO1 识别、解释并运用基本安全服务与机制
+制与算法的层级
+说出影响系统安全的因素，解释不同组 2.2–2.8：安全的相对性、威胁分类、攻击者分类、社
+CILO2
+织的安全要求
+会工程
+按既定方法评估系统安全性并选用合适 2.7、2.14：把威胁与服务一一对应，据此判断系统缺
+CILO3
+机制
+什么
+附加 设计所依据的基本标准
+2.16：标准的定义、三种使用方式、四类标准组织
+==
+
+（什么是「安全」）
+
+2.2 What Is "Security"?
+
+The security of a system, application, or protocol is always relative to
+A set of desired properties: what do want to achieve?
+An adversary with specific capabilities: what can they do?
+Why is this important?
+Is good security not always secure?
+We need to think: Appropriate? Strength? Cost?
+Unconditionally vs computationally secure?
+
+这是全课最重要的一句话，值得逐字拆开：安全永远是相对于两组东西而言的——你希望达成的一组性质，
+以及一个具备特定能力的对手。也就是说，「这个系统安全吗」本身不是一个有意义的问题，有意义的是「在对
+手具备某某能力的前提下，这个系统能否达成某某性质」。==
+==
+
+3 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+课件紧接着追问「好的安全难道不总是安全的吗」，答案是：不是。「好」是相对于某个对手能力水平而言的
+好。一个把密钥长度设为 56 位的系统，对只买得起一台普通电脑的对手是安全的，对有专门破解硬件的对手就
+不安全了（第 05 讲会给出具体数字：Diffie 和 Hellman 在 1977 年就估算出约 2000 万美元可以造出 10 小时破
+解 DES 的机器）。同一个系统，换一个对手，结论就翻转。==
+==课件列出的三个权衡维度是选型时的实际决策依据：==
+维度
+问什么
+典型取舍
+Appropriate（是否合
+这套机制防的是不是我们要防的那类 给内网静态数据上传输加密，防错了对
+适）
+威胁？
+象
+Strength（强度）
+在当前对手能力下，强度够不够？ 密钥长度、哈希长度、迭代轮数的取值
+加密会带 CPU 与延迟开销；冗余会带硬
+Cost（成本）
+代价能不能接受？
+件开销
+==课件最后抛出的一对概念贯穿整门课：无条件安全与计算安全。==
+概念
+含义
+判断标准
+Unconditionally secure（无
+无论对手拥有多少计算能力 与计算能力无关，只与信息本身有关。一次
+条件安全）
+和多少时间，都无法攻破 性密码本（第 04 讲）是唯一的实际例子
+Computationally secure
+在现有计算能力下，攻破所 与计算能力有关。AES、RSA 等所有实用算
+（计算安全）
+需的代价高到不值得
+法都属于这一类
+==两者的差别决定了安全工程的一个基本事实：你几乎永远拿不到无条件安全。因为无条件安全要求密钥至少
+和消息一样长、且只能用一次（第 04 讲会证明这一点），工程上无法推广。所以实际工作全都在计算安全这一
+档里做取舍——把破解成本抬到高于攻击者的收益预期之上，任务就算完成。==
+==
+
+应用场景
+
+场景一：为网上银行选择传输加密。 需求方说「要用最强的加密」。按这里的框架，先要问清对手是谁
+——是随机扫描的脚本、有组织的犯罪团伙，还是国家级机构。对手不同，密钥长度和协议选择不同；
+而如果对手能力不明就一味堆强度，成本会失控（加密开销直接体现在交易的响应时间上）。
+场景二：为家用路由器选固件签名算法。 这里对手是远程批量攻击者，用现行标准算法即可；真正需要
+关心的是能不能及时打补丁，而不是算法强度。这属于 2.4 节的社会工程与流程问题的范畴——很多实
+际事故的根因不是算法弱，是补丁没打。
+
+参数与取值
+
+维度
+常见取值方式
+依据
+对称密钥长度 ≥ 128 位（第 05 讲给出该建议的出处） 把暴力破解的代价抬到不可承受
+安全等级判定 先定对手能力，再定强度
+2.2 的相对性原则
+成本约束
+加解密开销、带宽、硬件成本
+2.2 的 Cost 维度
+
+（安全能否做到万无一失）
+
+2.3 Can We Make Everything "Secure"?
+4 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+课件在此页只提出一个问题：我们能把一切都变得「安全」吗？
+==这一页在原课件里配了一幅讽刺漫画，正文只有一个设问。它承接 2.2 节的相对性结论，目的是让你先接受
+一个结论再往下看：不能。理由有三层，后续几页会逐一展开：==
+1. ==对手的能力没有上界（2.8 节会列出从「无聊的人」到「国家级机构」的完整谱系）
+，你无法针对一个
+未知能力的对手证明「已经安全」。==
+2. ==非技术手段绕得过技术防护（2.4 节的社会工程）
+，再强的加密也挡不住有人直接把密码告诉打电话来
+的人。==
+3. ==防护本身有成本和副作用（2.2 节的 Cost 维度、第 05 讲的错误传播）
+，不能无限加强。==
+==所以本讲后续内容的写法都是「在什么条件下、能防住什么」
+，而不是「这样做了就安全」。这个习惯在答题
+时同样适用：结论后面跟上条件，才是完整答案。==
+
+（社会工程）
+
+2.4 Social Engineering
+
+Hacking is not always technical
+Hack people with simple (and complex) trickery
+Cannot mitigate with crypto/software, etc.
+Educate the user
+Do not get tricked…
+Please educate/prepare yourself
+https://anti-scam.ccr.cityu.edu.hk/
+
+社会工程（Social Engineering）指的是不攻击系统、直接攻击人——用简单或复杂的话术骗人交出信息或权
+限。课件把它放在概念部分很靠前的位置，并给出三条判断：==
+要点
+含义
+入侵不一定是技术性的 攻击的入口可以是人，而不是代码
+无法用密码学或软件解决 加密能保护传输和存储中的数据，但保护不了「你自己把密码念出来」
+教育用户
+这类威胁的对策不在技术层，只能靠人的警觉性
+==「无法用密码学或软件解决」这句话是本讲里唯一一条明确的对策边界。它对应的正是 2.5 节的「防护三类
+措施」——预防、检测、恢复。社会工程在这三类里都很弱：预防靠培训而不是配置，检测靠异常行为审计，
+恢复往往已经来不及（信息一旦说出就无法收回）。==
+==课件给出了城大的反诈骗页面地址 https://anti-scam.ccr.cityu.edu.hk/，属于本校的实际资源。第
+03 讲的阅读讨论题里，攻击者利用的「钓鱼邮件」就是这一类手法，并且它在威胁分类里被归为非技术弱点
+——这一点在做题时经常被搞混。==
+==
+
+应用场景
+
+场景：钓鱼邮件窃取统一身份认证账号。 攻击链条通常是：伪造一封来自 IT 部门的邮件 → 诱导点击仿
+冒登录页 → 拿到账号密码 → 用真实账号登录内部系统。技术防护（防钓鱼网关、多因素认证）能压缩
+攻击面，但决定成败的仍是收件人是否核对发件域、是否在非官方入口输入密码。对策落在「教育用户」
+上。
+5 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+约束条件：这类场景不存在「配置完就一劳永逸」的方案，因为它依赖持续的人员培训，而人员会流
+动、会疲劳。这决定了它必须在 2.5 节的「检测」和「恢复」上补一层——比如异常登录告警和账号快
+速冻结流程。
+
+（信息安全）
+
+2.5 Information Security
+
+Security is about the protection of assets.
+Thus, information security is the basis for protecting our information assets.
+There are three broad classes of protection measures:
+Prevention: prevent your assets from being damaged.
+Detection: detect when you assets have been damaged, by whom and how.
+Reaction/Recovery: recover your assets, or recover from the damage to your assets.
+
+信息安全是把「安全的对象是资产」这个一般性说法，落到「信息资产」上。这里给出的三类保护措施是整
+门课的分析工具，后面反复用到：==
+措施
+做什么
+关键问题
+典型手段
+怎么让攻击不发
+Prevention（预防）
+阻止资产被破坏
+访问控制、加密、输入过滤
+生？
+发现资产已被破坏、 怎么知道已经出事 日志审计、入侵检测、事件
+Detection（检测）
+由谁、如何破坏
+了？
+告警
+Reaction/Recovery（响应
+恢复资产，或从损失 出事之后怎么把损 备份与还原、密钥吊销、应
+与恢复）
+中恢复
+失降到最小？
+急预案、冗余切换
+==这三类的顺序不能颠倒理解：预防失效是常态，所以必须有检测；检测出问题时往往已经造成损失，所以必
+须有恢复。一个只做预防的系统，在预防被绕过的当天就会彻底失效且无人知道。==
+==这组工具在第 2.10、2.11 节会被反复调用。课件在那里追问「这里的『保护』具体指哪一种」——意思是同
+一个服务，预防、检测、恢复三个层次的做法完全不同。比如机密性：预防是加密，检测是审计谁访问过，恢
+复则几乎无法做到（信息一旦泄露不能收回）。这个差异在选型和答题时都必须讲清楚。==
+==
+
+（基本安全目标）
+
+2.6 Basic Security Goals
+
+How can our information assets be compromised?
+The most frequently used definition covers three aspects of information protection:
+Confidentiality: prevention of unauthorised disclosure of information.
+Integrity: prevention of unauthorised modification of information.
+Availability: prevention of unauthorised withholding of information or resources.
+Commonly abbreviated to: CIA.
+
+这三个目标通常合称为 CIA，是全课出现频率最高的缩写。逐条看：==
+目标
+定义（原文）
+中文含义
+防的是
+Confidentiality（机
+prevention of unauthorised disclosure of
+信息被看
+防止未授权地披露信息
+密性）
+information
+到
+
+==
+
+6 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+目标
+
+2026-09-18
+
+定义（原文）
+
+中文含义
+
+防的是
+prevention of unauthorised modification
+信息被改
+Integrity（完整性）
+防止未授权地修改信息
+of information
+动
+Availability（可用
+prevention of unauthorised withholding of
+防止未授权地保留（扣 信息或资
+性）
+information or resources
+留）信息或资源
+源用不了
+==三条定义有一个统一的句式：都是「防止未授权的某某行为」
+。这个「未授权」是关键词——它意味着授权
+范围内的相同行为不算破坏。管理员自己修改数据库不是完整性问题，用户按权限读取自己的数据不是机密性
+问题。判断一个事件是否构成 CIA 破坏，第一步永远是问「这个行为有没有得到授权」，而不是问「数据有没有
+被看到/改动」。==
+==另一处要注意的是可用性的措辞。定义说的是「未授权地保留（withholding）信息或资源」
+，即防的是「让
+你拿不到」。这与「系统因为磁盘写满而恰好宕机」不同——后者是故障而非安全事件，除非有人故意造成它。
+课件在第 2.7 节把这一点说得更明确：可用性对应的威胁是拒绝服务（Denial of Service, DoS）。==
+==这三项目标的排序不表示重要性。它们之间的关系经常互相冲突——提高机密性（如全盘加密）可能降低可
+用性（密钥丢失即数据全丢），提高可用性（如多副本）可能降低机密性（多一个副本就多一个泄露点）。第 05
+讲的工作模式选择就是这种冲突的具体体现。==
+
+概念辨析
+
+容易混淆的
+一对
+机密性 vs 可
+用性
+完整性 vs 机
+密性
+安全事件 vs
+普通故障
+
+核心区别
+
+判断方法
+
+机密性防「不该看到的人看到」，可用性
+防「该拿到的人拿不到」
+完整性管「内容有没有变」，机密性管
+「内容有没有被看到」
+
+问「谁被挡住了」：挡住的是未授权者 → 机密
+性；挡住的是授权者 → 可用性
+数据被篡改但秘文未被破解 → 完整性；数据被
+读走但没被改 → 机密性
+有攻击者主动造成 → 安全事件；纯自然故障 →
+可靠性问题
+
+安全事件含「未授权」这个要素
+
+（威胁）
+
+2.7 Threats
+
+Security is only desirable when there is a need to protect a system from a threat.
+A security threat is a possible means by which a security policy may be breached (e.g. loss of integrity or
+confidentiality).
+Countermeasures are controls to protect against threats.
+Vulnerabilities are weaknesses in the system (and/or countermeasures).
+An attack is a realisation of a threat (exploiting a vulnerability).
+
+这一页给出四个必须分清的名词，它们构成一条因果链。==
+名词
+定义（原文关键句）
+中文含义
+Security threat（安全威
+a possible means by which a security policy may
+安全策略可能被违反的可
+胁）
+be breached
+能途径
+
+==
+
+7 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+名词
+
+2026-09-18
+
+定义（原文关键句）
+
+中文含义
+Countermeasure（对策） controls to protect against threats
+用于抵御威胁的控制措施
+weaknesses in the system (and/or
+系统（和/或对策本身）存
+Vulnerability（漏洞）
+countermeasures)
+在的弱点
+a realisation of a threat (exploiting a
+威胁的实际发生，即漏洞
+Attack（攻击）
+vulnerability)
+被利用
+==四者的关系可以这样记：威胁是可能性，漏洞是弱点，攻击是这件事真的发生了，对策是挡在中间的东西。
+== 用一张图表示依赖关系：
+削减
+本身也可能有漏洞
+
+对策
+Countermeasure
+（控制措施）
+抵御
+
+威胁 Threat
+（可能途径）
+
+漏洞
+（系统弱点）
+Vulnerability
+
+实际发生即构成
+
+攻击 Attack
+（威胁的实现）
+
+利用
+
+图上有一处值得单独说明：对策自己也可能有漏洞。课件在漏洞定义里特意写了「and/or
+countermeasures」
+，这不是笔误。现实中的例子很多——加密能防窃听，但把密钥硬编码在固件里，加密这个
+对策本身就引入了新的漏洞（第 05 讲的 Mifare Classic 就是密钥保密反而成为致命弱点的实例）。==
+==另外注意定义里出现的是「security policy（安全策略）
+」，不是「CIA」。这说明威胁是否成立取决于你自己
+定下的策略：策略里没写「必须可审计」，那么无人审计就不是威胁。所以威胁清单永远是相对于策略而言的，
+不存在一份通用的、绝对的威胁列表。==
+==
+
+（威胁的分类）
+
+Threats
+
+Threats can be classified as:
+deliberate (e.g. hacker penetration);
+accidental (e.g. a sensitive file being sent to the wrong address).
+The associated threats which CIA are responsible for countering are:
+Exposure of data: the threat that someone who is unauthorised can access the data.
+Tampering with data: the threat that the data could be altered from what it should be.
+Denial of service: the threat that the data or service is unavailable when it is required.
+
+威胁有两条正交的分类线索。第一条是按是否故意：==
+类型
+含义
+例子
+Deliberate（故意的） 有人主动实施
+入侵者穿透系统
+Accidental（意外的） 无人主观恶意，但后果相同 敏感文件被发到错误地址
+==第二条线索是按对应哪一项 CIA 目标：==
+==
+
+8 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+威胁
+
+2026-09-18
+
+破坏的
+目标
+
+定义（原文）
+（数据暴
+
+中文含义
+
+未授权者能访问数
+露）
+the data
+据
+Tampering with data（数据
+the data could be altered from what it
+数据被改成不该有
+完整性
+篡改）
+should be
+的样子
+Denial of service（拒绝服
+the data or service is unavailable when it
+需要时拿不到数据
+可用性
+务）
+is required
+或服务
+==「意外的」这一档是最容易被忽略的。课件举的例子——敏感文件发错地址——在技术上完全没有攻击行
+为，但它造成的机密性损失与被人窃取完全相同。这意味着光靠加密和访问控制这一类针对攻击者的对策，覆
+盖不到意外威胁，还需要流程类和培训类的对策（如发送前二次确认、脱敏后外发）。答题时如果场景描述里出
+现「误发」「配置错误」「忘记更新」这类字眼，应优先考虑意外的威胁。==
+Exposure of data
+
+例题
+
+someone who is unauthorised can access
+
+机密性
+
+命题意图：区分「威胁」与「漏洞」，并判断威胁是否故意（推断依据：课件把 threat 与 vulnerability 的
+定义并排给出，且专门用一页讲 threat 的两种分类；本页是本讲唯一给出完整定义对照的位置，因此这
+类辨析是本讲的固定检查点）。
+通用思路：拿到一句描述，按三步走——① 找出受影响的资产是什么；② 判断受影响的是机密性、完整
+性还是可用性中的哪一项；③ 判断这是「可能发生的途径」（威胁）、「系统已有的弱点」（漏洞），还是
+「已经发生的事」（攻击）。
+详细解答：以课件例子「一台服务器用了三年没打补丁」为例。资产是服务器上的数据与服务；未打补
+丁意味着系统存在一个已知弱点，这是漏洞；补丁对应的漏洞可以被远程执行代码，从而可能造成数据
+泄露，这是威胁；若真有人利用它拿走了数据，这一刻发生的事情才是攻击。此外，「没打补丁」这个状
+态本身既可以是故意的（管理员明知而不管，威胁为故意）也可以是意外的（运维交接遗漏，威胁为意
+外）。
+易错点：把「攻击」当成「威胁」的同义词。二者在时间上不同——威胁在攻击发生之前就已经存在；
+也不要把「漏洞」当成威胁，漏洞是系统自身的属性，威胁来自外部。
+
+（攻击者）
+
+2.8 Adversaries
+
+People whose aim it is to circumvent your security are generally called adversaries.
+Sometimes called intruders, but not all adversaries are external to the system (insider threats).
+Adversaries act in two different ways:
+Passive adversaries only attempt to get unauthorised access to information
+Active adversaries take more direct action:
+Unauthorised alteration
+Unauthorised deletion
+Unauthorised transmission
+Falsification of origin of information
+Unauthorised prevention of access to information
+
+攻击者（adversaries）有时也叫入侵者（intruders），但课件特别提醒：并非所有攻击者都来自系统外部，
+内部人员同样可能是攻击者，即内部威胁（insider threat）。==
+==
+
+9 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+按行为方式分为两类，这是全课后续反复出现的分类：==
+类型
+行为
+要害
+Passive adversary（被动攻击者） 只试图未授权地获取信息 只读不写，不改变任何数据
+Active adversary（主动攻击者）
+采取更直接的行动
+会改变数据或系统状态
+==主动攻击者的五种具体行为，逐条对应到 CIA 目标可以看清各自破坏什么：==
+原 中文含义
+主动行为
+破坏
+文
+Unauthorised alteration
+—
+未授权的修改
+完整性
+完整性（有的场景也算可
+Unauthorised deletion
+—
+未授权的删除
+用性）
+Unauthorised transmission
+—
+未授权的传送
+机密性
+Falsification of origin of information
+—
+伪造信息来源
+完整性与来源认证
+Unauthorised prevention of access to
+未授权地阻止对信息的 可用性
+—
+information
+访问
+==被动与主动的区分之所以重要，是因为对策完全不同。被动攻击不改变数据流，因此在通信层面「看不出异
+常」，主要靠加密来防御（让读到的内容不可理解）；主动攻击会改变数据流或系统状态，可以用完整性校验、
+认证协议来检测并拒绝。第 04、05 讲的加密解决的是被动窃听问题，第 6 周的完整性、第 7 周的认证解决的
+是主动篡改问题。==
+==课件还提醒：被动攻击无法被检测，只能被预防。因为读操作不留任何痕迹，你事后无法知道有没有人看
+过。这一点在选型时是个硬约束——如果需求是「必须能发现数据被读取过」，那靠加密是做不到的，只能在访
+问控制与审计上做文章。==
+==
+
+（攻击者的能力分级）
+
+Adversaries
+
+When designing a system, it is important to consider the background and capability of your potential
+adversary.
+Here are some common categories of adversary in the literature:
+Casual prying by nontechnical users
+Bored people…
+Snooping by insiders
+Bored people with access to your system…
+Determined attempts to make money
+Criminals, organised crime
+Commercial or military espionage
+'Advanced Persistent Threats'
+Hacktivists?
+Unpredictable motivation and skill…
+==
+
+这一页是 2.2 节「安全相对于对手能力」的具体化，给出了一份能力谱系：==
+10 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+类别
+Casual prying by
+nontechnical users
+
+2026-09-18
+
+原文描述
+
+中文含义
+
+典型能力
+
+Bored people…
+
+非技术用户的随意窥探 无工具、无耐心
+
+有合法访问权限，缺
+your system…
+动机而非缺手段
+Determined attempts to
+以获利为目的的有组织 有资金、有分工、可
+Criminals, organised crime
+make money
+犯罪
+购买工具
+Commercial or military
+'Advanced Persistent
+商业或军事间谍活动， 长期潜伏、资源充
+espionage
+Threats'
+即高级持续性威胁
+足、定制攻击
+Unpredictable motivation
+动机与技术水平都不
+Hacktivists?
+黑客活动分子
+and skill…
+易预测
+==这份谱系在设计中的作用是定基准：选定一个能力等级作为设计目标，就同时确定了「防不住谁」这个边
+界，从而能算出成本上限。反过来，如果一个威胁模型中出现了比设计基准更强的对手，那不是加密强度不
+够，而是设计基准选错了。==
+=='Advanced Persistent Threats' 这个词课件加了引号，第 03 讲的阅读讨论里会出现一个具体的攻击团伙案例
+（Anonymous 与 LulzSec）。那份材料的结论很有启发性——攻击者的实际技术水平并没有想象中高，真正起作
+用的是目标方「没打补丁、没做配置」，而这类问题属于 2.5 节的预防措施失效，不属于密码强度问题。==
+Snooping by insiders
+
+Bored people with access to
+
+内部人员的窥探
+
+应用场景
+
+场景：为一个内部报表系统定威胁模型。 攻击者谱系里最匹配的是第二档（内部人员窥探）加第三档
+（有组织犯罪想拿数据变现）。据此，设计基准应覆盖「有合法账号、能做常规查询的内部人员」和「能
+从外部发起标准攻击的团伙」，策略重心是权限最小化加访问审计；对于第四档的定制化长期潜伏，应在
+方案说明里明确写为超出设计基准，并单独列风险接受项。
+约束条件：能力等级定得越高，成本越高，且收益递减。把基准直接定到最高档，通常会导致方案预算
+不可行，反而不如按实际对手能力设计并明确记录残余风险。
+
+参数与取值
+
+设计项
+攻击者能力基准
+防御措施组合
+残余风险
+
+取值方式
+依据
+从五档谱系中选一档作为设计目标
+2.8 能力谱系
+被动威胁 → 加密；主动威胁 → 完整性校验 + 认证 2.8 被动/主动分类
+明确写出「防不住谁」
+2.2 相对性原则
+
+（安全服务与安全机制）
+
+2.9 Security Services and Mechanisms
+
+A security threat is a possible means by which your security goals may be breached (e.g. loss of integrity
+or confidentiality).
+A security service is a measure which can be put in place to address a threat (e.g. provision of
+confidentiality).
+A security mechanism is a means to provide a service (e.g. encryption, digital signature).
+11 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+这一页是整门课的骨架。三个定义串成一条链：==
+层级
+定义（原文）
+
+==
+
+Threat
+
+（威胁）
+
+Security service
+
+服务）
+
+a possible means by which your security
+goals may be breached
+
+（安全
+
+Security mechanism
+
+（安全机制）
+威胁
+
+Threat
+
+a measure which can be put in place to
+address a threat
+a means to provide a service
+
+需要应对
+
+安全服务
+
+Security Service
+
+由什么实现
+
+安全机制
+Security
+
+Mechanism
+
+中文含义
+安全目标可能被
+违反的途径
+针对威胁实施的
+措施
+实现某项服务的
+手段
+
+例子
+完整性或机密
+性的丧失
+提供机密性
+加密、数字签
+名
+
+内部用什么算
+
+算法
+
+Algorithm
+
+第 2.15 节会把这张图再往下补一层（算法），形成完整四层。记住这个方向：威胁驱动服务，服务由机制实
+现，机制由算法构成。答题时如果问「该用什么」，沿着链条往下走；如果问「这个东西有什么用」，沿着链条
+往上追。==
+==一个常见的答错方式是把服务名当机制名用。例如题目问「需要什么机制」
+，答「加密」是对的（加密是机
+制），答「机密性」就错了（那是服务）。反过来，题目问「需要什么服务」，答「AES」也错，AES 是算法，它
+属于机制（加密）之下的实现层。==
+==
+
+2.10 Data Confidentiality and Integrity
+
+（数据机密性与完整性）
+
+Protection against unauthorised disclosure of information.
+Integrity is protection against unauthorised modification of data
+Think back: What is 'protection' in each case?
+Prevent, Detect, Recover?
+
+课件在此页对照了机密性与完整性的定义，然后追问「这里的『保护』具体是预防、检测还是恢复」。这个
+追问是 2.5 节三类措施的回收使用。==
+服务
+定义
+预防
+检测
+恢复
+防止未授 加密、访问控制 审计访问日志 基本无法恢复。信息一旦被
+Confidentiality
+权地披露 ——让不该看到的 ——事后能查出 看到即无法收回，只能换密
+（机密性）
+信息
+人看不到
+谁看过
+钥、评估影响
+==
+
+防止未授 访问控制、签名 校验值比对—— 可行。从备份还原被篡改的
+Integrity（完整性） 权地修改
+——让不该改的人
+事后能判断是否 数据
+数据
+改不了
+被改
+==这张表最值得记的是最后一列的不对称：完整性可以恢复，机密性不能。原因是信息的可复制性——数据被
+改动后原件还在别处（备份里），但数据被看过之后，「看过」这个事实无法撤销。这个不对称直接决定了两类
+12 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+需求的资源分配方式：完整性保护可以依赖事后补偿（备份加还原流程），机密性保护必须一次到位（不能寄希
+望于事后弥补）。==
+==另一个不对称在预防这一列：加密防的是被动窃听（2.8 节）
+，对主动篡改无能为力——攻击者改不动密文的
+内容，但可以整段替换、重放或删除，而这些都属于完整性范畴。所以「加密了就等于安全了」是本讲最大的
+误区之一。==
+2.11 Authentication
+
+（认证）
+
+Entity authentication provides checking of a claimed identity at a point in time.
+Typically used at start of a connection.
+Addresses masquerade and replay threats.
+Origin authentication provides verification of source of data.
+Does not protect against replay or delay.
+More examples later in the course…
+
+认证分两种，用途完全不同：==
+类型
+定义（原文）
+中文含义
+用在什么时候
+Entity authentication（实体 checking of a claimed identity at a
+在某个时间点核验所 通常在连接建
+认证）
+point in time
+声称的身份
+立之初
+Origin authentication（来
+每次收到数据
+verification of source of data
+核验数据的来源
+源认证）
+时
+==两者的关键差别在「一次性」与「持续性」
+：==
+对比项
+实体认证
+来源认证
+时间性
+某一时间点的一次检查 对每一份数据的持续核验
+对付冒充（masquerade） 能
+能（能确认发送方是谁）
+对付重放（replay）或延迟 能
+不能
+典型用法
+连接建立时的登录握手 对消息逐条验签或验 MAC
+==「来源认证不防重放」这一点是课件专门强调的，也是最常考的地方。原因不难理解：来源认证只回答「这
+条数据是不是某某发出来的」，而一条昨天发出来的、内容完全正确的数据，今天再被发送一次，仍然能通过来
+源认证。所以重放和延迟必须靠额外的机制处理——例如在消息里加时间戳或序号，让接收方能够判断这条消
+息是不是新鲜的。==
+==实体认证能防重放，因为它的对象是整个会话：握手过程中双方会交换一次性随机数，攻击者无法在不参与
+本次握手的情况下复制出一个有效的会话。第 7 周的认证部分会展开具体协议。==
+==
+
+概念辨析
+
+13 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+概念
+
+2026-09-18
+
+核心区别
+前者验「人/设备」，在某一时
+刻；后者验「数据」，对每一
+份数据
+
+常见混淆点
+以为两者可以互相替代。来源认证对重放无
+效，实体认证无法保证后续每条消息都来自
+同一方
+认证回答「你是谁」，授权回 认证通过不等于有权限。登录成功只说明身
+份成立，能不能访问某个资源是 2.12 节访问
+答「你能做什么」
+控制的事
+MAC 既校验内容
+认证关注来源是否真实，完 实际机制常同时提供两者：
+也隐含来源，所以第 03 讲的习题里两者都
+整性关注内容有无改动
+被算作正确答案
+
+Entity authentication vs
+Origin authentication
+
+Authentication vs
+Authorisation
+
+Authentication vs Integrity
+
+（访问控制）
+
+2.12 Access Control
+
+Provides protection against unauthorised use of resource, including:
+use of a communications resource,
+reading, writing or deletion of an information resource,
+execution of a processing resource.
+
+访问控制防的是「未授权地使用资源」，课件把「资源」分成三类并分别列出可被控制的操作：==
+资源类别
+原文
+可控制的操作
+Communication resource（通信资
+能否使用这条通信
+use of a communications resource
+源）
+链路
+
+==
+
+writing or deletion of an information
+（信息资源） reading,
+resource
+
+Information resource
+
+读、写、删
+
+（处理资源） execution of a processing resource
+能否执行
+==访问控制的判断依赖两个前提：身份已经确定（2.11 节的认证）
+，以及有一份规定「谁对什么资源可以做什
+么」的策略。第 03 讲的习题 3 里，「客户共享了密码导致未授权的人在看内容」这个场景，表面上缺的是认
+证，实际上还缺访问控制——因为即使把身份改为不可共享的形式，仍然需要一份规则来说明每个账号能访问
+哪些栏目。==
+==课件在第 2.15 节把访问控制对应的机制写成「访问控制模型」
+，而不是某个具体算法。这与其他服务不同
+——加密对应明确的算法（AES、RSA）
+，而访问控制对应的是规则模型（如自主访问控制、强制访问控制、基
+于角色的访问控制）。这一点在做题时要注意：被问到访问控制的机制时，答「访问控制模型」或具体的模型名
+称，而不是列举密码算法。==
+Processing resource
+
+2.13 Non-repudiation
+
+（不可否认性）
+
+Protects against a sender of data denying that data was sent (non-repudiation of origin).
+Protects against a receiver of data denying that data was received (non-repudiation of delivery).
+Example: analogous to signing a letter and sending via recorded delivery.
+==
+
+不可否认性针对的是「事后不认账」，分两个方向：==
+14 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+方向
+
+2026-09-18
+
+原文
+
+防谁不
+认账
+
+防止发送方否认自己发 发送方
+可否认）
+sent
+过数据
+Non-repudiation of delivery（送达
+receiver denying that data
+防止接收方否认自己收 接收方
+不可否认）
+was received
+到过数据
+==课件给的类比非常直观：在信上签名，并且用挂号信寄出。签名解决来源不可否认（笔迹能证明是你写
+的），挂号信回执解决送达不可否认（邮局记录能证明对方签收了）。两者合起来，任何一方都无法事后翻案。
+Non-repudiation of origin
+
+（来源不
+
+中文含义
+
+sender denying that data was
+
+==
+
+这里有一个容易忽略的技术门槛：不可否认性必须依赖只有一方能产生、但多方都能验证的证据。这也是为
+什么它和对称加密在能力上不匹配——对称密钥双方共享，接收方自己也能造出一模一样的 MAC，因此不能作
+为第三方仲裁的证据。所以第 2.15 节把不可否认性对应的机制列为数字签名（基于非对称密钥），而不是
+MAC。第 03 讲习题 4b 会具体讨论这个场景：客户谎称没收到软件，需要一个能让第三方信服的证据。==
+==第 03 讲习题 4b 的标准答案也说明这类需求往往没有简单的机制解法，需要用「先验签、再给解密密钥」
+这样的流程设计来补——属于机制与流程的组合。==
+==
+
+应用场景
+
+场景：软件下载后客户谎称未收到（第 03 讲习题 4b 的原题）。 需要的是送达不可否认。可行做法是把
+软件用加密形式提供下载，客户下载完成并对整份文件算出数字签名返回后，厂商才发放解密密钥。签
+名本身证明客户已经持有完整文件，客户无法再否认接收。
+约束条件：这个方案的前提是签名所覆盖的必须确实是完整文件。若签名只覆盖文件的一部分，客户拿
+到密钥后可以否认收到过其余部分。因此签名的输入范围设计是这类方案的关键，否则不可否认性形同
+虚设。
+
+（服务与对应威胁的对照）
+
+2.14 Services and Their Threats
+
+课件在此页要求回顾前面讲过的威胁，并给出服务与威胁的对应关系。
+Examples of Services (threats)
+Confidentiality (data disclosure)
+Integrity (data alteration)
+Availability (DoS)
+Entity Authentication (masquerade)
+Origin Authentication (forgery)
+Non-repudiation (repudiation – it did not happen!)
+Access Control (illegitimate access)
+
+这一页把七个服务名称与它们各自针对的威胁成对列出，是全课最有用的一张对照表。整理如下：==
+安全服务
+中文
+针对的威胁
+威胁的中文
+Confidentiality
+机密性
+data disclosure
+数据泄露
+Integrity
+完整性
+data alteration
+数据被篡改
+
+==
+
+15 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+安全服务
+
+中文
+针对的威胁
+威胁的中文
+Availability
+可用性
+DoS
+拒绝服务
+Entity Authentication
+实体认证 masquerade
+冒充
+Origin Authentication 来源认证
+forgery
+伪造
+Non-repudiation
+不可否认性 repudiation
+抵赖（「这事没发生过」）
+Access Control
+访问控制 illegitimate access 非法访问
+==这张表的用法是双向查表。看到场景描述，先找它命中的威胁词，就能直接读出需要的服务；反过来，被问
+「这项服务有什么用」，就说出它对应的威胁。第 03 讲的习题 3 就是这张表的直接应用——题干给出三件事
+（密码被共享、支付数据被窃听、新闻被篡改），分别命中「未授权访问」「数据泄露」「数据篡改」。==
+==注意实体认证与来源认证虽然都叫认证，对应的是不同威胁：实体认证防的是「冒充成某个人」
+，来源认证
+防的是「伪造出一条消息」。第 03 讲习题 4a 的答案明确写了「Integrity 或 data origin authentication 两者都
+算对」，因为它要解决的是「怎么确认这份软件确实来自厂商且没被改过」——既涉及内容，也涉及来源，两个
+服务都能覆盖。==
+2.15 Mechanisms and Algorithms
+
+（安全机制的两种分类）
+
+（安全机制与算法）
+
+Mechanisms
+
+A security mechanism is a means to provide a service.
+Can be divided into two classes:
+Specific security mechanisms, used to provide specific security services, e.g. digital signature
+Pervasive security mechanisms, not specific to particular services, e.g. event detection, labelling.
+
+机制分两类，区分标准是「是否只服务于某一项特定服务」：==
+类型
+定义（原文）
+中文含义
+Specific security mechanisms
+used to provide specific
+只用于提供某项特
+（专用安全机制）
+security services
+定服务
+Pervasive security mechanisms
+not specific to particular
+不专属某一项服
+（通用安全机制）
+services
+务，多种场合都用
+
+==
+
+（服务与机制的对应）
+
+Mechanisms
+
+Examples of Services/Mechanisms
+Confidentiality ( encryption)
+Integrity (MAC/digital signature)
+Availability (redundancy)
+Entity Authentication (authentication protocol)
+Origin Authentication (MAC/digital signature)
+Non-repudation (digital signature)
+Access Control (Access control model)
+
+16 / 27
+
+例子
+数字签名
+事件检测、标记
+（labelling）
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+这是 2.14 表的续集，把每一项服务对应的机制补上，链条就通了：==
+安全服务
+对应机制
+中文机制名
+Confidentiality
+encryption
+加密
+Integrity
+MAC / digital signature
+消息认证码 / 数字签名
+Availability
+redundancy
+冗余
+Entity Authentication
+authentication protocol 认证协议
+Origin Authentication MAC / digital signature
+消息认证码 / 数字签名
+Non-repudiation
+digital signature
+数字签名
+Access Control
+access control model
+访问控制模型
+==读这张表有两个要点。第一，同一项机制可以支撑多项服务：数字签名同时出现在完整性、来源认证、不可
+否认性三行，MAC 同时出现在完整性和来源认证两行。所以笼统地问「数字签名是干什么用的」没有唯一答
+案，要说明用在哪个场景下承担哪项服务。==
+==第二，不可否认性只能用数字签名，不能用 MAC。因为 MAC 的密钥是双方共享的，接收方自己也能伪造出
+一份相同的 MAC，第三方无法判断到底是谁生成的。数字签名基于非对称密钥，只有私钥持有者能生成，因此
+可以拿给第三方裁决。这是两张表里唯一一处「服务与机制严格一对一」的行，也是最常被拿来出题的一处。
+==
+
+==
+
+第三，可用性对应的机制是冗余，与其他几项完全不同类。冗余不涉及密码学，属于系统架构手段（多副
+本、多链路、多机房）。这说明可用性问题通常不能用密码学解决，要从系统设计层面处理。==
+==
+
+（算法层）
+
+Algorithms
+
+Algorithms are used to build mechanisms
+Example of mechanisms/algorithms:
+Encryption: DES/3DES/AES (modes) or RSA/ECC
+CAST(Canada), MISTY1/Camellia (Japan), SEED (Korea)
+MAC: CBC mode, HMAC
+Digital Signature: RSA, DSA, ECC
+Hash: SHA-3
+Random number: True or Pseudorandom
+
+这是链条的第四层：算法用来实现机制。对照表如下：==
+机制
+可用算法
+备注
+AES 与 RSA/ECC 分属对称与非对称两类。另有各国自
+DES / 3DES / AES（含各种工
+加密 Encryption 作模式）；RSA / ECC
+研算法：CAST（加拿大）、MISTY1 / Camellia（日
+本）、SEED（韩国）
+
+==
+
+消息认证码 MAC
+
+CBC mode
+
+、HMAC
+
+指用分组密码的 CBC 模式来构造 MAC；
+HMAC 基于哈希函数
+CBC mode
+
+17 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+机制
+可用算法
+数字签名 Digital RSA、DSA、ECC
+Signature
+
+备注
+
+哈希 Hash
+随机数 Random
+
+用于完整性校验、口令存储、构造 HMAC 等
+
+SHA-3
+
+全部基于非对称密码
+
+（真随机）或
+真随机取自物理过程；伪随机由确定性算法生成
+number
+Pseudorandom（伪随机）
+==这张表里有一处容易看漏的细节：课件在加密一行把「DES/3DES/AES」和「RSA/ECC」并排列出，并在括
+号里注明「modes」。这提示了两件事——第一，分组密码必须指定工作模式才能实际使用（第 05 讲整整一节
+讲这个）；第二，对称与非对称两类算法虽然都用于「加密」，适用场景差别很大（对称算法快、密钥分发难；
+非对称算法慢、可公钥分发），后续课程会分别展开。==
+==另外，MAC 一行写的是「CBC mode, HMAC」而不是某个具体函数名，这与其他行不同。原因是 MAC 本身
+不是一种从零设计的算法，而是基于已有的分组密码或哈希函数构造出来的。这是工程上的常见做法：复用已
+经过长期分析的构件，比新设计一个算法风险更低。课件前面（2.16 节的标准部分）也会提到，标准组织的做
+法同样是复用经过公开分析的方案。==
+==随机数单独占一行，说明它不是可有可无的配角。密钥、初始化向量（第 05 讲）
+、挑战值（第 7 周认证）都
+依赖随机数，随机数质量差会直接摧毁整个方案的安全性——即使加密算法本身无懈可击，如果密钥是伪随机
+且可预测的，攻击者可以直接算出密钥，绕过算法。==
+True
+
+工作流程
+==
+
+把四层链条完整走一遍，得到一个可复用的分析流程：==
+
+18 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+19 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第1步：识别资
+产
+要保护什么
+第2步：识别威
+胁
+可能出什么事
+（结合 2.7、2.8
+的威胁与攻击者
+分类）
+第3步：确定服
+务
+查 2.14 对照表
+（缺哪一项）
+第4步：选择机
+制
+查 2.15 服务-机
+制表
+第5步：选定算
+法
+查 2.15 算法表
+第6步：判断对
+策类别
+预防 / 检测 / 恢
+复
+（查 2.5）
+第7步：核对成
+20 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+本与强度
+是否匹配攻击者
+能力
+（查 2.2、2.8）
+第 6 步和第 7 步是这套流程里最容易被跳过、但最能拉开差距的两步。第 6 步保证你不会只做预防而漏掉检
+测与恢复；第 7 步保证选出的方案不是因为「最强」而被选中，而是因为在给定对手能力下合适。==
+==
+
+2.16 Standards
+
+（标准）
+
+（什么是标准）
+
+What Is a Standard?
+
+A "document, established by consensus and approved by a recognized body, that provides, for common and
+repeated use, rules, guidance or characteristics of activities and their results, aimed at the achievement of the
+optimum degree of order in a given context."
+ISO/IEC Guide 2: 1996
+
+这个定义出自 ISO/IEC 指南 2 号文件（1996 年版），四个要素缺一不可：==
+要素
+原文关键词
+含义
+必须是成文的文档，口头惯例不
+形式
+document
+算
+产生方 established by consensus and approved by a recognized 由共识产生，并由被认可的机构
+式
+body
+批准
+用途
+for common and repeated use
+供普遍、重复使用
+rules, guidance or characteristics of activities and their
+规则、指南，或活动及其结果的
+内容
+results
+特性
+在给定语境下达致最优的秩序程
+目的
+optimum degree of order in a given context
+度
+==「by consensus」这个要素解释了第 2.16 节末尾要讲的「标准为什么有问题」——共识意味着折中。而
+「recognized body（被认可的机构）」解释了为什么后面要花三页去列标准机构：一个文档如果不由被认可的
+机构批准，即使技术上是好的，也无法称为标准，在采购和合规场景中也不被接受。==
+==
+
+（为什么要用标准）
+
+Why Standards?
+
+"Standards are essential to trade in increasingly competitive markets. They ensure any business offering
+products, services or processes is:
+cost-effective and time efficient
+commercially viable
+credible
+21 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+safe."
+
+课件给出的四条好处可以直接对应到实际决策场景：==
+好处
+中文
+在采购或设计中的体现
+cost-effective and time efficient 成本可控、省时 直接用成熟方案，省去自研和验证的时间
+commercially viable
+商业上可行
+符合标准的产品容易被客户和监管接受
+credible
+可信
+第三方能独立验证，不必仅凭厂商声明
+safe
+安全可靠
+已经过公开分析与长期检验
+
+==
+
+（标准怎么用）
+
+How to Use Standards?
+
+Three common ways to use a standard.
+Certification is when a neutral third-party attests to a claim of compliance.
+Compliance may be declared without recourse to third-party certification.
+Use as the basis for new design (use the parts you need)
+Most security standards do not really "require" certification.
+
+这一段是本章实践性最强的部分，给出了三种使用方式：==
+方式
+原文
+
+==
+
+中文含义
+谁来证明
+neutral third-party attests to a claim of
+由中立的第三方证明「符 第三方机
+认证 Certification acompliance
+合声明」
+构
+自我声明
+may be declared without recourse to
+自己声明符合，不请第三 企业自己
+Compliance
+third-party certification
+方
+use as the basis for new design (use the
+拿标准当作设计的依据， 不需要外
+作为设计基础
+parts you need)
+只取需要的部分
+部证明
+==最后一句「多数安全标准并不真的『要求』认证」是全段的落点。它意味着标准有两种角色：一种是合规门
+槛（某些行业如支付卡行业强制要求认证，见后文 PCI），另一种是技术参考（工程师按标准设计，但不一定去
+申请证书）。第 03 讲习题 5a、5b 问的正是这个场景——为在线聊天实现机密性时如何使用标准，以及为什么
+要向老板解释不自己从零开发。==
+
+（标准有什么问题）
+
+Why Not Standards?
+
+The use of standards does have problems:
+Consensus decisions imply compromise.
+Documents can be inconsistently implemented.
+Commercial pressure can lead to partial implementation.
+Aggressive market strategies by companies who adapt or extend standards can undermine their
+usefulness.
+==
+
+四条问题分别对应标准的四个环节：==
+22 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+问题
+
+原文
+
+共识即折
+中
+
+Consensus decisions imply compromise
+
+实现不一
+致
+
+Documents can be inconsistently implemented
+
+商业压力
+导致部分
+实现
+
+Commercial pressure can lead to partial
+implementation
+
+中文解释
+多方协商的产
+物必然向各方
+让步
+同一份文档，
+不同厂商理解
+不同
+
+后果
+技术上的最优方案可能
+被牺牲，安全强度的下
+限被拉低
+互操作性出问题，出现
+「都声明符合标准但互
+通失败」
+
+为省成本只实
+现其中一部分
+
+声明符合，实际缺项
+
+厂商在市场策 标准被「方言化」，原
+adapt or extend standards can undermine their
+略下修改或扩 本的通用性丧失
+usefulness
+展标准
+==这四条里，第一条是最根本的，因为它源于标准的定义本身——「by consensus」
+。既然标准是共识产物，
+它就必然不能是最激进的技术方案。所以在安全领域有一句实际经验：符合标准不等于足够安全，标准给出的
+是可接受的下限，不是上限。==
+==第三条和第四条在实际工作中表现为同一个现象：一份声明写着「符合某某标准」的产品，实际上只实现了
+标准的一部分，或者只在某些配置下符合。这也是为什么第 2.15 节的「机制与算法速查」之外，还需要第 05
+讲的「实用密码判断标准」——对于非密码学专业的工程师，快速判断一个密码实现是否可用，比逐条核对标
+准文档更现实。==
+厂商扩展
+标准
+
+Aggressive market strategies by companies who
+
+（国际标准机构）
+
+International Standards
+
+Main international standards bodies relevant to Information Security are:
+International Organization for Standardization (ISO),
+International Electrotechnical Commission (IEC),
+International Telecommunications Union (ITU).
+
+机构 英文全称
+
+中文全称
+定位
+ISO
+International Organization for Standardization 国际标准化组织 最主要的综合性国际标准机构
+IEC
+International Electrotechnical Commission
+国际电工委员会 电工电子领域国际标准机构
+ITU
+International Telecommunications Union
+国际电信联盟 电信领域国际标准机构
+==ISO 与 IEC 经常联合发布标准，本页开头的定义就出自两者共同的指南文件（ISO/IEC Guide 2）
+。ITU 的角色
+在电信与网络互联领域，其建议书（Recommendation）在通信行业具有标准效力。==
+
+（北美标准机构）
+
+North American Standards
+
+Some US standards bodes have assumed international importance:
+IEEE (a professional engineering body),
+NIST (a US federal standards body),
+ANSI (the US member body of ISO).
+23 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+机构 英文全称
+IEEE
+
+2026-09-18
+
+中文全称
+
+Institute of Electrical and Electronics
+Engineers
+
+电气电子工程师学会
+
+类型
+专业工程学会（不是政府机
+构）
+
+美国国家标准与技术研 美国联邦标准机构
+Technology
+究院
+ANSI American National Standards Institute
+美国国家标准学会
+美国的 ISO 成员机构
+==课件用的措辞是「一些美国标准机构已取得国际重要性」
+，说的是这三家虽然名义上是国家或行业机构，实
+际影响力超出美国国界。三家里 NIST 与本课关系最直接——第 05 讲会看到 AES 就是 NIST 组织公开竞赛选出
+的，对称密钥长度不低于 128 位的建议也出自 NIST。==
+==注意三家的性质不同：NIST 是政府机构，其标准（FIPS 系列）在美国联邦采购中具有约束力；IEEE 是专业
+学会，标准由会员共识产生；ANSI 是 ISO 的成员机构，起的是「国家队」角色。判断一份标准的效力时，机构
+性质决定了它是强制、推荐还是参考。==
+NIST
+
+National Institute of Standards and
+
+（互联网标准）
+
+Internet Standards
+
+The Internet is a loose collaboration between government, industry and academia.
+Internet standards are produced by the Internet Engineering Task Force (IETF).
+Are there problems uniquely associated with Internet Standards?
+
+互联网标准的特殊性在于其产生环境：政府、产业与学术界的松散协作，没有统一的权威机构。制定者是互
+联网工程任务组（Internet Engineering Task Force, IETF）。课件在此提出一个问题：互联网标准有没有独有的问
+题？==
+==这个设问的答案，可以结合本章前面讲过的标准通病来推。互联网标准的独有问题主要有三方面：==
+问题
+说明
+为什么在互联网标准中格外突出
+国家机构的标准可在采购中强制，IETF 不
+缺少强制力
+IETF 没有执法权，标准只能靠自愿采纳
+能
+向前兼容的压 互联网不能整体升级，新标准必须与既有实 导致旧的不安全做法长期保留，无法一刀
+力
+现共存
+切废弃
+参与者利益不 政府、企业、学术三方诉求不同，且大厂影 与「共识即折中」叠加，安全强度容易被
+均衡
+响更大
+压低
+==这一条与本章 2.3 节的结论呼应：正因为标准的效力有边界，安全设计不能以「符合标准」作为终点。==
+==
+
+（企业标准）
+
+Company Standards
+
+Companies themselves also sometimes issue de facto standards for techniques that have been
+patented. These include:
+PKCS (Public-Key Cryptography Standards, published by RSA Labs.)
+SECG (Standards for Efficient Cryptography Group, a large group including Certicom, VeriSign
+and NIST).
+PCI (Payment Card Industry) Data Security Standards
+24 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+企业发布的标准有时会成为事实标准（de facto standard），课件列了三例：==
+名称 英文全称
+发布方
+中文全称与定位
+Public-Key Cryptography
+公钥密码标准。定义公钥密码使
+PKCS
+RSA 实验室
+Standards
+用的具体格式，是事实标准
+Standards for Efficient
+含 Certicom、VeriSign、 高效密码标准组织。关注密码算
+SECG
+Cryptography Group
+NIST 等的联合组织
+法的高效实现
+Payment Card Industry Data
+支付卡行业数据安全标准。在支
+PCI
+支付卡行业
+Security Standards
+付场景中被强制要求
+==三者的性质差别值得留意。PKCS 由单一公司发布，但因为它定义了公钥密码的报文格式（如密钥、证书、
+签名的编码方式），实际成为互操作的基础；SECG 是一个多成员组织，所以更接近传统标准机构的运作方式；
+只有 PCI 属于「行业强制要求」——处理支付卡数据的机构必须通过认证，这是本章 2.16 节里唯一一处「标准
+确实要求认证」的实际场景。==
+==把这一页和第 2.16 节开头的「多数安全标准并不真的要求认证」连起来，就得到了完整的图景：标准是否
+强制，取决于行业监管环境，而不取决于标准文档本身。同一个密码学标准，在通用软件里是参考，在支付场
+景里就可能成为强制项。===
+==
+
+本章小结
+
+核心结论：安全永远是相对的——相对于一组期望达成的性质，和一个具备特定能力的对手。因此不存
+在绝对的「安全」，只有「在给定对手能力下合适」。
+关键概念 / 公式：整讲的骨架是四层链条 威胁 → 安全服务 → 安全机制 → 算法；CIA 三目标（机密
+性、完整性、可用性）是服务的起点；七项服务与对应威胁、机制、算法的完整对照表见 2.14 与 2.15。
+常见误区：
+把「加密」当成万能方案。加密只解决机密性（且只对付被动窃听），对主动篡改、重放、可用
+性、不可否认性都无效。
+混淆服务与机制的层级。被问「需要什么机制」时答出服务名（如「机密性」）属层级错位。
+认为不可否认性可以用 MAC 实现。MAC 的密钥双方共享，无法作为第三方裁决的证据，只能用
+数字签名。
+认为「符合标准」等于「安全」。标准是共识产物，共识即折中，标准给出的是下限。
+把「数据被意外发错地址」当成攻击行为。它是意外威胁，需要流程类对策，不属于攻击。
+
+考点提示
+
+推断考点 1：服务—威胁—机制的三层对应关系。
+推断依据：课件用连续三页（服务定义、服务与威胁对照、服务与机制对照）反复铺陈同一张
+表，这通常是出题的落点位置；第 03 讲习题 1 的填空表就是这张表的直接考查。
+推断考点 2：给一个场景，判断缺哪项服务、该用什么机制。
+推断依据：第 03 讲全部五道题都是这个形式，且课件把 CILO3（选用合适机制满足安全要求）标
+注为本讲落点。
+推断考点 3：被动攻击者与主动攻击者的区别，以及被动攻击为什么无法检测。
+推断依据：课件在攻击者一节专门用分项列出主动攻击的五种行为，属于刻意展开的概念。
+推断考点 4：不可否认性的两个方向，以及为什么只能用数字签名。
+25 / 27
+
+02-Introductory-Security-Concepts-
+
+课件扩展讲解.md
+
+2026-09-18
+
+推断依据：课件在服务—机制对照表里把它写成唯一严格一对一的一行，且第 03 讲习题 4b 单独
+设问。
+推断考点 5：标准的三种使用方式与四条问题。
+推断依据：课件用「How to use standards」和「Why not standards」两页并列展开，且第 03 讲
+习题 5a、5b 直接考这一节。习题 5b 问「为什么要用现成标准而不自己从零开发」，答案就在两页
+的内容里。
+说明：以上均为基于课件内容密度的推断，课件未标注任何考点信息。
+
+自测题
+题1
+
+考查能力：识别
+题目：一家医院的信息系统被勒索软件加密，所有病历无法读取。攻击者并未读取病历内容，也未修改
+其中任何一条记录。请指出这一事件破坏了 CIA 中的哪一项，并说明另两项是否受到影响。
+参考答案：直接破坏的是可用性——病历在需要时无法获取，对应 2.7 节的拒绝服务威胁。完整性原则
+上未被破坏：文件内容本身没有被改成错误的值（被整体加密并使文件不可读，不属于「被改成不该有
+的样子」）。机密性在勒索阶段未被破坏，但存在风险——如果攻击者在加密前已复制走病历，则机密性
+同时受损，这一点无法从事后状态判断。这也正是 2.8 节所说的：被动行为不留痕迹，事后无法确认是
+否发生过。
+错因分析：常见错法是看到「文件被改成了乱码」就判定完整性受损。判断完整性要看内容是否被改成
+另一个有意义但与原始不同的值，加密导致的不可能读取属于可用性问题。另一常见错法是直接答「三
+项全中」，理由不充分——需要分开说明每一项各自是否成立、以及为什么。
+
+题2
+
+考查能力：应用
+题目：某公司内部有一套工资系统。需求是：① 只有人力资源部能查看工资数据；② 财务部发送的工资
+调整通知必须能证明发件方确实是财务部；③ 若某位员工否认曾收到过工资调整通知，公司必须能证明
+已送达；④ 工资系统在发薪日当天不能停机。请分别为这四项需求指出所需的安全服务与对应机制。
+参考答案：
+需求
+安全服务
+机制
+依据
+① 只有人力资 访问控制（辅以机密 访问控制模型；若数据需在传输中 2.12、2.15 服务—机制表
+源部能看
+性）
+生保护则加加密
+② 证明发件方 来源认证
+2.15 表中来源认证对应两
+MAC 或数字签名
+是财务部
+种机制
+③ 员工不能否 不可否认性（送达不 数字签名
+2.15 表中不可否认性只对
+认收到
+可否认）
+应数字签名
+④ 发薪日不停 可用性
+冗余
+2.15 表中可用性对应冗余
+机
+错因分析：③ 最容易错答成 MAC，理由是「已有 ② 的 MAC 可以复用」。错因是没有注意 2.15 节的关
+键约束——MAC 密钥双方共享，员工可以自己造出一份相同的 MAC，第三方无法判断真伪；而不可否
+认性要求证据能提交给第三方裁决，因此必须用数字签名。④ 容易错答成「访问控制」或「加密」，错因
+26 / 27
+
+02-Introductory-Security-Concepts-
+
+题3
+
+课件扩展讲解.md
+
+2026-09-18
+
+是把它当成信息保护问题；实际上停机属于可用性范畴，对应机制是冗余这类系统架构手段，与密码学
+无关。
+考查能力：解释
+题目：一个团队在方案评审中说：「我们采用了通过国际认证的加密标准，因此系统的安全性有保障。」
+请指出这句话的问题。
+参考答案：这句话在三处站不住。第一，安全是相对的（2.2 节）：加密标准本身安全，不等于该系统安
+全，还要看它是否防住了本系统面对的那类威胁、对手的能力处于什么水平。第二，加密只提供机密
+性，且只对付被动窃听（2.8、2.10 节）：对主动篡改、重放、可用性、不可否认性，加密都不提供保
+护，而这些往往是实际事故的成因。第三，符合标准不等于安全（2.16 节）：标准由共识产生，共识即折
+中，标准给出的是可接受的下限；且存在实现不一致、只做部分实现、厂商扩展标准等问题，声明符合
+与实际符合之间可能有差距。
+错因分析：常见错法只答出第三点（标准不可靠），漏掉前两点。完整答案需要同时覆盖「相对性」「服
+务覆盖不全」「标准本身的下限性质」三个层面，因为这句话的问题正是同时出在这三处。
+
+27 / 27
+
+

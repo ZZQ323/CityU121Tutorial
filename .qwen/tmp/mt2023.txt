@@ -1,0 +1,302 @@
+ CS5285: Information Security for eCommerce                                      Autumn, 2023
+ Midterm (10 November 2023)                                                     Gerhard Hancke
+
+
+In taking this quiz you agree to abide by the following Academic Honesty pledge:
+I pledge that the answers in this exam are my own and that I will not seek or obtain an unfair
+advantage in producing these answers. Specifically,
+* I will not plagiarize (copy without citation) from any source;
+* I will not communicate or attempt to communicate with any other person during the exam;
+neither will I give or attempt to give assistance to another student taking the exam; and
+* I will use only approved devices (e.g., calculators) and/or approved device models.
+I understand that any act of academic dishonesty can lead to disciplinary action.
+
+
+Name:
+
+Student ID:
+
+
+
+
+                  Please put name and student ID on this answer sheet
+                                 This is an open book quiz.
+                           You are allowed to use any calculator.
+                                    There are 7 questions.
+ Asnwer all questions on the question paper, rough work page provided at the end.
+                          You have 60 minutes to complete quiz.
+
+
+
+
+                            Time                  60 minutes
+                           Question                 Marks
+                              1              8 (One-Time Pad)
+                              2           3 (Classic Cryptography)
+                              3               13 (Block Cipher)
+                              4        13 (Public Key Cryptography)
+                              5                  7 (Integrity)
+                              6              6 (Authentication)
+                              7             10 (Short Questions)
+                            Total                     60
+
+
+                                                1
+1. One-Time Pad (8 points):
+
+   (a) (4 marks)
+       Use the last 4 digits of your student number as a one-time pad to encrypt the plaintext
+       message of the same length 0x8A9B (show calculations). Provide answer as hexidecimal
+       sequence. As an example:
+       0x indicates a hexadecimal number, for example 0x0 = 0 (decimal) = 0000 (binary)
+       0xABCD would indicate the binary sequence 1010 1011 1100 1101
+       Use this table to map a hexadecimal value to decimal and binary. Show all your
+       calculations.
+       0x0 = 0 = 0000 0x1 = 1 = 0001                    0x8 = 8 = 1000 0x9 = 9 = 1001
+       0x2 = 2 = 0010 0x3 = 3 = 0011                    0xA = 10 = 1010 0xB = 11 = 1011
+       0x4 = 4 = 0100 0x5 = 5 = 0101                    0xC = 12 = 1100 0xD = 13 = 1101
+       0x6 = 6 = 0110 0x7 = 7 = 0111                    0xE = 14 = 1110 0xF = 15 = 1111
+
+
+
+
+   (b) (4 marks)
+       You intercept ciphertext 0x9ABCDE, and you know part of the plaintext 0x??43?? (?
+       indicates the plaintext character position you do not know). Show how you would mod-
+       ify the ciphertext so that the known plaintext part will decrypt to 0x65 instead of 0x43.
+       Show all calculations
+
+
+
+
+  Solution:
+
+   (a) Example computation is shown below but will be different for each student. If student
+       number is 12345678, answer is 0xDCE3
+
+
+
+
+                                             2
+                                              1000   1010    1001
+                                       1011
+                                        ⊕     0101   0110    0111
+                                       1000
+                                              1101   1100    1110
+                                       0011
+   (b) Convert BC and 43 to binary, XOR to find keystream FF. XOR FF to 65 to find 9A
+       (3). New ciphertext is 0x9A9ADE (1). As long as method looks correct it is fine, even
+       if not convert to binary first.
+
+2. Classic Cryptography (3 points):
+
+   (a) Given ciphertext “cfflffqfs”, try to decrypt it using a Shift Cipher.
+
+
+
+
+  Solution:
+
+   (a) The most frequent letter in the ciphertext is ‘f’, so ‘f’ is most likely to be decrypted to
+       ‘E’ (key = 1). The plaintext is BEEKEEPER (3). If it is clear student had the right
+       idea but spelled it wrong, that is OK.
+
+
+
+
+                                              3
+3. Block Cipher (13 points):
+
+   (a) (4 marks)
+       The encryption equations for two block cipher modes are provided:
+       Mode of Operation 1:                 Mode of Operation 2:
+       C0 = EN CK (IV ) ⊕ P0                C0 = EN CK (IV ) ⊕ P0
+       C1 = EN CK (C0 ) ⊕ P1                C1 = EN CK (EN CK (IV )) ⊕ P1
+       C2 = EN CK (C1 ) ⊕ P2                C2 = EN CK (EN CK (EN CK (IV ))) ⊕ P2
+
+       Give the decryption equations of both modes for P0 , P1 , P2 . Clearly show if you use
+       block cipher as Encrypt (ENC) or Decrypt (DEC).
+
+
+
+
+   (b) (3 marks)
+       During transmission one bit of C0 is changed. In which mode is the error propagation
+       less? Briefly explain the error propagation in each mode.
+
+
+
+
+   (c) (3 marks)
+       During transmission the entire block C0 is lost (the receiver does not know it has been
+       lost and thinks C1 is C0 ). All subsequent ciphertext blocks are received. In which mode
+       is the error propagation less? Briefly explain the error propagation in each mode.
+
+
+
+
+   (d) (3 marks)
+       You need to encrypt customer records that are then stored on a server. You regularly
+       need to access and update these records. Which of these modes would be more efficient
+       to use? Briefly explain why.
+
+
+
+
+                                            4
+  Solution:
+
+   (a) The decryption is as follows: Mode of Operation 1:       Mode of Operation 2:
+                                     P0 = EN CK (IV ) ⊕ C0      P0 = EN CK (IV ) ⊕ C0
+                                     P1 = EN CK (C0 ) ⊕ C1      P1 = EN CK (EN CK (IV )) ⊕ C1
+                                     P2 = EN CK (C1 ) ⊕ C2      P2 = EN CK (EN CK (EN CK (IV ))) ⊕ C2
+
+   (b) Mode 2 (1), Mode 1 has two block error (1), Mode 2 has one block error (1).
+   (c) Mode 1 (1), Mode 1 will have missing block and 1 block error (1), Mode 2 will have
+       missing block and then everything error (since desynchronised with sender). (1)
+   (d) Mode 2 (1), Mode 1 would need all subsequent entries to be re-encrypted if data is
+       updated (1), Mode 2 just need to modify the ciphertext blocks where the plaintext is
+       changed.
+
+4. Public Key Cryptography (13 points):
+
+   (a) (10 marks) Given p=19, q=23 and e=17. Write down the equation for signing message
+       m=50 using RSA. Show all your calculations
+
+
+
+
+   (b) (3 marks) Briefly explain the discrete logarithm problem. How does this problem ensure
+       security for the ElGamal encryption algorithm?
+
+
+
+
+                                            5
+6
+  Solution:
+
+   (a) n = p.q = 23.19 = 437 , phi(n) = (p-1)(q-1) = 396 (2)
+       d = e−1 mod phi(n), so do Extended Euclidean algorithm
+       396=23.17+5
+       17=3.5+2
+       5=2.2+1
+       1=5-2.2=5-2.(17-3.5)=7.5-2.17
+       7.5-2.17 = 7.(396-23.17)-2.17 =7.396-163.17
+       Apply mod 396 both sides 1 mod 396 = −163.17 mod 396 so d = 233 (5)
+       s = M d modn so s = 50233 mod 437 (3)
+
+   (b) For a = bc mod n a is easy to calculate with b,c and n. c is difficult to calculate with
+       a,b and n (2). This problem protects the private key in ElGamal (solving it allows us to
+       calculate x from y) (1).
+
+5. Integrity (7 points):
+
+   (a) (1 mark) What mechanism can be used for non-repudiation?
+
+
+
+
+                                             7
+   (b) (2 marks)
+       For the crypto system in Q4a, what is the largest message we could securely sign? In
+       practice, how would we ensure that we could sign a message of any length?
+
+
+
+
+    (c) (4 marks)
+        Would you be able to use one of the block cipher modes in Q3a to construct a MAC in
+        a way similar to CBC-MAC? Briefly explain your answer.
+
+
+
+
+  Solution:
+   (a) Digital signature
+   (b) We cannot sign message larger than n (can say 437) (1). We should hash the message
+       and then sign the hash result (1).
+    (c) No (1), a MAC is sent together with the plaintext. Both these mode use XOR so the
+        final block (the MAC value) Cx would be keystream XOR to Px . It would therefore
+        be easy to change the last block to be correct for any modification made to the last
+        plaintext block by recovering the keystream and XORing the new value to make a new
+        MAC value (3).
+6. Authentication (6 points):
+   Consider the protocol below, where RX is a nonce generated by X, (M )Xenc is a message
+   encrypted with the public key of X and (M )Xsign is a message signed with the private key of
+   X.
+                                   1. A → B : RA , (RA )Asign
+                                   2. A ← B : RB , (RA )Bsign
+                                   3. A → B : (RB )Benc
+
+
+  Discuss the security properties of this authentication protocol. Your answer must explain
+  what properties are needed for entity authentication, discuss which entities are authenticated
+
+                                             8
+and whether this is unilateral or mutual authentication.
+
+Solution:
+For entity authentication we need freshness and data origin authentication (1). A is not
+authenticated to B - M1 is not authenticating A as there is no effective freshness (A cannot
+provide its own freshness), and M3 has not data origin authentication (not only A can do
+this) (2); B is authenticated, we have freshness from the nonce and there is a guarantee that
+B generated M2 (the signature of the nonce)(2). This is unilaterial authentications (1)
+
+
+
+
+                                           9
+7. Short Questions (10 marks):
+   For each of the statements below, say whether it is True or False. For each statement, use
+   at most two sentences to explain your answer (no valid explanation, -1 mark). (5×2=10
+   marks)
+
+   (a) AES has a 192-bit block size.
+
+
+
+
+   (b) Perfect secrecy means that encryption method is secure because attackers cannot prac-
+       tically find the plaintext with the computing resources they have available today.
+
+
+
+
+   (c) Non-repudation can be provided using symmetric cryptographic systems.
+
+
+
+
+   (d) DES key brute force search requires on average 263 guesses.
+
+
+
+
+   (e) SHA-224 has a hash length of 224 bits so the average effort to find a collision is 2223 .
+
+
+  Solution:
+   (a) False. 128-bit block size.
+   (b) False. It is secure even if they have infinite resources (this describes computationally
+       secure).
+   (c) False. Only asymmetric crypto can provide – with symmetric at least two people can
+       always generate the message.
+   (d) False. DES has 56-bit key, effort estimate is 2N −1 = 255 .
+   (e) False. Should be 2n/2 2112 .
+
+
+                                             10
+8. Rough work
+
+
+
+
+                11
+Rough work ctd.
+
+
+
+
+                  12
+

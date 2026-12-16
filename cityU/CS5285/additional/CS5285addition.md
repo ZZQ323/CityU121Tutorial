@@ -64,7 +64,10 @@ Network Security
 
 One
 
-SRES is 32 bits and RAND is 128 bits. The reason is that RAND should not repeat so the number is very large. For SRES it needs to be large enough so the probability of an attacker guessing it is low. At the moment the chance of guessing SRES correctly is 2^-32. You have a single guess, so you have 1 out of the total possibility chance to be right.
+SRES is 32 bits and RAND is 128 bits. 
+The reason is that RAND should not repeat so the number is very large. 
+For SRES it needs to be large enough so the probability of an attacker guessing it is low. 
+At the moment the chance of guessing SRES correctly is 2^-32. You have a single guess, so you have 1 out of the total possibility chance to be right.
 
  
 

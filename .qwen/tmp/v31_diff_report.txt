@@ -1,0 +1,22 @@
+v3   : 356 paras, 25603 chars, 32006 bytes
+v3.1 : 356 paras, 25603 chars, 32050 bytes
+deleted=0 modified=0 added=0
+
+
+== MUST needles in v3.1 ==
+1 ElGamal fix  OK
+2 CFB/OFB      OK
+2 CFB/OFB      OK
+3 DESX         OK
+4 ext-Euclid   OK
+5 freshness    OK
+6 two-party    OK
+7 0809 MAC     OK
+8 OTP          OK
+9 lost block   OK
+10 sign size   OK
+11 n(n-1)/2    OK
+12 CTR not MAC OK
+13 3DES eff    OK
+14 TLS1.3      OK
+14 TLS1.3      OK

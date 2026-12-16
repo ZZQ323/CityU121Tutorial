@@ -1,0 +1,2960 @@
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第 04 讲 · Symmetric-Key Encryption I: Classical Ciphers
+and Stream Ciphers（对称密钥加密（上）
+：古典密码与
+流密码）
+学习目标
+
+学完本章应能理解：对称密钥体制「同一把密钥加解密」这条前提带来什么后果；为什么密码算法的安
+全性不能依赖算法本身的保密（Kerckhoffs 原则）；替换密码为什么可以被频率分析攻破，而多表替换和
+一次性密码本又如何改变了这个局面；流密码与一次性密码本的关系，以及流密码为什么必须定期丢弃
+前置密钥流。
+学完本章应能做到：手算凯撒密码的加解密；用 26! 与 2^88 判断一个替换密码的密钥空间够不够；对一
+段英文密文做频率统计并推断字母映射；用卡西斯基检验估算维吉尼亚密码的密钥长度；用异或手算一
+次性密码本的加解密，并说明密钥复用的后果。
+本章在整门课中的位置与前后衔接：本章是第 02 讲「机密性 → 加密」这一格的展开上半部分，对应
+CILO2 与 CILO5。上半部分走的是历史路线——从凯撒密码一路推到 RC4，目的不是让你记住这些老算
+法，而是让你看清「一个加密方案会被什么方式攻破」这件事的规律。第 05 讲转向现行算法（DES、
+AES）与它们的使用方式（工作模式）
+。
+
+材料来源
+文件名
+
+Lecture 2- Symmetric-KeyEncryption - HK - Slides.pdf
+Lecture 2- Symmetric-KeyEncryption - HK - Slides.pdf
+Lecture 2- Symmetric-KeyEncryption - HK - Slides.pdf
+Lecture 2- Symmetric-KeyEncryption - HK - Slides.pdf
+
+中英术语与翻译
+英文简 英文全称
+称
+—
+
+Cryptology
+
+—
+
+Cryptography
+
+类 对应小节
+型
+课 第 1–11 页
+件 （4.1–4.6）
+
+主要内容
+
+课 第 12–35 页
+件 （4.7–4.12）
+课
+件
+课
+件
+
+第 36–47 页
+（4.12–4.15）
+第 48–56 页
+（4.16–4.19）
+中文全称
+
+上周回顾、本讲落点、密码学基本概念、
+Kerckhoffs 原则、凯撒密码
+关键词替换密码、简单替换的密钥空间与暴力破
+解代价、频率分析的各种技巧、对抗频率分析的
+手段
+多表替换原理、维吉尼亚密码的加解密、卡西斯
+基检验、恩尼格玛密码机
+一次性密码本的加解密与优缺点、流密码结构、
+RC4 的初始化与密钥流生成
+
+含义
+
+密码学（总 制作与破解秘密代码的技术与学问
+称）
+密码编码学 制作秘密代码
+1 / 34
+
+首次出
+现
+4.3
+4.3
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+英文简 英文全称
+称
+—
+
+Cryptanalysis
+
+OTP
+
+One-Time Pad
+
+XOR
+
+eXclusive OR
+
+—
+
+Keystream Generator
+
+—
+
+Keystream
+
+RC4
+
+Ron's Code 4
+
+—
+
+Nulls
+
+—
+
+Crib
+
+—
+
+Brute-force Attack
+
+—
+
+2026-09-18
+
+中文全称
+
+含义
+
+密码分析学
+一次性密码
+本
+异或
+密钥流生成
+器
+
+破解秘密代码
+密钥与消息等长、只用一次、与消息异或即
+可实现无条件安全
+二进制运算，相同得 0、不同得 1
+由密钥确定性地生成密钥流序列的算法
+
+密钥流生成器输出的比特序列，与明文异或
+得到密文
+RC4 流密码
+由 Ronald Rivest 设计的流密码，分初始化与
+算法
+密钥流生成两个阶段
+密文中插入的无意义字符，用来干扰频率分
+空符
+析
+已知明文片 猜测会出现在明文中的词或短语，用来加速
+段
+破解
+暴力破解 逐一尝试密钥空间中的每一个密钥
+多表替换 同一个明文字母在不同位置可能映射为不同
+密文字母
+密钥流
+
+Poly-alphabetic
+Substitution
+
+一段话总结
+
+首次出
+现
+4.3
+4.16
+4.16
+4.17
+
+4.17
+
+4.18
+
+4.12
+
+4.10
+4.9
+4.12
+
+本讲的核心线索只有一句：加密方案的弱点几乎从不在算法本身，而在于它泄露了多少关于明文的结构信息。
+凯撒密码只有 25 种可能的密文字母表，直接穷举即可；简单替换把密钥空间扩大到 26!（约 2^88），暴力破解
+要四千多年，看似安全了，但它对每个字母的映射是固定的一对一，英文字母的出现频率在加密后原样保留，
+于是频率分析可以绕过密钥空间直接把明文读出来；维吉尼亚密码用多套字母表轮流替换，把频率分布打平，
+抗住了这一招，但它的致命弱点转移到了「密钥长度」上——一旦密钥长度被估算出来，它就退化成若干个独
+立的凯撒密码；恩尼格玛把状态空间推到了约 1.6×10²⁰，最后输在「明文不能加密成自身」这个结构缺陷，以
+及固定报文格式留下的已知明文上。把它们串起来看，规律很清楚：每解决一个问题，弱点就转移到下一个地
+方。这条路线终点是一次性密码本——它把频率信息彻底消灭，代价是密钥必须和消息一样长且只能用一次，
+管理成本无法接受。流密码就是在这个代价和安全性之间找折中的产物：用一把短密钥确定性地生成一条长密
+钥流，用起来像一次性密码本，但必须靠丢弃前置密钥流来回避密钥流可预测的问题。
+
+（上周回顾与本讲落点）
+
+4.1 Course Recap and This Lecture's Focus
+
+（上周内容回顾）
+
+Reminder of last week
+
+Information security
+Basic concepts and terminology
+Threats, services, mechanisms, algorithms
+Where to find countermeasures and mechanisms?
+2 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+What is a standard? Good and bad aspects.
+Standard bodies
+Internet/company standards
+
+上周的两块内容分别对应本讲义第 02 讲（概念与术语）与第 02 讲末节（标准）。这里只需要记住那条四层
+链条 威胁 → 服务 → 机制 → 算法，因为本讲要展开的正是链条最下面的两层。==
+==
+
+（本讲内容与落点）
+
+Today's Lecture
+
+Confidentiality
+Symmetric key encryption mechanisms
+CILO2 and CILO5
+(technology that impact systems, and security mechanisms)
+
+落点
+
+要求
+本讲对应内容
+说出影响系统 4.9–4.15：密钥空间大小、明文的统计特征、明文自身的结构缺陷、流程留下的
+CILO2
+安全的因素
+已知明文——这些都是决定系统实际安全性的因素
+设计并分析安 4.16–4.18：一次性密码本的安全性论证与流密码的结构，是后续协议设计的基
+CILO5
+全协议
+础构件
+==本讲只做一件事：把「机密性」这一项服务对应的机制展开。第 05 讲会接着讲分组密码与工作模式，两讲
+合起来才是对称加密的完整内容。==
+
+（密码学工具：对称密
+
+4.2 Cryptographic Tools: Symmetric Key Encryption
+
+钥加密）
+
+本页为章节标题页，标题为「密码学工具：对称密钥加密」。
+==这一页只是分隔页，没有正文内容。它的意思是：从这一页开始进入「工具」层面——前面两讲讲的是概念
+和目标，从这里开始讲具体做什么、怎么做。==
+
+（密码学简介）
+
+4.3 Crypto: A Brief Introduction
+
+Cryptology ⎯ The art and science of making and breaking "secret codes"
+Cryptography ⎯ making "secret codes"
+ychrpyaprtgo
+C=M
+
+⊕K
+
+Cryptanalysis ⎯ breaking "secret codes"
+ychrpyaprtgo is cracked to ______________, QED.
+Crypto ⎯ all of the above (and more)
+More on non-repudiation (signature), authentication, identification, zero-knowledge,
+commitment, and more…
+Any reference books?... Bruce Schneier's Applied Cryptography, Handbook of Applied
+Cryptography, Introduction to Modern Cryptography
+==
+
+三个词的关系是本讲的第一个知识点：==
+3 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+词
+
+中文
+范围
+说明
+Cryptology
+密码学（总称） 最大
+制作与破解秘密代码的技术与学问，同时包含下面两个
+Cryptography 密码编码学
+其中一半 制作秘密代码
+Cryptanalysis
+密码分析学
+另一半 破解秘密代码
+==课件在「制作秘密代码」下面写了一串字母 ychrpyaprtgo，这串字母不是随机的——它是 cryptography
+的字母重新排列。把两者的字母排序后比较可以看出完全一致：cryptography 排序后是 a,c,g,h,o,p,p,r,r,t,y,y，
+乱码排序后也是 a,c,g,h,o,p,p,r,r,t,y,y。课件用这个方法示意「密文看起来毫无意义」这件事。==
+==紧接的一行是「破解秘密代码」的例子，写成 ychrpyaprtgo is cracked to ______________, QED.，
+空格里填的就是 cryptography。它想说明的是：密码分析要做的正是把这种看似无意义的字符串还原成有意
+义的原文。==
+==C = M ⊕ K 表示密文等于明文与密钥做异或运算（第 4.16 节会定义异或）
+。这里把它和加密、解密并列写
+在一起，是为了说明「加密就是一次可逆的数学运算」，而不是某种神秘的变换。==
+==「Crypto — all of the above (and more)」这一行提醒你：密码学的范围比加密和解密宽得多，还包括不可
+否认（签名）、认证、身份识别、零知识证明、承诺方案等。这些内容分布在本课的后续周次，本讲只处理机密
+性。==
+==课件列了三本参考书：Bruce Schneier 的《Applied Cryptography》
+、《Handbook of Applied
+Cryptography》
+、《Introduction to Modern Cryptography》。它们都是课外读物，不在考核范围内。==
+
+（对称密钥密码体制）
+
+4.4 Symmetric-Key Cipher
+
+A symmetric-key cipher or cryptosystem is used for encrypting/decrypting a plaintext/ciphertext
+The same key is used for encrypting and decrypting
+==
+
+这一页给出本讲所有算法共同的定义。核心只有一句：加密和解密用同一把密钥。==
+密钥 key
+
+同一把
+同一把
+
+Alice
+
+明文 plaintext
+
+用密钥 K 加密
+窃听者
+eavesdropper
+对密文做密码分
+析 cryptanalysis
+
+密文 ciphertext
+
+传输信道
+窃听者 eavesdropper 在此
+截获
+
+图上标出的角色与要素，逐一解释：==
+要素
+中文
+在对称体制中的角色
+plaintext（M）
+明文
+待保护的原始信息
+ciphertext（C） 密文
+加密后的输出，可在不安全信道上传送
+key（K）
+密钥
+加解密共用，其余一切（包括算法）都可以公开
+
+==
+
+4 / 34
+
+Bob
+
+用同一把密钥 K
+解密
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+要素
+
+中文
+在对称体制中的角色
+eavesdropper
+窃听者 能截获密文的人
+cryptanalysis
+密码分析 窃听者对密文做的事
+==这张图里最需要注意的是那条虚线箭头：密钥必须单独传给对方，不能走同一条信道。这是对称体制的核心
+工程难题——图上的 Bob 拿什么密钥解密？如果密文和密钥都走同一条信道，窃听者把两样一起拿走即可。这
+个「密钥分发」问题是对称密码的固有短板，也正是后来发展公钥密码的动因（第 5 周的内容），以及第 9、10
+周密钥管理要解决的问题。==
+==同时也要记住：图上除了密钥之外，其他所有东西都不是秘密。算法公开、密文公开、信道不可信——安全
+性完全压在「密钥只有双方知道」这一条上。这个前提在第 4.5 节会以 Kerckhoffs 原则的名义正式提出。==
+
+（密码分析）
+
+4.5 Cryptanalysis
+
+（基本假设）
+
+Basic assumptions
+
+The system is completely known to the attacker
+Only the key is secret
+Also known as Kerckhoffs Principle
+Crypto algorithms are not secret
+No "security through obscurity"
+
+（攻击者的目标）
+
+Objective of an attacker
+
+Identify secret key used to encrypt a ciphertext
+(OR) recover the plaintext of a ciphertext without the secret key
+
+这两组内容是本讲的判断基准，任何安全性的讨论都必须先接受这两条假设。==
+假设
+中文含义
+实践含义
+The system is completely known to the
+攻击者完全了解系 算法的每一行都可以被攻击者看到
+attacker
+统
+Only the key is secret
+只有密钥是保密的 保密的对象缩小到一串比特
+19 世纪荷兰密码学家 Auguste
+Also known as Kerckhoffs Principle
+即 Kerckhoffs 原则 以Kerckhoffs
+命名
+Crypto algorithms are not secret
+密码算法不是秘密 不发布算法的方案不被认为是可信方案
+不依赖隐藏来获得 把算法藏起来不是安全手段
+No "security through obscurity"
+安全
+==Kerckhoffs 原则的价值在于它把「需要保密的东西」压缩到了最小。如果方案的安全性依赖算法保密，那么
+算法一旦被逆向、被泄露、被离职员工带走，整套体系立刻失效，而且无法评估——因为你不知道攻击者有没
+有已经知道算法。反之，如果只有密钥需要保密，安全性的边界就很清楚：攻击者要么拿到密钥，要么想办法
+绕开它。第 05 讲的 Mifare Classic 案例会给出一个反面教材——那个算法被刻意保密，最后仍被逆向出来。==
+==
+
+5 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+注意课件写的是「攻击者完全了解系统」，不只是算法。这意味着连实现细节、报文格式、协议流程也假定
+为公开。任何依赖「攻击者不知道我们用了什么格式」的设计都是不成立的。==
+==攻击者的目标有两条，任达其一即算成功：==
+目标
+中文
+危害
+找出加密用的密 最严重——一份密钥泄露，用这把密钥加密过的所
+Identify the secret key
+钥
+有密文全部失效
+Recover the plaintext without
+不用密钥直接还 危害限于已截获的这批密文
+the key
+原明文
+==这两个目标的差别在工程上很重要。前者（拿到密钥）意味着整个密钥生命周期内的一切通信都失效，必须
+立即换密钥并重新评估历史数据；后者（还原明文）的影响范围只限于被截获的内容。所以在评估一个攻击的
+严重程度时，一定要分清它达到了哪一个目标。第 05 讲的 RC4 前置密钥流问题、AES 的密钥扩展分析等，都
+是围绕「能不能恢复密钥」这个更强的目标在讨论。==
+==
+
+（古典密码：凯撒密码）
+
+4.6 Classical Cryptography: The Caesar Cipher
+
+案例中出现的两组密文（均为移位 3）：
+1. IRXUVFRUHDQGVHYHQBHDUVDJR
+2. VSRQJHEREVTXDUHSDQWV
+
+Famous early use of cryptography was by the Roman Emperor Julius Caesar
+Caesar cipher (a.k.a. shift cipher) is a type of substitution cipher
+Cipher algorithm: each letter in the plain alphabet is replaced with the letter n places further on in the
+alphabet
+Key: n, the number of letters to shift
+
+密文字母表（密钥为 3）：
+明文字母 a b c d e f g h i j k l m
+密文字母 D E F G H I J K L M N O P
+明文字母 n o p q r s t u v w x y z
+密文字母 Q R S T U V W X Y Z A B C
+==凯撒密码（Caesar cipher，又称移位密码 shift cipher）的机制：把明文字母表整体后移 n 位，得到密文字母
+表；n 就是密钥。上面的密文字母表对应 n=3。==
+==课件给出两组用 n=3 加密的密文，但没有给明文。把它们往前移 3 位可以直接读出来（解密就是把加密过
+程反向执行）：==
+密文
+前移 3 位后的明文
+IRXUVFRUHDQGVHYHQBHDUVDJR
+
+FOURSCOREANDSEVENYEARSAGO
+
+VSRQJHEREVTXDUHSDQWV
+
+SPONGEBOBSQUAREPANTS
+6 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第一条是林肯葛底斯堡演说开头「Four score and seven years ago」去掉空格后的形式，第二条是一部动画
+片的名字。课件用这两个例子直接展示了这类密码的弱点——不需要钥匙，不需要计算，只要知道它可能是移
+位密码，试 25 次就能读出来。==
+==
+
+例题
+
+命题意图：检验是否掌握移位密码的加解密方向（推断依据：课件紧接着用「hello everyone」完整演示
+了加密过程，并在下一页演示了解密，说明这是刻意训练的基本操作；且 4.9 节分析密钥空间时会依赖
+对「只有 25 种可能」的理解）。
+通用思路：加密时把每个明文字母往后移 n 位，解密时往前移 n 位；遇到超出字母表边界的情况就绕回
+另一端。用数字辅助更快：把 a–z 记作 0–25，则加密是 密文序号 = (明文序号 + n) mod 26，解密是
+明文序号 = (密文序号 − n + 26) mod 26。
+详细解答：以课件第 10 页的完整演示为例，密钥 n=3，明文为「hello everyone」。
+1. h（序号 7）+ 3 = 10 = K
+2. e（4）+ 3 = 7 = H
+3. l（11）+ 3 = 14 = O
+4. l（11）+ 3 = 14 = O
+5. o（14）+ 3 = 17 = R
+6. 空格保留，第一段得到 KHOOR
+7. 第二段「everyone」逐字母同理：e→H、v→Y、e→H、r→U、y→B、o→R、n→Q、e→H，得到 HYHUBRQH
+8. 完整密文为 KHOOR HYHUBRQH
+易错点：一是方向搞反，把加密写成往前移；二是忘记取模，遇到 z 之后不知道接什么字母；三是把字
+母大小写当成有意义的信息——课件规定「明文字母写小写、密文字母写大写」，这只是排版约定，用来
+在演示时区分两者，不承载额外信息。
+
+4.7 Other Simple Substitution Ciphers
+
+（其他简单替换密码）
+
+Caesar cipher has only 25 possible cipher alphabets
+Wouldn't take long to try them all
+Other cipher systems use less regular methods for generating alphabets
+Must still have a key to generate an alphabet the recipient can reproduce
+
+这一页解释凯撒密码为什么不堪一击，以及改进思路。==
+要点
+说明
+凯撒密码只有 25 种可能的密文字母表
+n 可取 1 到 25，穷举 25 次即可
+全部试一遍要不了多久
+手工几分钟，程序瞬间完成
+其他体制使用更不规律的方式生成字母表
+让密文字母表不再是一个固定位移
+但必须有一把密钥，使接收方能复现同一张字母表 这是改进方案的硬约束
+==最后一条是整个思路的关键。字母表可以不规律，但生成规律必须能用一小段信息表达出来，否则接收方无
+法重建。这就是「密钥」这个概念的本质——它是一段短信息，能够确定地生成一大张查找表。第 4.8 节的关
+键词法就是这条思路的直接实现。==
+==
+
+7 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+凯撒密码之所以只有 25 种可能，是因为它的生成规律只有一个自由度（位移量 n）。要让可能性的数量涨上
+去，就得让生成规律有更多自由度，同时又不能把规律本身变复杂到无法用短密钥表达。==
+==
+
+（简单替换：
+
+4.8 Simple Substitution: Keyword Alphabets and Definition
+
+关键词字母表与定义）
+
+（构建关键词字母表）
+
+Example
+
+Take as your key a favourite quote.
+For example, take: "pure mathematics is, in its way, the poetry of logical ideas"
+First strip out repeating letters so each letter is unique
+
+处理过程（去重后保留首次出现的顺序）：
+pure*math****ics **, *n *** w*y,
+*** ****** of l*g**** *d***
+pure mathematics is, in its way,
+the poetry of logical ideas
+puremathicsnwyoflgd
+
+Fill in this sequence as the start of your cipher alphabet.
+Fill up the alphabet with the letters which have not been used, in some systematic order (here we have
+used reverse alphabetical order)
+This cipher alphabet is less predictable than the Caesar cipher, yet it is still simple for both sender and
+receiver to generate, provided they know the key phrase
+
+密文字母表（密钥短语为 "pure mathematics is, in its way, the poetry of logical ideas"）：
+明文字母 a b c d e f g h i j k l m
+密文字母 P U R E M A T H I C S N W
+明文字母 n o p q r s t u v w x y z
+密文字母 Y O F L G D Z X V Q K J B
+==构造分三步，课件逐页演示了每一步：==
+步 做什么
+本例结果
+骤
+选一句密钥短语，去掉重复字母，只保留每个字母首次出现的位 puremathicsnwyoflgd
+1
+置
+2
+把这串字母作为密文字母表的开头
+前 17 位确定
+本例用逆字母序，补上
+3
+把还没用到的字母按某种固定顺序补在后面
+zxvqkjb
+
+8 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第 2 步的结果可以核对：密钥短语里出现过 p,u,r,e,m,a,t,h,i,c,s,n,w,y,o,f,l,g,d 共 17 个不重复字母，剩下没用
+到的字母是 b,j,k,q,v,x,z 共 9 个。把密文字母表列出来核对一遍：a→P, b→U, c→R, d→E, e→M, f→A, g→T, h→H,
+i→I, j→C, k→S, l→N, m→W, n→Y, o→O, p→F, q→L, r→G, s→D, t→Z, u→X, v→V, w→Q, x→K, y→J, z→B。从 t 开始
+到 z 依次是 Z, X, V, Q, K, J, B，正好是 z,x,v,q,k,j,b 的顺序，与「逆字母序补全」一致。==
+==第 3 步的选择自由是这类密码的一个特点：补全顺序随便定，只要双方约定一致即可。课件把它写成「某种
+固定顺序（some systematic order）」，暗示这也是密钥的一部分，或者说是双方事先约定的规则。==
+==最后一段话给出了这类方案的设计目标：比凯撒密码更难预测，但对收发双方仍然容易生成。难预测是因为
+密文字母表看起来毫无规律；容易生成是因为只要记住一句话就能重建整张表。这两个目标之间的张力，正是
+整个古典密码阶段反复处理的问题。==
+==
+
+（简单替换的定义）
+
+Simple Substitution: Definition
+
+Simple Substitution: each plaintext letter is substituted by a distinct ciphertext letter
+
+DEPARTMENTOFCOMPUTERSCIENCE
+A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+EIMBULJIWLNYANJMVLIURAHIWAI
+
+定义里最关键的一个词是 distinct（各不相同）：每个明文字母必须对应一个不同的密文字母，不允许两个明
+文字母映射到同一个密文字母。这条约束保证了加密可逆——若允许重复映射，解密时就无法判断该还原成哪
+一个。==
+==课件用单词 DEPARTMENTOFCOMPUTERSCIENCE 演示了一次替换，得到 EIMBULJIWLNYANJMVLIURAHIWAI。
+把这一对的字母逐位对齐，可以还原出部分映射关系：==
+明文字母 D E P A R T M N O F C U S I
+密文字母 E I M B U L J W N Y A V H R
+==可以把这 14 组映射当作练习核对一遍：这 14 个明文字母对应的 14 个密文字母互不重复，正符合上面那条
+distinct 约束。==
+==但要提醒一点：这里演示用的字母表与上一页的关键词字母表不是同一张。上一页的表里 a→P，这一页从
+DEPARTMENT... 反推出的映射里 a→B，两者不一致。课件在此处只是展示「一对一替换」这个性质，并没有说
+明用的是什么字母表。复习时不要把两页的映射混用，也不要试图用其中一张去解另一张的密文。==
+==
+
+（简单替换有多安全）
+
+4.9 How Secure Is Simple Substitution?
+
+（一段待破解的密文）
+
+An Example
+
+：
+
+Ciphertext (encrypted using simple substitution)
+
+PBFPVYFBQXZTYFPBFEQJHDXXQVAPTPQJKTOYQWIPBVWLXTOXBTFXQWAX
+BVCXQWAXFQJVWLEQNTOZQGGQLFXQWAKVWLXQWAEBIPBFXFQVXGTVJV
+WLBTPQWAEBFPBFHCVLXBQUFEVWLXGDPEQVPQGVPPBFTIXPFHXZHVFA
+9 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+GFOTHFEFBQUFTDHZBQPOTHXTYFTODXQHFTDPTOGHFQPBQWAQJJTODX
+QHFOQPWTBDHHIXQVAPBFZQHCFWPFHPBFIPBQWKFABVYYDZBOTHPBQP
+QJTQOTOGHFQAPBFEQJHDXXQVAVXEBQPEFZBVFOJIWFFACFCCFHQWAUV
+WFLQHGFXVAFXQHFUFHILTTAVWAFFAWTEVOITDHFHFQAITIXPFHXAFQHEF
+ZQWGFLVWPTOFFA
+
+密文频次统计（课件第 33 页）：
+字母 A B C D E F G H I J K L M
+次数 21 26 6 10 12 51 10 25 10 9 3 10 0
+字母 N O P Q R S T U V W X Y Z
+次数 1 15 28 42 0 0 27 4 24 22 28 6 8
+
+密钥空间分析
+A secret key (in Simple Substitution) is a random permutation of the alphabetic characters.
+Each permutation is a potential candidate of the secret key
+Total number of possible permutations: 26!
+26! = 403,291,461,126,605,635,584,000,000 (27 digits) ≈ 2^88
+Maybe… write a computer program to try all the possible keys exhaustively… (so-called Brute-force
+Attack)
+Calculation: suppose we have one million 3GHz PCs which can try 3 billion permutations per second,
+the machines will take 4,263 years to try all the 26! permutations…
+Not so efficient
+Question: any better cracking algorithm?
+
+简单替换的密钥就是一张「随机排列的字母表」。字母表有 26 个位置，把 26 个字母摆进去，排列总数就是
+26 的阶乘。课件把它算出来并换算成二进制位数：约 2^88。==
+==暴力破解（brute-force attack）的总代价可以复算一遍：==
+计算项
+数值
+密钥总数（26!） 4.0329×10²⁶
+单机算力假设
+10⁶ 台 × 3×10⁹ 次/秒 = 3×10¹⁵ 次/秒
+全部尝试所需时间 4.0329×10²⁶ ÷ 3×10¹⁵ ≈ 1.34×10¹¹ 秒 ≈ 4,263 年
+按平均只需试一半 约 2,130 年
+==课件给的是全部尝试的 4,263 年。按「平均试到一半就能找到」这个更现实的估计（第 05 讲会专门推导
+2^(n-1) 这个平均次数）
+，实际期望时间是 2,130 年左右。两个数字都在同一量级，结论不变：靠穷举不可行。
+==
+
+==
+
+但这里要看清一件更重要的事：2^88 看起来很大，并不代表这个方案安全。下一节会看到，频率分析完全
+绕开了密钥空间——它不试任何一把密钥，直接从密文里把明文读出来。这件事的意义超出本讲范围：它说明
+「密钥空间够大」是安全性的必要条件，但远远不是充分条件。第 05 讲评估分组密码时，也会同样区分「抗暴
+力破解」和「抗结构性分析」两件事。==
+==
+
+10 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+==
+
+课件扩展讲解.md
+
+2026-09-18
+
+课件最后一问「有没有更好的破解算法」是本节留下的钩子，答案在下一节。==
+
+应用场景
+
+密钥空间规模这一概念在工程上的用法是设定下限：评估一个加密方案时，第一步永远是算它的密钥空间有
+多大。若密钥空间小到可以被穷举，方案无论设计得多精巧都没有意义。反之，密钥空间足够大只是过了第一
+关。==
+==另外，从课件的频次统计可以验证一个事实：这 398 个字母中，M、R、S 三个字母的频次是 0，其余 23 个
+字母都出现过。这在简单替换下是完全可能的——英文中最少出现的几个字母（q、z、x、j 的频率都在 0.1%–
+0.2% 之间）在 398 个字母的样本里本来就可能一次都不出现。按字母频率表估算，出现概率约 0.1% 的字母在
+398 个字母中一次都不出现的概率约为 67%，所以「有三个字母缺席」不构成矛盾，也不说明这不是简单替
+换。这个判断在做题时用得上：不要因为看到频次为 0 的字母就否定简单替换的假设。==
+==频次表本身也给出了攻击的入口：F 出现 51 次，占 398 个字母的 12.8%，与英语字母频率表里 E 的 12.7%
+几乎完全吻合，因此 F 是 E 的对应字母的最佳候选；其次是 Q 的 42 次（10.6%），应对应 T 或 A。这就是下一
+节频率分析的起手式。==
+==
+
+（破解替换密码：
+
+4.10 Cracking Substitution Ciphers: Frequency Analysis
+
+频率分析）
+历史背景
+
+In the eighth century AD, Islamic culture entered a golden age
+The most learned society of its time
+Cryptography was routinely used for matters of state
+This led to the development of cryptanalysis, with scholars using a combination of mathematics,
+statistics and linguistics to develop techniques for deciphering messages when the key is unknown
+
+这段背景说明了一件事：密码分析的诞生不是因为数学进步，而是因为有大量真实密文可供统计。公元八世
+纪伊斯兰文化进入鼎盛期，密码被常规用于国家事务，于是出现了大量样本，「在不知道密钥的情况下破译」这
+个需求才催生出系统性的方法。==
+==注意这里的学科组合：数学、统计、语言学。这一点在做题时有用——它说明破译替换密码靠的不是计算能
+力，而是对语言本身规律的认识。下一节给出的所有手段都是语言规律的直接应用。==
+==
+
+（字母频率）
+
+Letter Frequencies
+
+In studies of the text of the Qur'an, scholars had noticed that some letters appear more frequently than
+others
+In English the letters e and t are used much more frequently than the letters z and q, and this fact can
+be used to decipher messages
+This process is called frequency analysis
+
+频率分析的起点是一个经验观察：不同字母在自然语言中出现的频率差别很大。课件举的例子是《古兰经》
+文本研究中发现的规律，英语里的对应现象是 e 和 t 远多于 z 和 q。==
+==
+
+（统计攻击）
+
+Statistical Attack / Frequency Analysis
+
+11 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+An interesting observation on simple substitution: the relative letter frequencies do not change during
+encryption
+
+英语字母平均频率（Beker and Piper, 1982）：
+字母 频率 字母 频率
+A
+
+.082
+
+N
+
+.067
+
+B
+
+.015
+
+O
+
+.075
+
+C
+
+.028
+
+P
+
+.019
+
+D
+
+.043
+
+Q
+
+.001
+
+E
+
+.127
+
+R
+
+.060
+
+F
+
+.022
+
+S
+
+.063
+
+G
+
+.020
+
+T
+
+.091
+
+H
+
+.061
+
+U
+
+.028
+
+I
+
+.070
+
+V
+
+.010
+
+J
+
+.002
+
+W
+
+.023
+
+K
+
+.008
+
+X
+
+.001
+
+L
+
+.040
+
+Y
+
+.020
+
+M
+
+.024
+
+Z
+
+.001
+
+这一页的落点是那句「相对字母频率在加密过程中不变」。原因极其简单：简单替换对每个字母做的是固定
+的一对一映射，某个字母出现多少次，映射后的那个字母就出现多少次。于是密文的频率分布形状与明文的频
+率分布形状完全相同，只是每个频率对应的字母标签被换掉了。==
+==这条性质就是整个攻击的入口：你不需要知道映射关系，只要把密文的频率分布与原语言的标准频率表对
+齐，就能大致推出映射。==
+==把上面这张频率表按频率排序，是实际操作时要记住的：==
+排名 字母 频率 特征
+1
+E
+.127
+遥遥领先，没有其他字母接近
+2
+T
+.091
+与 E 有明显差距
+3
+A
+.082
+与 T 接近
+==
+
+4
+
+O
+
+.075
+
+—
+
+5
+
+I
+
+.070
+
+—
+
+6
+
+N
+
+.067
+
+—
+
+7
+
+S
+
+.063
+
+与 N 接近
+12 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+排名 字母
+
+课件扩展讲解.md
+
+2026-09-18
+
+频率
+
+特征
+8
+H
+.061
+与 S 接近
+最末 Q, X, Z 各 .001 三者并列最低，与最高频差两个数量级
+==最有用的一处是第一名：E 的出现频率 12.7% 比第二名 T 的 9.1% 高出近四成，这个差距足够大，所以密文
+里频率最高的那个字母，最可能就是 E 的对应字母。==
+
+（进一步的频率分析技巧）
+
+Further Frequency Analysis
+
+Pairs of letters in words are most likely to be: "ss", "ee", "tt", "ff", "ll", "mm" or "oo".
+A one letter word is either "a" or "I".
+Two letter words are commonly: "of", "to", "in", "it", "is", "be", "as", "at", "so", "we", "he", "by", "or", "on"
+or "do", in that order.
+Three letter words are commonly "the" or "and".
+The letter h frequently goes before e (as in "he", "the", "then", etc.) but rarely goes after e. No other pair
+of letters has such an asymmetric relationship.
+Another technique is to use a crib, which is a word or phrase you can guess will be in the message
+
+频率分析不只有单字母频率一种手段。课件列了六条，可以按「粒度」整理：==
+层次
+技巧
+怎么用
+找出密文中最高频字母，对应 E；次高频
+单字母
+频率表
+对应 T 或 A
+密文里出现连续两个相同字母时，直接排
+字母对
+双写字母只可能是 ss, ee, tt, ff, ll, mm, oo
+除掉这七种以外的可能
+密文中所有长度为 1 的词，必然是这两个
+单字母词 只可能是 a 或 I
+之一
+to, in, it, is, be, as, at, so, we, he, by, or, on,
+密文里最常出现的双字母词大概率是 of
+双字母词 of,
+do（按出现频率从高到低）
+或 to
+三字母词 the 或 and
+密文里最常出现的三字母词大概率是 the
+字母对的 h 常在 e 前，极少在 e 后
+通过「谁在谁前面」判断两个字母的身份
+方向性
+直接假定某段密文对应某个词，据此推出
+已知明文 crib（猜测会出现的词或短语）
+多个映射
+==其中最值得展开的是 h 与 e 的方向性这一条。课件说「没有其他字母对有如此不对称的关系」
+，指的是：在
+英语中，h 出现在 e 之前的次数远多于出现在 e 之后，这个差距比其他任何字母对都明显。所以如果密文里发
+现某个字母 A 常常紧跟在字母 B 之前，而几乎从不跟在 B 之后，那么 B 很可能是 e，A 很可能是 h。==
+==crib（已知明文片段）是另一条性质不同的技巧：前面几条都依赖统计，crib 依赖的是对内容的猜测。军事
+和外交通信有固定格式（如天气报告、固定问候语、签署格式），这些位置的内容几乎可以预先确定，一旦猜对
+就能一次性确定多个字母映射。第 4.15 节会看到恩尼格玛的破解正是以 crib 为核心。==
+==
+
+13 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+4.11 A Full Worked Example of Frequency Analysis
+
+例）
+
+（频率分析的完整算
+
+题目
+
+NKRRU NKXK OY G ZKYZ
+SKYYGMK ZU KTIOVNKX LUX AYK
+GY GT KDGSVRK OT GT GXZOIRK
+LUX OYWAGXKJ SGMGFOTK
+
+解密结果：
+hello here is a test
+message to encipher for use
+as an example in an article
+for isquared magazine
+
+密钥：移位量 n = 6，密文字母表如下。
+明文字母 a b c d e f g h i j k l m
+密文字母 G H I J K L M N O P Q R S
+明文字母 n o p q r s t u v w x y z
+密文字母 T U V W X Y Z A B C D E F
+已知密钥为 6，就能解开敌方后续的消息。
+但要小心使用这些情报——如果你表现得过于知情，对方可能起疑并更换密钥或算法。
+
+课件演示的推理过程
+
+课件逐页展示了从密文推出明文的过程：先假设 NKRRU 是 hello（利用双写字母 RR 与 ll 的对应关系），由此
+确定 N→h、K→e、R→l、U→o；再把 K 和 G 分别对应到 e 与 a，逐步拼出更多单词；最后发现所有映射都落在等
+距的字母位置上，从而识别出这实际上是一个移位 6 的凯撒密码。
+==这个算例演示了频率分析的实际操作顺序，可以抽象成一套可迁移的步骤：==
+步 做什么
+本算例中的体现
+骤
+用单字母频率与词长 发现 G 是唯一出现的单字母词，所以它只可能是 a 或 I
+1
+结构建立初步假设
+NKRRU，其中 RR 是唯一双写；双写只可能对应
+2
+用双写字母缩小范围 密文最长的词是
+ss/ee/tt/ff/ll/mm/oo，配合常见的五字母词，最合理的是 hello
+3
+由假设反推映射
+NKRRU = hello 给出四组映射：N→h, K→e, R→l, U→o
+14 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+步 做什么
+本算例中的体现
+骤
+用已得映射解出更多 NKXK 中 N、K 已知，得 he?e，填入 r 得 here，于是 X→r
+4
+词
+5
+交叉验证并识别算法 检查所有映射的字母位置间隔，发现都是后移 6 位，因此这其实是凯撒密码
+6
+解开全文
+用位移 6 直接解出整段明文
+==第 5 步是本算例最有意思的地方：这个密文本来可以用简单替换的一般方法去解，但一旦发现它其实是移位
+密码，就不需要继续统计了。也就是说，攻击者会优先尝试最简单的假设，因为验证成本低。所以在设计密码
+时，「让密文看不出它属于哪一类算法」本身也有价值——这是第 4.12 节要处理的问题。==
+==课件第 32 页还配了一段实操提醒：知道密钥之后要谨慎使用情报，
+「如果你表现得过于知情，对方可能起疑
+并更换密钥或算法」。这句话不是技术内容，但它点出了一件在真实场景中很重要的事——密钥泄露往往可以通
+过行为暴露。攻击者如果高调使用它，就等于通知对方该换密钥了。==
+
+例题
+
+命题意图：检验能否在没有密钥的情况下，依靠语言规律把明文还原出来（推断依据：课件用了连续四
+页（第 28–31 页）演示同一个例子的推理过程，逐步拼出明文，这种篇幅分配说明它是本讲的核心技能
+演示；第 4.10 节列出的六条技巧都在此例中被用到）。
+通用思路：先找最省力的突破口。优先级依次是——① 长度为 1 的词（只有 a 或 I）；② 双写字母（只可
+能是那 7 种组合之一）；③ 长度为 3 的词（the 或 and）；④ 长度为 2 的词（只有 15 种可能，按频率排
+序）；⑤ 高频字母（E、T、A 的顺序）。每确定一组映射就立刻回头去解其他包含该字母的词，用「解出
+来的结果是否像英文」作为校验。
+详细解答：以 NKRRU NKXK OY G ZKYZ 为例。
+1. 单字母词是 G，所以 G 是 a 或 I。
+2. 最长的词 NKRRU 含唯一双写 RR；双写只可能是 ss/ee/tt/ff/ll/mm/oo。尝试最可能的五字母英文
+词，hello 完全吻合（双写在第 3、4 位）。
+3. 由 NKRRU = hello 得：N→h，K→e，R→l，U→o。
+4. 代入第二个词 NKXK：位置 2、4 是 K（即 e）
+，位置 1 是 N（即 h），得到 he?e。符合的是 here，
+得 X→r。
+5. 代入第三个词 OY：判断为 is，得 O→i，Y→s。
+6. 第四词 ZKYZ 得 ?e?s，结合上下文判断为 test，得 Z→t。
+7. 检查映射位置：h→n、e→k、l→r、o→u、r→x、i→o、s→y、t→z，全部都是「后移 6 位」
+，确认这
+是密钥为 6 的移位密码，解开全文即可。
+易错点：一是急着统计全篇频率而不先看词长结构。这个例子里的突破口来自「唯一的单字母词」和
+「唯一的双写」，看一眼就能定位，不需要统计。二是确定了某个映射后不去回头检查已解出的词是否仍
+然通顺。每加一组映射都应该回看一遍，错误的映射通常会在某处产生不成词的组合。
+
+（对抗频率分析）
+
+4.12 Beating Frequency Analysis
+
+早期手段
+
+Methods for countering frequency analysis were developed, including:
+Omitting spaces
+
+（去掉空格）
+
+15 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+（故意拼错）
+
+Deliberate misspellings
+
+（空符，即无意义的字符）
+
+Nulls – characters that have no meaning
+
+Codes – replacing whole words or phrases with letters, words or phrases
+
+短语替换整个词或短语）
+
+（代码，即用字母、词或
+
+Such methods helped, but ultimately cryptanalysts won out and each method could be accounted for
+A better cipher was needed
+Led to different variations on substitution ciphers using principle of polyalphabetic substitution
+(repeating plaintext letter mapped to different ciphertext based in changing state of cipher).
+
+手段 原文
+去掉
+空格
+故意
+拼错
+
+Omitting spaces
+
+Deliberate
+misspellings
+
+作用
+掩盖词边界，让「单字母词」
+「三字母词」这类结构线索消
+失
+打乱标准拼写，让 crib 之类的
+猜测失效
+插入无意义字符，稀释频率分
+布
+
+为什么最终失效
+词边界可以靠字母组合的统计规律重新推
+测出来
+规律性错误本身又成了新的统计特征
+
+空符会表现为高频但不符合语言规律的字
+符，反而成为识别特征
+需要预先约定词典，词典规模受限于可交
+用符号替换整个词或短语，绕
+代码 Codes
+换的符号集；且代码本一旦泄露影响面很
+过字母层面的一切统计
+大
+==这四种手段有一个共同的特点：它们都在已有的字母层面上做手脚，而没有改变「同一个明文字母总是映射
+到同一个密文字母」这个根本性质。空符和拼错能稀释统计，但稀释不了规律；代码虽然绕开了字母层面，但
+代价是密钥变成了一整本词典。所以课件说「最终密码分析者还是赢了」。==
+==真正的出路是改变这条根本性质，即多表替换（polyalphabetic substitution）：同一个明文字母在不同位
+置可以被映射成不同的密文字母，映射关系取决于密码体制的内部状态。这样密文的频率分布就不再等于明文
+的频率分布，单字母频率分析从原理上失效。第 4.13 节的维吉尼亚密码是这一思路最经典的实现。==
+空符
+
+Nulls
+
+概念辨析
+
+概念
+单表替换
+vs 多表替
+换
+去掉空格
+vs 代码
+稀释频率
+vs 打平频
+率
+
+核心区别
+
+常见混淆点
+单表替换对每个明文字母的映射固定不变； 把「关键词字母表」当成多表替换。关键词字
+母表生成的仍是一张固定查找表，属于单表替
+多表替换的映射随位置或状态变化
+换
+去掉空格只改变呈现形式，字母映射不变； 以为去掉空格能改变频率分布。它只影响识别
+代码改变的是替换的单位（从字母变成词） 词边界，不影响字母频率
+空符是把频率摊薄（峰值降低但形状仍保
+留）；多表替换才是把分布真正打平
+
+认为「插入足够多的空符就能防住频率分析」
+
+（维吉尼亚密码）
+
+4.13 The Vigenère Cipher
+
+16 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+Emerged in sixteenth century
+The same plain letter can be enciphered and the same cipher letter deciphered in several different ways,
+significantly disrupting frequency analysis
+Uses more than one cipher alphabet and different letters are enciphered with these in turn (basically
+interwoven Caesar cipher).
+Cipher alphabets must be chosen by some systematic process
+
+（课件注明部分幻灯片取自 Peter Rowlett 的《Substitution Ciphers: Ancient – Renaissance》）
+==维吉尼亚密码在 16 世纪出现，它的核心机制是用多张凯撒字母表轮流替换。课件把它概括为「交织起来的
+凯撒密码（interwoven Caesar cipher）」——这个说法很准确，因为每一张字母表本身就是一个凯撒位移，维吉
+尼亚只是按顺序轮流使用它们。==
+==最后一句「字母表必须按某种系统化的过程选择」是设计上的硬约束，与第 4.7 节的结论一致：接收方必须
+能用一小段密钥重建全部字母表。==
+
+（加解密过程）
+
+Example
+
+First, choose a word for your key
+Key: Choose "pauli"
+The Caesar cipher alphabets beginning with the letters of the keyword are then produced:
+
+明文字母表
+P 字母表
+A 字母表
+U 字母表
+L 字母表
+I 字母表
+明文字母表
+P 字母表
+A 字母表
+U 字母表
+L 字母表
+I 字母表
+
+a
+
+b
+
+c
+
+d
+
+e
+
+f
+
+g
+
+h
+
+i
+
+j
+
+k
+
+l
+
+m
+
+n
+
+o
+
+P
+
+Q
+
+R
+
+S
+
+T
+
+U
+
+V
+
+W
+
+X
+
+Y
+
+Z
+
+A
+
+B
+
+C
+
+D
+
+A
+
+B
+
+C
+
+D
+
+E
+
+F
+
+G
+
+H
+
+I
+
+J
+
+K
+
+L
+
+M
+
+N
+
+O
+
+U
+
+V
+
+W
+
+X
+
+Y
+
+Z
+
+A
+
+B
+
+C
+
+D
+
+E
+
+F
+
+G
+
+H
+
+I
+
+L
+
+M
+
+N
+
+O
+
+P
+
+Q
+
+R
+
+S
+
+T
+
+U
+
+V
+
+W
+
+X
+
+Y
+
+Z
+
+I
+
+J
+
+K
+
+L
+
+M
+
+N
+
+O
+
+P
+
+Q
+
+R
+
+S
+
+T
+
+U
+
+V
+
+W
+
+p
+
+q
+
+r
+
+s
+
+t
+
+u
+
+v
+
+w
+
+x
+
+y
+
+z
+
+E
+
+F
+
+G
+
+H
+
+I
+
+J
+
+K
+
+L
+
+M
+
+N
+
+O
+
+P
+
+Q
+
+R
+
+S
+
+T
+
+U
+
+V
+
+W
+
+X
+
+Y
+
+Z
+
+J
+
+K
+
+L
+
+M
+
+N
+
+O
+
+P
+
+Q
+
+R
+
+S
+
+T
+
+A
+
+B
+
+C
+
+D
+
+E
+
+F
+
+G
+
+H
+
+I
+
+J
+
+K
+
+X
+
+Y
+
+Z
+
+A
+
+B
+
+C
+
+D
+
+E
+
+F
+
+G
+
+H
+
+Take as plaintext message: hello
+Cipher algorithm: encode each letter using each cipher alphabet in turn, cycling through the cipher
+alphabets
+If your plaintext is longer than the key word then keep repeating the keyword
+hellobob >> paulipau
+
+加密逐步过程：
+17 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+"h" is enciphered using the "P" alphabet, giving "W"
+"e" is enciphered using the "A" alphabet, giving "E"
+"l" is enciphered using the "U" alphabet, giving "F"
+"l" is enciphered using the "L" alphabet, giving "W"
+"o" is enciphered using the "I" alphabet, giving "W"
+ciphertext message: WEFWW
+Notice that, crucially, we have
+(a) enciphered the two letters "l" to give different cipher letters "F" and "W";
+and, (b) enciphered different plaintext letters "h", "l" and "o" to give the same ciphertext letter
+"W".
+Through use of multiple alphabets, the chart of letter frequencies is distorted, providing strong
+resistance to frequency analysis
+
+加解密的机制可以整理成一张表。密钥是 pauli，它决定了用哪五张字母表、以及使用的顺序：==
+位置
+1 2 3
+4 5 6 7 8
+9 …
+密钥字母
+p a
+u
+l
+i
+p a
+u
+l
+循环
+使用的字母表 P A U L I P A U L 循环
+==以 hello 为例逐步加密：==
+步 明文字母 用哪张字母表 查表结果
+==
+
+1
+
+h
+
+P
+
+W
+
+2
+
+e
+
+A
+
+E
+
+3
+
+l
+
+U
+
+F
+
+4
+
+l
+
+L
+
+W
+
+5
+
+o
+
+I
+
+W
+
+密文为 WEFWW。
+==课件紧接着点出了两个关键现象，它们是维吉尼亚密码抗住频率分析的直接原因：==
+现象
+具体表现
+作用
+同一明文字母加密成不同密文 两个 l 分别变成 F 明文的频率峰值被分散到多个密文字母上
+字母
+和W
+不同明文字母加密成同一密文 h、l、o 都变成了 W 密文里某些字母的频率被人为抬高，频率表形状
+字母
+被破坏
+18 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+这两条合起来的效果，就是维吉尼亚密码抗性的来源。频率分析的前提是「密文频率分布 = 明文频率分布，
+只是标签换了」，而这两个现象把这条前提彻底破坏了：同一种明文不再对应同一种密文，密文的频率表现在与
+任何自然语言都对不上。==
+==当明文比密钥长时，密钥循环使用：课件给的例子是明文 hellobob 对应的密钥序列为 paulipau（pauli
+重复到够长为止）。这个循环正是维吉尼亚密码最终被攻破的原因——它把一条长消息切成了密钥长度份，每一
+份内部仍然是单一凯撒位移。第 4.14 节就建立在这一点上。==
+==
+
+参数与取值
+参数
+密钥词
+密钥长
+度
+明文长
+度
+
+取值要求
+任选一个单词，逐字母决定用哪张字母
+表
+
+依据
+课件用 pauli 演示
+
+决定循环周期，直接影响抗攻击能力
+
+周期越长，每个凯撒位移分到的样本越少，越难分
+析
+
+任意长，超出密钥长度时循环使用密钥
+
+课件用 hellobob >> paulipau 演示
+
+4.14 Breaking the Vigenère Cipher: The Kasiski Examination
+
+亚密码：卡西斯基检验）
+
+（破解维吉尼
+
+Vigenère was for 300 years considered undecipherable (1553-1863)
+Primary weakness is that if the length of the codeword is known we can break each of the individual
+Caesar ciphers independently
+1863 Friedrich Kasiski published his Kasiski Examination method
+Estimates keyword length without plaintext knowledge or the keyword needing to be a
+recognisable word
+Kasiski notices that repeated words are by chance encrypted using same key letters
+For keyword ABCD:
+Repetition distance is 16 - key size is 16,8,4,2,1
+If you find multiple repetitions then easier
+VHVS is 18 (18,9,6,3,2,1) and QUCE is 30 (30,15,10,6,5,3,2,1)
+Key size 6,3,2,1 (most probably 6)
+
+密钥与明文示例：
+Key:
+ABCDABCDABCDABCDABCDABCDABCD
+Plaintext: CRYPTOISSHORTFORCRYPTOGRAPHY
+Ciphertext: CSASTPKVSIQUTGQUCSASTPIUAQJB
+
+用于演示重复片段距离的密文：
+VHVSSPQUCEMRVBVBBBVHVSURQGIBDUGRNICJQUCERVUAXSSR
+
+19 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+维吉尼亚密码从 1553 年被提出到 1863 年被攻破，中间隔了 310 年，课件把这个阶段称为「被认为无法解
+密」。它的核心弱点在第二行：一旦密钥长度被确定，破译工作就退化成若干个互相独立的凯撒密码。原因就是
+上一节说的密钥循环——知道周期是 L 之后，把密文每隔 L 个字母取一个，取出的每一组都是用同一张字母表
+加密的，于是每组都可以单独用频率分析解决，每组只有 26 种可能。==
+==1863 年 Friedrich Kasiski 发表了卡西斯基检验法（Kasiski Examination）
+，解决的就是「怎么在没有明文的情
+况下估算密钥长度」这个问题。==
+==
+
+卡西斯基检验的原理
+
+原理本身很直观：如果同一个词或短语在明文中出现了两次，而这两次出现的位置间隔恰好是密钥长度的整
+数倍，那么它们会被同一组密钥字母加密，因而产生完全相同的密文片段。反过来说，只要在密文中发现重复
+片段，这个片段的间隔距离就一定是密钥长度的倍数。==
+==
+
+密文中出现重复
+片段
+量出两次出现的
+距离 d
+的所有因数都
+是密钥长度的候
+选
+d
+
+取多个重复片段
+的因数集合
+求交集
+交集中最大的数
+即最可能的密钥
+长度
+20 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+单靠一个重复片段的因数还不足以确定长度，因为 d 的因数里有很多是噪声。课件的处理办法是取多个重复
+片段的因数并求交集，交集中的数就是候选长度。==
+==
+
+课件给出的两组数据
+
+场景
+重复片段 距离 d d 的因数（候选密钥长度）
+关键词为 ABCD —
+16
+16, 8, 4, 2, 1
+实际密文
+VHVS
+18
+18, 9, 6, 3, 2, 1
+实际密文
+QUCE
+30
+30, 15, 10, 6, 5, 3, 2, 1
+两项取交集
+—
+—
+6, 3, 2, 1 → 最可能是 6
+==最后一行取交集的算法很直接：18 的因数是 {18,9,6,3,2,1}，30 的因数是 {30,15,10,6,5,3,2,1}，共同元素是
+{6,3,2,1}。在这四个候选中，密钥长度取最长的那个最合理——因为如果真实长度是 2，那么 18 和 30 都是 2 的
+倍数这件事很容易偶然发生；而如果真实长度是 6，两个距离同时是 6 的倍数、却不取 12 或 18 作为长度，这
+个巧合的概率就低得多。课件因此给出结论「最可能是 6」。==
+==密钥与明文的对照示例可以直接验证：密钥 ABCD 循环，明文 CRYPTOISSHORTFORCRYPTOGRAPHY，密文
+CSASTPKVSIQUTGQUCSASTPIUAQJB。注意明文里 CRYPTO 出现了两次，而密文里出现了 CSAST 两次——两处间
+隔正好是 16，也就是密钥长度 4 的整数倍。这就是重复片段的来源。==
+
+应用场景
+
+卡西斯基检验的工程意义不在于「怎么破维吉尼亚密码」（这个算法今天已经不用了），而在于它揭示的一条
+规律：当密钥被重复使用时，重复的模式会在密文中暴露出来。这条规律在今天仍然成立，而且导致了几个重
+要的实际结论：==
+历史机制
+对应的现代问题
+后果
+一次性密码本被重复使用 两份密文异或即可消去密钥，直接得
+维吉尼亚密钥循环使用
+（见 4.16）
+到两份明文的异或
+分组密码用同一密钥加密相同明文
+相同明文块产生相同密文 密文中的重复模式泄露明文的结构
+（第 05 讲 ECB 模式）
+块
+两条消息共用同一段密钥 密文异或后密钥流相互抵消
+流密码用相同的密钥与初始化向量
+流
+无线网络中初始化向量被重复
+WEP 等协议的密钥流复用
+大量报文可直接解出
+==这四类问题的共同根源都是「同一段密钥材料用在了两处」
+。第 05 讲讲 ECB 模式时给出的「Alice 讨厌 ECB
+模式」那张图，与这里卡西斯基检验发现的重复模式是同一件事在不同年代的表现。==
+==
+
+例题
+
+命题意图：检验能否用重复片段估算密钥长度，并解释因数取交集的逻辑（推断依据：课件对卡西斯基
+检验用了整整一页，给出两组具体数字与因数分解，并明确写出「most probably 6」的结论，属于刻意
+训练的计算步骤）。
+21 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+通用思路：① 在密文中寻找长度 ≥ 3 的重复片段；② 量出每对重复片段之间的字符距离；③ 对每个距
+离做因数分解；④ 把所有因数集合取交集；⑤ 交集中最大的数就是最可能的密钥长度；⑥ 按该长度把
+密文分组，每组分别做频率分析。
+详细解答：以课件数据为例。密文中 VHVS 出现在第 1–4 位与第 19–22 位，距离为 18；QUCE 出现在第
+7–10 位与第 37–40 位，距离为 30。
+1. 18 的因数：1, 2, 3, 6, 9, 18
+2. 30 的因数：1, 2, 3, 5, 6, 10, 15, 30
+3. 交集：{1, 2, 3, 6}
+4. 取最大值 6，判断密钥长度为 6
+5. 后续步骤：把密文按每 6 个字符一组切开，将所有组的第 1 个字符归为一类，第 2 个字符归为一
+类，……共得到 6 组。每组都是用同一张凯撒字母表加密的，组内做频率分析即可各自解出一个位
+移量，拼起来就是 6 个字母的密钥。
+易错点：一是只用一个重复片段就下结论。单个距离的因数里噪声很多（如本例中如果只用 18，就会在
+2、3、6、9、18 之间无法取舍）
+。二是取交集时选择了最小的候选值。真实密钥长度会造成「所有重复
+距离都是它的倍数」这一现象，但短候选值（如 1 或 2）几乎必然会落入交集，因此应优先取最大的合
+理值。三是忽略了重复片段长度的影响。两三个字符的片段在长密文中很可能偶然重复，片段越长，偶
+然重复的概率越低，结论越可靠。
+4.15 The Enigma Machine
+
+（恩尼格玛密码机）
+
+Used by Germany in World War II
+Last famous substitution cipher
+Polyalphabetic substitution
+To recover message receiver must have machine configured in same initial state as the sender
+Sender and receiver used monthly code books to configure machine for specific day
+Plugboard (up to 10 pair swops)
+Letter swop, if codebook said A/L connect these by wire causing A input to be seen as L, and L as
+A
+Rotors
+Choose 3 of 5 rotors in specified order
+Set initial letter of each rotor
+This mean the machine has many states
+Approximately 2^67 or 1.6 × 10^20
+Cryptanalysis
+One feature (turned weakness) was a plaintext cannot encrypt to itself. So this gives clue as to
+what the message is not.
+Used cribs (known plaintext to eliminate states)
+Weather report, "nothing to report", message sign off
+State then calculated through search
+Bombe machines (each emulating 36 Enigmas)
+
+恩尼格玛（Enigma）是德国在二战中使用的密码机，课件称它是「最后一个著名的替换密码」，仍然属于多
+表替换一类。它的机制可以分成三层配置：==
+==
+
+22 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+层级
+接线板
+
+课件扩展讲解.md
+
+配置项
+
+2026-09-18
+
+取值范围
+按密码本指定，如 A 与 L 用线连通，
+则输入 A 被看成 L、输入 L 被看成 A
+
+作用
+在进入转子之前先做一
+最多
+10 对字母互换
+Plugboard
+次替换
+5 个转子中选 3
+每经过一个字母，转子
+转子 Rotors 从个，并指定排列顺序
+排列方式 5×4×3 = 60 种
+转动，改变替换关系
+决定整个替换序列的起
+转子初始位置 每个转子设定一个初
+26³ = 17,576 种
+始字母
+点
+==三层配置合起来，课件给出的状态总数约为 2^67，也就是 1.6×10²⁰。这就是它的密钥空间，规模远大于任
+何手工方案，而且每天更换——收发双方靠每月的密码本确定当天用哪组配置。==
+
+（恩尼格玛的破解）
+
+Cryptanalysis
+
+破解的突破口有三个，其中第一个是机器自身的结构缺陷：==
+突破口
+内容
+为什么有用
+明文不能加密成 任何一个字母经过恩尼格玛加密后，结果绝不 给出了「明文不是什么」的线索，可
+自身
+等于它自己
+以直接排除大量候选状态
+使用 crib（已知 猜测消息中会出现的内容，如天气报告、
+把猜测的明文与密文对齐，利用上一
+明文片段）
+「nothing to report」、消息的签署格式
+条性质验证该猜测是否可能
+用 Bombe 机器并行搜索，每台 Bombe 相当于 把剩下的候选状态逐个排除
+状态搜索
+同时模拟 36 台恩尼格玛
+==第一条性质值得展开。它来自恩尼格玛内部连接方式的一个结果：整机变换是一个「没有固定点」的置换
+——没有任何字母会被映射到它自己。这个设计初衷是防止操作员偷懒（比如连续按同一个键）
+，但它的后果
+是：如果攻击者猜某段密文对应明文中某个位置的字母是 X，而这个位置的密文恰好也是 X，那么这个猜测一
+定错了，可以立刻排除。==
+==第二条 crib 的用法是把这份「排除能力」变成可计算的搜索。课件的例子是天气报告和固定格式的签署语
+——军事通信的高度格式化为破解提供了大量可猜的明文，这正是第 4.10 节提到的 crib 技巧的实战应用。==
+==第三条是计算方式的进步：Bombe 机器每台模拟 36 台恩尼格玛并行工作，把候选状态的搜索速度提升了两
+个数量级。这一点提示我们：当密钥空间无法压缩时，提高搜索速度就成了唯一出路。第 05 讲讲暴力破解 DES
+时讨论的也是同一件事——只是那时换成了专用硬件。==
+==
+
+应用场景
+
+恩尼格玛这个案例的工程价值在于它展示了两条规律。==
+==第一条：密钥空间再大，也挡不住结构缺陷。 2^67 是一个相当大的数字，恩尼格玛输掉的不是密钥空间，
+而是「明文不能加密成自身」这条设计缺陷。这与第 4.9 节的结论完全一致——简单替换的 26! 也没能挡住频
+率分析。评估一个密码体制时，先看它的密钥空间，但绝不能只看这一项。==
+==第二条：人为流程是系统安全的组成部分。 恩尼格玛的配置每天更换、密码本按月份分发，本身是很好的做
+法。但固定的报文格式（天气报告、签署语）为攻击者提供了大量可猜的明文，等于把「已知明文」直接送上
+门。这与第 03 讲阅读材料里「真正的问题不是安全而是流程」是同一类问题。==
+==
+
+23 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+参数与取值
+参数
+转子数量
+转子初始位置
+接线板
+状态总数
+配置更换周期
+
+取值
+5 个中选 3 个，顺序固定
+每个转子 26 个字母之一
+最多 10 对互换
+约 2^67 ≈ 1.6×10²⁰
+每日一组，按月份密码本确定
+
+4.16 One-Time Pad Encryption
+
+（加密）
+
+说明
+排列方式 60 种
+组合数 26³ = 17,576
+进一步扩大状态空间
+课件给出的估算值
+收发双方必须完全一致
+
+（一次性密码本）
+
+Encryption
+
+We use ASCII to represent the text (shown as hexadecimal numbers)
+
+⊕) binary operation (1⊕1=0; 1⊕0=1; 0⊕0=0)
+Encryption: Plaintext ⊕ Key = Ciphertext
+位置
+1
+2
+3
+4
+5
+6
+Plaintext（字符）
+h
+e
+l
+l
+o
+a
+Plaintext（ASCII 十六进制） 68 65
+6C 6C
+6F
+61
+Key（十六进制）
+FF
+0A B2
+5D C7 C3
+Ciphertext（十六进制）
+97 6F
+DE 31
+A8 A2
+eXclusive OR (
+
+7
+
+8
+
+9
+
+10
+
+l
+
+i
+
+c
+
+e
+
+6C
+
+69
+
+63
+
+65
+
+EE
+
+22
+
+3F
+
+68
+
+82
+
+4B
+
+5C
+
+0D
+
+（解密）
+
+Decryption
+
+Decryption: Ciphertext
+
+⊕ Key = Plaintext
+
+位置
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+Ciphertext
+
+97
+
+6F
+
+DE
+
+31
+
+A8
+
+A2
+
+82
+
+4B
+
+5C
+
+0D
+
+FF
+
+0A
+
+B2
+
+5D
+
+C7
+
+C3
+
+EE
+
+22
+
+3F
+
+68
+
+68
+
+65
+
+6C
+
+6C
+
+6F
+
+61
+
+6C
+
+69
+
+63
+
+65
+
+h
+
+e
+
+l
+
+l
+
+o
+
+a
+
+l
+
+i
+
+c
+
+e
+
+（十六进制）
+Key（十六进制）
+Plaintext（ASCII 十六进制）
+Plaintext（字符）
+
+Pad must be random, used only once
+Pad has the same size as message
+
+（同一密文配不同密钥的结果）
+
+One-Time Pad Use
+
+24 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+位置
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+Ciphertext
+
+97
+
+6F
+
+DE
+
+31
+
+A8
+
+A2
+
+82
+
+4B
+
+5C
+
+0D
+
+F5
+
+16
+
+BB
+
+53
+
+D1
+
+C7
+
+E8
+
+24
+
+34
+
+63
+
+62
+
+79
+
+65
+
+62
+
+79
+
+65
+
+6A
+
+6F
+
+68
+
+6E
+
+b
+
+y
+
+e
+
+b
+
+y
+
+e
+
+j
+
+o
+
+h
+
+n
+
+（十六进制）
+Key（十六进制）
+Plaintext（ASCII 十六进制）
+Plaintext（字符）
+
+Good: The ciphertext can decrypt to any possible plaintext
+Bad: Managing the key (the pad) is not practical
+
+机制说明
+
+一次性密码本（One-Time Pad, OTP）的做法可以压成一句公式：密文 = 明文 ⊕ 密钥。异或（eXclusive
+OR, XOR，符号 ⊕）的规则只有三条：1⊕1=0、1⊕0=1、0⊕0=0，即「相同得 0、不同得 1」
+。==
+==它之所以能解密，是因为异或有一个自反性质：(M ⊕ K) ⊕ K = M。同一个值异或两次会相互抵消。所以
+解密用的运算和加密完全相同，都只是再异或一次密钥。==
+==课件的演示用十字符的消息 helloalice。逐字节验证前三个字节：==
+位置 明文 密钥 计算
+密文
+1
+68
+FF
+68 ⊕ FF
+97
+2
+65
+0A
+65 ⊕ 0A 6F
+3
+6C
+B2
+6C ⊕ B2 DE
+==解密方向是同一批数再异或一次密钥：97 ⊕ FF = 68（即字符 h）
+，6F ⊕ 0A = 65（e），DE ⊕ B2 =
+6C（l）
+，依次还原出明文。==
+==
+
+三条使用条件
+
+课件对密钥本（pad）提出了三条要求，少一条都不成立：
+条件
+原文
+不满足会发生什么
+密钥有规律，攻击者可以从密钥流本身寻找规律并推断后续内
+必须随机 Pad must be random
+容
+只能使用 used only once
+两份密文异或会消去密钥，得到两份明文的异或结果，明文随
+一次
+之暴露
+长度等于 Pad has the same size as 长度不足时需要循环使用密钥，相当于退化成周期重复的方
+消息
+message
+案，回到第 4.14 节的问题
+==「只能用一次」这条尤其需要注意。假设用同一份密钥本 K 加密了两条消息 M₁ 和 M₂，得到 C₁ = M₁ ⊕ K
+和 C₂ = M₂ ⊕ K。攻击者把两份密文异或：C₁ ⊕ C₂ = M₁ ⊕ M₂。密钥在这里被完全消掉了，攻击者手上剩下
+的是两条明文的异或结果——两份明文的统计规律会保留下来，配合语言规律即可分离出两条明文。这是维吉
+尼亚密码弱点的极端形式，也是 4.14 节那张对照表里的第一行。==
+25 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+为什么它「好」又「坏」
+Good: The ciphertext can decrypt to any possible plaintext
+Bad: Managing the key (the pad) is not practical
+
+「好」这一条是课件第 50 页用它展示的核心性质：同一段密文换了密钥就解出完全不同的明文。课件把同
+一个密文 97 6F DE 31 A8 A2 82 4B 5C 0D 配上另一把密钥 F5 16 BB 53 D1 C7 E8 24 34 63，解出的
+明文是 byebyejohn——与前面的 helloalice 长度相同、内容毫无关系。==
+==这个演示想说明的是：密文本身不携带任何关于明文的信息。给定一段密文，任何等长的明文都是可能的，
+只要存在与之对应的密钥。这就是无条件安全（第 02 讲 2.2 节）的含义——攻击者即使拥有无限计算能力，也
+无法从密文中区分出「明文是什么」，因为每种明文都能配出一把密钥来解释这段密文。==
+==「坏」这一条也同样关键：密钥管理不现实。要满足上面的三条条件，密钥必须与消息等长、完全随机、每
+条消息换一份、绝不重复。这意味着——==
+要求
+工程后果
+密钥与消息等长 要为将来所有通信预留同样体积的随机密钥材料，密钥体积等于通信总量
+02 讲 2.15 节把「真随机」与「伪随机」分列为
+密钥必须真随机 需要物理随机源，不能用软件生成（第
+两类）
+每份密钥只用一 密钥消耗速度等于通信量，补充和分发成本极高
+次
+密钥必须安全送 回到第 4.4 节那个虚线箭头的问题——密钥怎么给到对方，且不能与密文走同一条信道
+达
+==所以在实践中，一次性密码本只用在极少数场合（外交信使、极敏感的一次性通信）
+，或者在有特殊条件的
+地方。==
+==
+
+公式与变量
+符号 含义
+取值
+M
+明文 Plaintext
+任意比特串
+K
+密钥 Key（即密钥本 pad） 与 M 等长、完全随机、一次性使用
+C
+密文 Ciphertext
+C = M ⊕ K
+⊕
+异或 eXclusive OR
+1⊕1=0、1⊕0=1、0⊕0=0
+解密 —
+M = C ⊕ K（与加密是同一运算）
+==课件用十六进制表示 ASCII 码，因为一个 ASCII 字符正好是 8 位、用两个十六进制位表示，逐字节异或时对
+齐最清楚。实际计算时可以先把十六进制转成二进制再逐位做异或，也可以直接按十六进制的每一位独立异或
+（十六进制每一位是 4 位二进制，互不干扰）。==
+
+（流密码）
+
+4.17 Stream Ciphers
+
+26 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+Deterministic Algorithm a.k.a. Keystream Generator
+Ciphering Sequence a.k.a. Keystream
+Secret key length: 128 bits, 256 bits, etc.
+Maximum plaintext length: usually can be arbitrarily long.
+Security: Given a "long" segment of keystream (e.g. 240 bits), the secret key cannot be derived AND the
+subsequent segment of the keystream cannot be deduced.
+
+Secret Key
+128/256
+
+（
+
+位等）
+
+Keystream
+Generator
+
+密钥流生成器
+（确定性算法）
+
+Keystream
+
+密钥流
+
+⊕
+
+Ciphertext
+
+密文
+
+Plaintext
+
+明文
+
+流密码的基本结构是把一次性密码本「机械化」。一次性密码本要求密钥与消息等长、真随机，做不到；流
+密码的替代方案是：用一把短密钥，通过一个确定性算法生成一条与消息等长的密钥流。==
+概念
+别名
+说明
+密钥流生 Deterministic Algorithm（确 输入短密钥，输出长密钥流。确定性意味着同一个密钥永远生
+成器
+定性算法）
+成同一条密钥流，接收方才能复现
+Sequence（加密序
+密钥流 Ciphering
+生成器输出的比特序列，与明文逐位异或得到密文
+列）
+==课件给出的三项参数：==
+参数
+取值
+说明
+密钥本身很短，与消息长度
+密钥长度 128 位、256 位等
+无关
+最大明文 通常可以任意长
+密钥流按需生成，不受密钥
+长度
+长度限制
+安全性要 给出「长」段密钥流（如 240 位）后，既不能推出密钥，也 这是流密码的核心安全目标
+求
+不能推出后续密钥流
+==第三项是整个流密码设计的落脚点，值得逐字拆开。它包含两个不能推出的东西：==
+不能推出 含义
+如果推得出会怎样
+的
+密钥本身 已知一段密钥流，无法反推出生成
+密钥泄露即所有通信失效
+它的密钥
+后续密钥 已知一段密钥流，无法算出它后面 相当于一次性密码本被重复使用，攻击者可以伪造或解
+流
+的比特
+密后续内容
+==
+
+27 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+第二条比第一条更关键，也更容易被忽略。一个流密码即使「密钥推不出来」，只要「后续密钥流可以预
+测」，它在实际使用中就是失败的——因为攻击者不需要密钥，只需要知道接下来会生成什么比特，就能解开后
+续密文。课件用「例如 240 位」这个数字，是在给出一个具体的攻击门槛。==
+==流密码与一次性密码本的区别可以压成一句话：一次性密码本的密钥流是真随机的，流密码的密钥流是算法
+生成的。前者因为真随机而无法被预测，代价是密钥必须和消息等长；后者因为由算法生成而密钥可以很短，
+代价是必须证明「从已泄露的部分推不出后续部分」——而这个证明恰恰很难做，历史上多次出现失败的案例
+（第 4.18 节的 RC4 就是其中之一）。==
+==
+
+应用场景
+
+场景
+为什么适合流密码
+约束条件
+实时语音、 数据是连续的比特流，长度事先未知；流密码 某一位出错不需要恢复同步（与第 05 讲
+视频通话
+天然按位处理，无需分块与填充
+CBC 模式对比，见 5.19 节）
+无线链路加 带宽与功耗受限；流密码通常比分组密码更
+初始化向量绝不能重复，否则密钥流复
+密
+快、实现更轻
+用
+需要随机访 若密钥流生成支持按位置直接生成（如第 05 讲 需要能定位到对应的密钥流位置
+问的场景
+的 CTR 模式），可从任意位置解密
+资源受限设 硬件面积小、速度快
+必须避免使用已知有偏的密钥流（见
+备
+4.18 节 RC4 的注意事项）
+==流密码的一个结构性优势是错误传播小。密文的某一位出错，解密后明文的对应位出错，其余位置不受影响
+——因为它没有把内容从一个位置「扩散」到另一个位置。这一点与第 05 讲的分组密码模式形成鲜明对比，那
+里 CBC 模式的一个块出错会影响两个块。==
+
+参数与取值
+
+参数
+典型取值
+密钥长度
+128 位、256 位
+明文长度
+任意长
+密钥流泄露门槛 例如 240 位不得推出后续
+4.18 RC4
+
+依据
+课件给出的例子
+密钥流按需生成
+课件给出的安全目标示例
+
+（RC4 流密码）
+
+A stream cipher
+Ron's code version 4 (Ronald Rivest)
+Stream ciphers are generally faster than block ciphers
+RC4
+Stage 1: RC4 initialization
+Stage 2: RC4 keystream generation
+
+（初始化）
+
+RC4 Initialization
+
+28 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+byte key[N];
+byte K[256];
+byte S[256];
+
+2026-09-18
+
+// secret key (e.g. N = 16, i.e. 128-bit key)
+// keying material
+// internal states
+
+for i = 0 to 255
+S[i] = i
+K[i] = key[i (mod N)]
+j = 0
+for i = 0 to 255
+j = (j + S[i] + K[i]) mod 256
+swap(S[i], S[j])
+i = j = 0
+
+S[] is the permutation of 0,1,...,255
+
+（密钥流生成）
+
+RC4 Keystream Generation
+
+To output a keystream byte, swap table elements and select a byte
+
+i = (i + 1) mod 256
+j = (j + S[i]) mod 256
+swap(S[i], S[j])
+t = (S[i] + S[j]) mod 256
+KeyStreamByteSelected = S[t]
+
+Use the KeyStreamByteSelected to do XOR with one byte of plaintext, then iterate the keystream
+generation steps above for getting another byte of keystream
+Note: Some research results show that the first 256 bytes must be discarded, otherwise attacker may be
+able to recover the key.
+
+设计要点
+
+由 Ronald Rivest 设计，名字来自「Ron's Code 第 4 版」。课件在此顺带给出了一条通用经验：流密码
+通常比分组密码快——因为它对每一位只做一次异或，而分组密码要对每个数据块跑完多轮复杂变换。==
+==RC4 分两个阶段：先做一次性的初始化，再反复生成密钥流字节。==
+阶段
+做什么
+何时执行
+初始化
+用密钥把内部状态表 S 打乱
+每次新会话开始时执行一次
+密钥流生成 每需要一字节密钥流，就对状态表做一次置换并取出一个字节 每输出一字节执行一次
+==RC4
+
+初始化阶段逐步说明
+==
+
+初始化用了三个 256 字节的数组，逐项解释：==
+29 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+变量
+
+作用
+key[N] 输入的密钥，N 是密钥长度（如 N=16 对应 128 位密钥）
+K[256] 密钥材料：把短密钥循环填满 256 字节
+S[256] 内部状态：一张 0 到 255 的置换表
+==初始化分两段：==
+1. ==填入初始值：S[i] = i 让 S 变成 0,1,2,…,255 的恒等排列；K[i] = key[i mod N] 把密钥循环展开
+到 256 字节。例如 N=16 时，K[0] 到 K[15] 就是密钥本身，K[16] 到 K[31] 再次重复，如此循环 16 次填
+满 256 字节。==
+2. ==打乱状态表：j = (j + S[i] + K[i]) mod 256 计算出一个新的下标，然后 swap(S[i], S[j])
+交换两个位置的元素。循环 256 次，把最初有序的表彻底打乱。==
+==循环结束后把 i 和 j 都置零，初始化完成。此时 S 仍然是一张 0 到 255 的置换表（每个值恰好出现一次）
+，
+只是顺序被打乱了——这正是课件那句「S[] 是 0,1,…,255 的一个置换」的意思。这个性质很重要：它保证了密
+钥流字节的取值始终落在 0–255 范围内，且分布的基础是均匀的。==
+
+密钥流生成阶段逐步说明
+
+每需要一字节密钥流，就执行五步：==
+步 代码
+作用
+1
+i = (i + 1) mod 256
+下标 i 顺序前进（0,1,2,…,255,0,1,…）
+2
+j = (j + S[i]) mod 256
+下标 j 由状态表当前内容决定，跳转不规则
+3
+swap(S[i], S[j])
+交换两个位置，使状态表持续变化
+4
+t = (S[i] + S[j]) mod 256
+由两个状态值计算取值下标
+5
+KeyStreamByteSelected = S[t] 取出一个字节作为密钥流输出
+==生成出来的这一字节与明文的一个字节做异或，得到一字节密文；需要下一字节时再跑一遍上面的五步。这
+五步组合起来的意图是：让输出看起来随机，但接收方只要知道密钥就能复现完全相同的序列。前两步中 i 是
+确定前进的、j 依赖状态表，第三步的交换让状态表不断演化，第四步把两个状态值相加后再取值，进一步模糊
+了状态与输出之间的直接对应。==
+==
+
+一条必须遵守的使用规则
+
+课件特别提示：部分研究结果表明，前 256 字节的密钥流必须丢弃，否则攻击者可能恢复出密钥。
+==这条注意事项的来源是 RC4 初始化阶段的一个弱点：初始化后的状态表虽然被打乱了，但并没有达到理想
+随机的样子，尤其部分状态值仍与密钥存在可统计的关联。表现在输出上，就是密钥流的开头部分存在偏置
+——某些字节取值的概率明显偏离 1/256。攻击者利用这种偏置，可以从大量使用同一密钥的会话中统计出密
+钥的相关信息。==
+==处理办法很直接：把生成的前 256 字节密钥流直接丢弃，从第 257 字节开始使用。这与第 4.17 节那条安全
+目标直接相关——已知一段密钥流不能推出后续密钥流，而 RC4 的开头部分恰好违反了这条要求，所以只能通
+过丢弃来规避。==
+30 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+这里也体现了流密码设计的一个普遍难题：初始化后的状态很难在有限步骤内达到理想的随机性。第 05 讲
+的 AES 用完全不同的方式处理这个问题（通过密钥扩展把短密钥变成多组轮密钥，并在第一轮之前就先做一次
+AddRoundKey）
+，思路值得对比。==
+==
+
+应用场景
+
+曾经被广泛应用（早期 Wi-Fi 加密的 WEP、旧版 TLS 等），原因就是它实现极其简单、速度极快。但它
+后来被逐步淘汰，原因正是上面这条注意事项以及后续被发现的更多偏置问题。==
+==这个案例在方法论上的价值是：「算法通过公开分析」这件事需要长期的、大量的实际检验，而不是一次性
+的评审。RC4 在很长一段时间里被认为是安全的强流密码，问题是在部署多年之后才被系统性地找出来的。这
+也是第 02 讲「为什么用标准」那四条理由中「更安全」一条的具体依据——公开算法让问题暴露得更早，而不
+必等到出事。==
+==RC4
+
+参数与取值
+
+参数
+密钥长度 N
+状态表长度
+丢弃长度
+每字节计算量
+
+取值
+例如 16 字节（128 位）
+256 字节，取值 0–255
+前 256 字节密钥流
+一次置换 + 一次加法 + 一次取值
+
+说明
+可配置
+固定
+课件给出的建议值
+极轻，是其速度优势的来源
+
+4.19 Recap: Symmetric Key Cryptosystems
+
+（小结：对称密钥密码体制）
+
+A symmetric-key cipher or cryptosystem is used for encrypting/decrypting a plaintext/ciphertext
+The same key is used for encrypting and decrypting
+
+这一页是第 4.4 节那张图的重复出现，用来收束本讲：无论技术怎么演进，对称密钥体制的定义始终只有一
+条——加密和解密用同一把密钥。本讲从凯撒密码走到 RC4，路程虽长，但始终没有离开这个前提。==
+==第 05 讲会把视角从「算法本身」切换到「算法怎么分类、怎么使用」
+：本讲处理的凯撒密码、简单替换、维
+吉尼亚、恩尼格玛都属于手工体制，RC4 属于流密码；第 05 讲要讲的分组密码是另一个大类，而工作模式则是
+「同一个分组密码，怎么用才安全」的问题。==
+==
+
+本章小结
+
+核心结论：加密方案的弱点几乎从不在算法本身，而在于它泄露了多少关于明文的结构信息。凯撒密码
+败于密钥空间太小（25 种），简单替换败于频率分布未变，维吉尼亚败于密钥循环导致周期可测，恩尼
+格玛败于「明文不能加密成自身」的结构缺陷与格式化的已知明文。一次性密码本从原理上消除了这些
+弱点，但密钥管理不可行；流密码是它的工程折中，代价是必须证明密钥流的不可预测性。
+关键概念 / 公式：
+对称体制定义：加密与解密使用同一把密钥
+Kerckhoffs 原则：算法公开、只有密钥保密，不依赖隐藏来获得安全
+密钥空间：凯撒 25 种；简单替换 26! ≈ 2^88；恩尼格玛约 2^67 ≈ 1.6×10²⁰
+异或：C = M ⊕ K，解密 M = C ⊕ K
+31 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+课件扩展讲解.md
+
+2026-09-18
+
+卡西斯基检验：多个重复片段距离的公共因数中最大的那个，即最可能的密钥长度
+常见误区：
+认为密钥空间大就等于安全。简单替换的 2^88 没能挡住频率分析。
+把关键词字母表当成多表替换。它生成的仍是一张固定查找表，属于单表替换。
+认为去掉空格或插入空符能防住频率分析。它们改变的是呈现形式或摊薄峰值，不改变频率分布
+的形状。
+认为一次性密码本的问题是密钥太长。更根本的问题是密钥只能用一次，以及密钥的安全分发。
+认为流密码只要密钥推不出来就安全。还必须保证「已知一段密钥流推不出后续密钥流」，这正是
+RC4 需要丢弃前 256 字节的原因。
+把「密文被截获」等同于「明文被泄露」。加密保护的是数据的可读性，不阻止数据被复制走。
+
+考点提示
+
+推断考点 1：凯撒密码的手算加解密，包括方向和取模。
+推断依据：课件用两页（第 10、11 页）完整演示了同一个例子的加密与解密，并用四页（第 28–
+31 页）演示移位 6 的解密过程，重复演示说明这是要求掌握的基本操作。
+推断考点 2：密钥空间的计算，含 26! 的估算与暴力破解耗时的复算。
+推断依据：课件第 21 页给出了完整数字（26!、27 位、约 2^88、一百万台 3GHz 机器、4,263
+年），第 05 讲评估 DES 与 AES 时会再次使用同一套计算方法。
+推断考点 3：频率分析的具体操作，尤其是单字母频率对齐、双写字母范围、单字母词与双字母词。
+推断依据：课件用一页专门的表格给出英语字母频率（并标注了文献出处），又用一页列出两字母
+词、三字母词、双写字母的清单，这类清单式内容通常就是考点。
+推断考点 4：维吉尼亚密码的加解密与卡西斯基检验。
+推断依据：课件用三页演示维吉尼亚的字母表与加密过程，再用两页给出卡西斯基检验的完整数
+字（距离 18 与 30、因数分解、结论 6），计算过程完整到可以直接出题。
+推断考点 5：一次性密码本的加解密与「只能用一次」的后果。
+推断依据：课件用三页分别演示加密、解密和换密钥解密，其中第三页刻意展示了「同一密文解
+出完全不同明文」，这个设计只有在打算考核它时才有必要。
+推断考点 6：流密码的三项参数与安全目标，以及 RC4 为何要丢弃前 256 字节。
+推断依据：课件把「240 位密钥流」这个具体数字写进安全目标，并在 RC4 一节单列一条注意事
+项。
+说明：以上均为基于课件内容密度与演示篇幅的推断，课件未标注任何考点信息。
+
+自测题
+题1
+
+考查能力：计算
+题目：用密钥 n=3 的凯撒密码加密明文「attack at dawn」。
+参考答案：把每个字母后移 3 位，超出 z 时绕回 a。
+1. a→D、t→W、t→W、a→D、c→F、k→N，第一段得 DWWDFN
+2. a→D、t→W，得 DW
+3. d→G、a→D、w→Z、n→Q，得 GDZQ
+4. 完整密文：DWWDFN DW GDZQ
+错因分析：最容易错在方向。题目说的是加密，a 后移 3 位是 D 而不是 X。第二个常见错误是取模规则
+记错——本例中 w（第 22 位）加 3 得 25，正好对应 z，没有溢出；但如果明文中出现 x、y、z，就必须
+绕回 a、b、c，这一点必须掌握。第三个错误是改变了空格或大小写约定。
+32 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+题2
+
+题3
+
+课件扩展讲解.md
+
+2026-09-18
+
+考查能力：解释
+题目：某团队设计了一套加密方案：他们自行研发了一个替换密码算法，密钥是 8 个字母的单词，生成
+的密文字母表是一张 26 个字母的随机排列。算法本身没有公开，他们的理由是「攻击者不知道我们用的
+是哪张表，所以无法破解」。请评价这套方案。
+参考答案：方案在三处不成立。
+1. 违反 Kerckhoffs 原则（4.5 节）
+。安全性不能建立在算法保密之上——一旦算法被逆向、被泄露或
+被离职员工带走，整套体系立即失效，而且你无法判断攻击者是否已经知道它（第 05 讲的 Mifare
+Classic 就是算法保密后被逆向的实例）
+。
+2. 密钥与字母表的关系判断错了。密钥是 8 个字母的单词，但真正决定安全性的是那张 26 字母随机
+排列（密钥空间 26! ≈ 2^88），前提是这张表真的无序且只由密钥决定。如果字母表的生成依赖算
+法内部逻辑而不只依赖密钥，那么攻击者拿到算法就等于拿到表。
+3. 即使有 26! 的密钥空间，也挡不住频率分析（4.9–4.11 节）
+。因为替换密码对每个字母的映射是固
+定的一对一，密文的频率分布与明文完全一致，攻击者不需要穷举密钥，直接用英语字母频率表
+对齐就能还原明文。
+改进方向是改用多表替换（4.12 节），或直接采用公开的现行标准算法（第 05 讲）。
+错因分析：常见错法只答第一点，指出「算法应当公开」。这只是形式问题——即便算法公开了，一个单
+表替换密码加上 2^88 的密钥空间看起来仍然安全，但它实际是不安全的。完整的答案必须指出频率分
+析这条绕过密钥空间的路径，因为这才是这套方案真正的致命伤。
+考查能力：应用
+题目：某公司用一次性密码本加密海外分支机构的每日报表。由于密钥材料供应紧张，运维团队决定把
+同一份密钥本重复用于三天的报表。请说明这种做法会造成什么后果，并给出定量说明。
+参考答案：后果是密钥被完全消去，三条明文互相暴露。设三天用同一密钥 K 加密，得到 C₁ = M₁ ⊕
+K、C₂ = M₂ ⊕ K、C₃ = M₃ ⊕ K。
+1. 攻击者把任两份密文异或：C₁ ⊕ C₂ = (M₁ ⊕ K) ⊕ (M₂ ⊕ K) = M₁ ⊕ M₂。密钥在此完全
+抵消。
+2. 攻击者手上剩下两份明文的异或结果，其中保留了明文的统计规律——例如英文文本中高频字母
+与空格的组合在异或后仍会呈现可识别的规律，配合语言规律可以把两条明文分离出来。
+3. 三条密文两两异或（C₁⊕C₂、C₁⊕C₃、C₂⊕C₃）可以进一步交叉验证，提高分离的可靠性。
+4. 一旦有一条明文被猜出（例如已知报表格式固定）
+，其余两条可以直接解出：M₂ = (C₁ ⊕ C₂)
+⊕ M₁。
+规则上的依据是课件的明文要求：密钥本必须随机、只能使用一次、长度等于消息。三条中任何一条不
+满足，无条件安全就不再成立。本做法违反的是「只能使用一次」。
+错因分析：常见错法只答「密钥复用不安全」而不给出推导，或误以为「密钥仍然保密所以没有影响」。
+关键是要写出异或的抵消过程——攻击者根本不需要知道密钥，只需要两份密文。另一个常见错法是以
+为只要消息内容不同就安全，实际上两条明文的异或本身就泄露了大量信息，与内容是否相同无关。
+33 / 34
+
+04-Symmetric-Key-Encryption-I-
+
+题4
+
+课件扩展讲解.md
+
+2026-09-18
+
+考查能力：识别
+题目：下面是一段用维吉尼亚密码加密的密文，已知其中重复片段的情况为：AQW 出现两次，距离为
+20；XPL 出现两次，距离为 12。请估算密钥长度，并说明估算依据。
+参考答案：
+1. 20 的因数：1, 2, 4, 5, 10, 20
+2. 12 的因数：1, 2, 3, 4, 6, 12
+3. 交集：{1, 2, 4}
+4. 判断密钥长度为 4。依据是：真实密钥长度必然同时整除两个距离；在两个距离的所有公共因数
+中，应优先取最大的合理值，因为短候选值（1、2）几乎必然落入交集，区分度太低。本例中公
+共因数只有 1、2、4，取最大的 4 作为估计值。
+5. 后续步骤：把密文每隔 4 个字符分成一组，共 4 组，各组独立做频率分析，各解出一个凯撒位移
+量，拼起来得到 4 个字母的密钥。
+错因分析：常见错法是选 2，理由是「2 是最小的公共因数，也最保守」。这个思路反了——密钥长度取
+短会让分组样本变少，而使候选值几乎总是落在交集里。另需注意本题只给了两个距离，公共因数集很
+小，因此结论相对明确；实际使用中通常需要多个重复片段才能把候选压缩到唯一值。
+
+34 / 34
+
+

@@ -1,0 +1,152 @@
+Midterm Solutions
+      CS5285 2025
+Comments
+• Midterm
+   • Performance a bit above expected at 69% (aim 60%)
+   • Highest mark 100%
+• Overall course grades
+   • Lots of opportunity to improve (e.g. PS1 >> 70%)
+   • Final mark PS1 (10%), MT (20%), PS2 (10%), Exam (60%)!
+   • Do well in PS2 (e.g. PS1 >> 70%), do well exam
+   • If you have concern, you can discuss with me
+Question 1 (a)
+Use the last 4 digits (e.g. if 12345678, use 5678) of your student number
+as a onetime pad to encrypt the plaintext message 52B5 (show
+calculations). Provide answer as hexidecimal sequence. As an example:
+0x indicates a hexadecimal number, for example 0x0 = 0 (decimal) = 0000
+(binary) Message 1A2B would indicate the binary sequence 0001 1010
+0010 1011 Use this table to map between hexadecimal values and decimal
+and binary. Show all your calculations. (4 marks)
+Question 1 (a) Solution
+Example computation is shown below but will be different for each
+student. If student number is 12345678, answer is 0x04CD
+Question 1 (b)
+(6 marks) You intercept ciphertext 0xA1B3C5, and you know part of the
+plaintext 0x??4D?? (? indicates the plaintext character position you do not
+know). Show how you would modify the ciphertext so that the known
+plaintext part will decrypt to 0xD4 instead of 0x4D. Show all calculations,
+and give the full modified ciphertext
+Solution
+Convert B3 and 4D to binary, XOR to find keystream FE. XOR
+FE to D4 to find 2A (3). New ciphertext is 0xA12AC5 (1). As
+long as method looks correct it is fine, even if not convert to
+binary first.
+Question 1 (c)
+(3 marks) Given ciphertext “GGTKG”, try to decrypt it using a Shift Cipher.
+Solution
+The most frequent letter in the ciphertext is ‘G’, so ‘G’ is most
+likely to be decrypted to ‘e’ (key = 2). The plaintext is eerie (3).
+If it is clear student had the right idea but spelled it wrong,
+that is OK.
+Question 2(a)
+The encryption equations for two block cipher modes are provided:
+
+
+
+
+Give the decryption equations of both modes for P 0 , P 1 , P 2 . Clearly
+show if you use block cipher as Encrypt (ENC) or Decrypt (DEC).(4 marks)
+Solution: The decryption is as follows:
+Question 2 (b)
+(3 marks) During transmission one bit of C 0 is changed. In
+which mode is the error propagation less? Briefly explain the
+error propagation in each mode.
+Solution
+Mode 2 (1), Mode 1 has two block error (1), Mode 2 has one
+block error (1).
+Question 2 (c)
+(3 marks) During transmission the entire block C 0 is lost (the receiver
+does not know it has been lost and thinks C1 is C0 , C2 is C1 , etc.) but all
+other ciphertext blocks are received. In which mode is the error
+propagation less? Briefly explain the error propagation in each mode.
+Solution
+Mode 1 (1), Mode 1 will have missing block and 1 block error (1), Mode 2
+will have missing block and then everything error (since desynchronised
+with sender). (1)
+Question 2 (d)
+(2 marks) You need to encrypt customer records that are then
+stored on a server. You regularly need to access and update
+these records. Which of these modes would be more efficient
+to use? Briefly explain why.
+Solution
+Mode 2 (1), Mode 1 would need all subsequent entries to be
+re-encrypted if data is updated (1), Mode 2 just need to
+modify the ciphertext blocks where the plaintext is changed.
+Question 2 (e)
+(3 marks) A company implements a MAC using Mode 2. Explain why
+this would not be a secure MAC implementation (how would you
+change a plaintext block and still have a valid MAC value?).
+Solution
+Using it as a MAC means we have also the plaintext so we can
+calculate keystream ENC K (IV ), ENC K (ENC K (IV )), ENC K (ENC K
+(ENC K (IV ))). Can discuss either idea or both:
+1) Easy to XOR our new plaintext onto this keystream – if we
+   change P 0 or P 1 as this does not even not change C 2 , which
+   is the MAC value,
+2) Even if we wish to change P 2 we could just XOR our new block
+onto ENC K (ENC K (ENC K (IV ))) (3) Giving basic idea is OK.
+   Question 3 (a)
+(12 marks) Given n=437 and e=17, write down the equation (do not solve) for
+signing message m=5285 if using RSA. Show all your calculations
+Solution
+Question 3 (b)i
+Name and briefly explain the one-way problem you
+need to solve to break ElGamal. [2]
+Solution
+This is the discrete logarithm problem, easy to
+calculate (a = bc mod n), with b,c and n.
+Difficult to find c with a,c,n (2).
+Question 3 (b)ii
+ii) Why does solving this problem described in 3.b.i. allow you
+to break Elgamal encryption [2]
+Solution
+It allows you to calculate the private key x from public key y (y
+= gx mod p), also correct if said can recover r (2)
+  Question 4 (a)
+(2 mark) Can a MAC be used for non-repudiation? Briefly explain
+your answer.
+Solution
+No (1), in symmetric crypto system at least two people can
+generate the MAC so cannot for sure prove which was the
+sender (2).
+Question 4 (b)
+(2 marks) For the crypto system in Q3a, what is the largest
+message we could directly sign SigA (M)? In practice, how
+would we ensure that we could sign a message of any length?
+Solution
+We cannot sign message larger than n (if use the same n as in
+Q3a even if wrong is OK) (1). We should hash the message
+and then sign the hash result (1).
+Question 4 (c)
+(2 marks) A student uses a picture in an assignment that you
+believe has been copied from the Internet. How could you use
+one of the mechanisms we discussed with regards to integrity
+to prove that the two pictures are the same.
+Solution
+The idea here is that we calculate a MAC or HASH of both
+pictures and if the result is the same the pictures must be the
+same. (sign with hash is also OK).
+Question 5
+a) AES has a 128-bit block size.
+Solution: True.
+b) Perfect secrecy means that encryption method is secure
+because attackers cannot practically find the plaintext with
+the computing resources they have available today.
+Solution: False. It is secure even if they have infinite resources
+(this describes computationally secure).
+Question 5
+c) In Bitcoin, miners are essentially hashing a random number
+r until h(r) is equal to a set answer provided by the system.
+This is most closely related to breaking collision resistance of
+the hash function.
+Solution: False, it is more comparable to wither one-
+wayness/second pre-image resistance (either OK), given a
+result h(x), find another value that has to same hash value.
+Question 5
+d) DES key brute force search requires on average 263 guesses.
+Solution: False. DES has 56-bit key, effort estimate is 2N-1 = 255.
+
+e) SHA-1 has a hash length of 160 bits, this means to average
+   effort to find a collision is 280.
+Solution: True. Collisions is estimated by 2n/2
+
