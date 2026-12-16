@@ -1,13 +1,1 @@
-A 补吧，然后明早我自己拿期末测。D:\Projects\one2oneTutorial\cityU\CS5285\additional 这个是additional，这个是final 大全 D:\Projects\one2oneTutorial\cityU\CS5285\final\tasks ，这个是期中考 D:\Projects\one2oneTutorial\cityU\CS5285\mid-term，D:\Projects\one2oneTutorial\cityU\CS5285\cheatSheet 下面除了你写的乐色还有两份学长写的。剩下在这个 D:\Projects\one2oneTutorial\cityU\CS5285 路径下的一切资料都可以看，随便，尽量根据考点补上答案（要么是中文描述判断 123分点清晰，要么是英文概念 what why how解释题惯例插入，要么是一个表题型我不要忘记知识 比如 6种 第一阶段建立，比如 IPSec）。最后这个格式注意一下:格式再次提醒：
-
-纸张方向​​：选择「横向」
-​​页边距​​：设置为 0.1 厘米，最大限度利用纸张空间。	
-分栏​​：建议分为4-5栏，栏间距设为0字符，可以让排版更紧凑。
-字体与字号​​：Times New Roman  字号设为6.5（小六号）或7号。如果视力好且打印机清晰，可以尝试更小的字号。
-行距​​：设置为「固定值」，在6-9磅之间调整
-字符间距​​：如果还想更紧凑，可以在字体设置的「高级」选项里，将字符间距设为「紧缩」，磅值为0.5。
-记得选择print on both sides⭐️
-	
-目标是两页但不用纠结，我根据情况会调节，可以稍微多出一页两页都可以，我会进行删减。
-以及内容不确定则从老师的 全套资料里面获取 D:\Projects\one2oneTutorial\cityU\CS5285\lesson_notes ，比较好的参考还是 期中考、D:\Projects\one2oneTutorial\cityU\CS5285\lesson_notes\10. Revision\Revision.pdf、还有 D:\Projects\one2oneTutorial\cityU\CS5285\annoucement.md，不过我记得扫过一次了，不清楚。
-。现在的目标就是尽可能塞cheatSheet，特别是小动作很多他妈10个题每个题都不一样的 协议认证流程和设计流程，他妈的。尽量言简意赅，不要拖泥带水的英文解释一堆屁话，要我一眼扫过去就知道是答案的那种，以及中文英文混杂的时候注意双语，方便我到时候写题展开。
+对比一下 cheatsheet @D:\Projects\one2oneTutorial\cityU\CS5285\cheatSheet\CS5285_期末考场速查_v3.docx  和 D:\Projects\one2oneTutorial\cityU\CS5285\QuestionTypes 里面的解析，还有D:\Projects\one2oneTutorial\cityU\CS5285\cheatSheet\对照 里面的其他人的cheatsheet，观察差距。

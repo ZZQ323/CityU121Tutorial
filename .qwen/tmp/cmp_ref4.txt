@@ -1,0 +1,298 @@
+Examples of Services、Threats、Mechanisms：
+Services
+Threats
+Mechanisms
+Confidentiality保密性
+data disclosure
+encryption
+Integrity完整性
+data alteration
+MAC/digital signature
+Availability可用性
+Dos
+redundancy
+Entity Authentication
+masquerade
+authentication protocol
+Origin Authentication 
+forgery
+MAC/digital signature
+Non-repudiation不可否认
+repudation
+digital signature
+Access Control
+illegitimate access
+Access control model
+One-time Pad Encryption：Plaintext ⨁ Key = Ciphertext
+Good: The ciphertext can decrypt to any possible plaintext
+Bad：Pad must be random, used only once. Pad has the same size as message
+Stream Ciphers:
+Secret key length：128 bits、256 bits、etc.
+Maximum plaintext length: usually can be arbitrarily long
+需要额外的安全服务——特别是在完整性/数据源身份验证方面。
+RC4：Key size：40-2048bits
+
+（1）For a key of n bits, the total number of possible keys (or the
+entire key space) is 2n（密钥长度、密钥空间）
+（2）An average of half the combinations should be tried in order
+to find the key, i.e. 2n-1（暴力破解次数）
+DES：
+（1）三重DES，k1加密，k2解密，k1解密
+（2）Key size：56
+（3）block size 64
+（4）DESX，C = k3⨁DES（k2，M⨁k1）
+AES：
+Block size：128bits
+Key length：16，24，32bytes（128，192，256bits）
+10——14rounds（depend on key length）
+ECB Mode：
+EncryptDecypt
+C0 = E(K,P0)P0=D(K,C0)
+C1 = E(K,P1)P1=D(K,C1)
+C2 = E(K,P2)P2=D(K,C2)
+even if the rest of the message is different each identical plaintext block encrypts to same ciphertext block.\all plaintext blocks are encrypted independently delete some of the ciphertext blocks, ormove some of the ciphertext blocks around.
+CBC Mode:
+EncryptDecypt
+C0 = E(K,IV⨁P0)P0=IV⨁D(K,C0)
+C1 = E(K,C0⨁P1)P1=C0⨁D(K,C1)
+C2 = E(K,C1⨁P2)P2=C1⨁D(K,C2)
+If P0 changes in the messages what happens to all C blocks? ——Allchange.The implication is all C blocks are dependent on all previous P blocks.
+Counter Mode CTR：
+EncryptDecypt
+C0 = E(K,IV)⨁P0P0=C0⨁E(K,IV)
+C1 = E(K,IV+1)⨁P1P1=C1⨁E(K,IV+1)
+C2 = E(K,IV+2)⨁P2P2=C2⨁E(K,IV+2)
+（1）1 bit is incorrect during transmission? 
+There will be a one bit mistake in the decrypted plaintext.
+（2）1 block is lost? 
+The receiver IV counter would now be one behind and all data will decrypt incorrectly
+存储加密数据很容易CBC读取很容易，但若更改明文则需要加密解密所有块
+Cipher feedback Mode CFB：
+EncryptDecypt
+C0 = E(K,IV)⨁P0P0=C0⨁E(K,IV)
+C1 = E(K,C0)⨁P1P1=C1⨁E(K,C0)
+C2 = E(K,C1)⨁P2P2=C2⨁E(K,C1)
+RSA：
+（1）随机选取两个差不多长度的大素数p、q （2）N=pq
+（3）随机选取e，计算gcd（e，φ(n)）
+（4）计算d，使得de=1mod（φ(n)） 计算模逆
+（5）Public key PK=（n，e）      （6）Private key SK=d
+（7）加密：C = Me mod n         （8）解密：M = Cd mod n
+——如何计算gcd(a,b)？
+gcd（25，7）= gcd（4，7）  25=7×3+4
+=gcd（4，3）    7=4+3
+=gcd（1，3）    4=3+1
+——如何计算模拟？
+1=4 - 3 = 4 -（7-4）
+= 2×4-7 = -7 + 2×（25-7×3）
+=-7×7 + 2×25
+-7是逆元，变成正数是25-7=18
+EIGamal加密方案：
+• Let p =23、g = 11、Private key: x = 6、Public key: y = gx mod p = 116 (mod 23)=9
+• Encryption:
+– say M = 10
+1. Pick a random number r = 3
+2. Computes A,B and C
+A = gr mod p =113 mod 23
+B = Myr mod p = 10 x 93mod 23
+The ciphertext C = (A, B) 
+• Decryption:
+1. Computes K= Ax modp2. M =B K-1modp
+EIGamal 安全性问题：离散对数问题 Discrete Logarithm problem
+Diffie-Hellman 问题：与离散对数有关但不相同
+Diffie-Hellman知识公钥加密而不是加密，他只是密钥交换方法
+Alice 给Bob发送 ga mod p、Bob给Alice发送gb mod p
+然后Alice计算 (gb)a mod p、然后Bob计算 (ga)b mod p
+K = gab mod p
+容易受到中间人攻击
+Alice 发送（ga mod p） Trudy接收，Trudy给Alice发送gt mod p
+Trudy 发送（gt mod p） Bob接收，Bob给Trudy发送gb mod p
+Trudy 和Alice共享密钥 gatmodp、Trudy 和Bob共享密钥 gbtmodp
+Data integrity and non-perudation（完整性和不可否认性）
+Digital Signature、Hash Function、MAC
+Digital Signature：使用非对称加密技术
+只有一方可以签名
+——使用Alice的私钥签名（注意：并非加密）
+——用Alice 的公钥进行验证
+RSA Signature Scheme：
+1、准备：
+（1）n=pq，p和q是大素数    （2）ed = 1 mod (p-1)(q-1)
+（3）签名的私钥：d           （4）验证的公钥（e，n）
+2、签名生成： （1）S = Md mod n  M是消息
+3、签名验证： （1）如果Se mod n = M 说明验证成功
+签名的最大消息程度必须小于n
+由于我们必须使用很长的n才能保证安全，但是计算RSA会花费大量时间
+Hash Function Motivation：
+如果RSA签名方案 M>n？不直接签名M，而是对h(M)进行签名
+——Alice sends M and S = Sign(SKAlice, h(M)) to Bob
+——Bob verifies that Verify(PKAlice, h(M), S) = valid
+哈希函数本身不提供安全机制：
+——任何人都可以计算哈希h（no key，known algorithm），因此攻击者可以更改消息更新哈希
+——It only supports others (signature, HMAC)
+Hash Function ：
+1、加密哈希函数需要提供两个功能属性：1）压缩、2）易于计算
+2、三个安全属性：
+单向：给定哈希值y，找到h(x)=y困难
+第二原像抗性：给定y和h(y)，无法找到x使得h(x)=h(y)
+抗碰撞：无法找到x和y，使得x不等于y，但是h(x)=h(y)
+ Collision resistance require that it is hard to find any collision.
+关于哈希函数的判断
+• If a hash function is collision resistant, then it is also one-way.
+• If the adversary can compromise collision resistance, the adversary may not be able to compromise one-wayness.
+• There is a fixed output length for every collision resistant hash function h.
+• To break h against collision resistance using bruteforce attack, the adversary repeatedly chooses random value x, compute h(x) and check if the hash function is equal to any of the hash values of all previously chosen random values
+签名者计算消息的哈希值，然后对哈希值进行签名
+接收者受到消息和签名后，需要计算消息的哈希值然后签名验证改哈希值
+RSA为例：使用公钥的签名验证将产生发送方计算的哈希值。然后，我们将此验证散列与我们对接收到的消息计算的散列进行比较，如果它们相同，我们认为签名有效
+MAC：Message Authentication（对称加密机制）
+• Make sure what is sent is what is received确保发送的内容与接收的内容一致
+• Detect unauthorized modification of data检测未经授权的数据修改
+• Encryption provides confidentiality (preventsunauthorized disclosure)
+• Encryption alone does not assure message authentication (a.k.a. data integrity)
+接收方使用消息和 K 计算 MAC 标记;然后将其与收到的 MAC 标记进行比较。如果它们相等，则接收方得出结论，消息未更改 – 注意：只有发送方和接收方可以计算和验证 MAC 标签
+与hash相比：两者都将任意长度的消息映射到固定长度的输出
+与签名相比：更快、MAC不提供不可否认性在。In MAC two people have the key needed to generate the MAC (it uses asymmetric key). This means the receiver could modify the message andgenerate a new valid MAC
+MAC算法（CBC）：
+C0 = E(K, P0)、C1 = E(K, C0⨁P1),、C2 = E(K, C1⨁P2)、CN−1 = E(K, CN−2 ⨁PN−1) = MAC tag
+基于分组密码的不安全性：anyone can forge a message and have correct MAC tag (P’’’,T’’’)without knowing the MAC key by setting P’’’ = P1,P2,P3⨁T’and T’’’ = T’’
+Authentication：
+Challenge-Response One-Way Authentication：质询响应
+Freshness+data origin authentication = entity authentication
+Freshness :Time stamps、Nonces or challenges
+如何设计/分析协议：
+协议假设：在协议运行之前需要发生什么（2）协议流程：谁向谁发送消息（3）协议消息：每一步交换什么信息（4）协议操作：每一个步骤之间需要做什么
+认证是单方面的还是相互的？Freshness来自哪里？数据源认证依赖什么？密钥控制？密钥确认？
+攻击：replay、masquerade（无数据源认证）、反射攻击
+密钥管理术语：
+• Key establishment: Process of making a secret key available to multiple entities.
+• Key agreement: Process of establishing a key in such a waythat neither entity has key control.
+• Key transport: Process of securely transferring a key fromone entity to another.
+• Key control: Ability to a choose a key’s value.
+• Key confirmation: Assurance that another entity has aparticular key.
+implicit or explicity authentication
+对称密钥协议：KDC(Distribution)、KTC(Translation)、直接使用通信实体
+谁拥有密钥控制权？
+公钥协议：使用公钥加密来生成共享的对称密钥
+（1）Key transport protocols (typically involving public-key encryption and digital signatures（2）Key agreement protocols (indirectly specified by mostly based on the Diffie-Hellman protocol)
+• The “CA” is responsible for:
+– identifying entities before certificate generation
+– Generating user key or verifying user key
+– ensuring the quality of its own key pair,
+– keeping its private key secret.
+• The CA, before generating a certificate, ought tocheck that a user knows the private keycorresponding to its claimed public key.
+
+字典攻击：
+1、攻击者预先计算常用密码字典中所有 x 的 h(x)
+2、假设攻击者可以访问包含哈希密码的密码文件：o 攻击者只需将哈希值与其预先计算的字典进行比较 o 每次都会进行相同的攻击
+最好采用加盐哈希：我们可以通过在每个密码哈希值中存储一个盐（随机数）来防止这种情况发生（我们存储了用户名、盐和 h（密码、盐））
+2-factor Authentication：• Requires 2 out of 3 of
+1. Something you know  2. Something you have  3. Something you are
+Password file
+• Bad idea to store passwords in a file• But need a way to verify passwords
+• Cryptographic solution: hash the passwords
+– Store y = h(password)
+– Can verify entered password by hashing
+– If attacker obtains password file, he does not obtain passwords
+– But attacker with password file can guess x and check whether y = h(x)
+– If so, attacker has found password!
+Password file（salt）
+• Store hashed passwords  • Better to hash with salt
+• Given password, choose random s, compute
+y = h(password, s)
+and store the pair (s,y) in the password file
+• Note: The salt s is not secret 盐不是秘密
+• Easy to verify password
+• Attacker must recompute dictionary hashes for each user ⎯ lots more work!
+OTP 是一种良好的安全性：（仅使用一次，即使如果泄露，下次将使用新密码，所以没关系）。
+Firewall must determine what to let in tointernal network and/or what to let out、 Access control for the network
+Types of firewalls：
+1、Packet filter包过滤 work on network layer、Can filters based on 
+❑Source IP address、❑Destination IP address、❑Source Port、
+❑Destination Port、❑Flag bits (SYN, ACK, etc.)
+（1）Advantage：Speed
+（2）Disadvantage：No state、Cannot see TCP connetions、Blind to application data
+2、Stateful packet filter 状态包过滤work on transport layer 
+❑Adds state to packet filter ❑Operates at transport layer ❑Remembers TCP connections and flag bits ❑Can even remember UDP packets (e.g., DNS requests)
+（1）Advantage：Keep track of ongoing connections、Can do everything a packet filter can do plus.
+（2）Disadvantage：Cannot see application data、Slower than packet filtering
+3、Application proxy 应用代理⎯ application layer
+❑ A proxy is something that acts on your behalf代理是代表您行事的东西
+❑ Application proxy looks at incoming application data 应用程序代理查看传入的应用程序数据
+❑ Verifies that data is safe before letting it in
+（1）Advantage： Complete view of connections and applications data
+、Filter bad data at application layer (viruses, Word macros)
+（2）Disadvantage：speed
+将其发送到内部网络之前创建一个新数据包、攻击者必须与代理交谈并说服其转发消息、代理拥有完整的连接视图、阻止一些状态包过滤器无法阻止的攻击
+4、Personal firewall ⎯ for single user, home network, etc.
+Can use any of the methods
+唯一的区别是个人防火墙通常只保护一台主机或非常小的网络。
+Malicious Programs恶意软件：
+Requires A Host Program :Trapdoor/Backdoor, Logic bombs, Trojan horses, Viruses
+Independent of Host Programs：Bacteria、 Worms
+逻辑炸弹：嵌入在合法程序中的代码被设置为当满足某些条件时：删改关
+特洛伊木马：除了其规定的功能之外，还执行隐藏功能的隐藏代码（收集）
+病毒：可以通过修改其他程序来感染其他程序的程序（几何级数增加）
+细菌：不显式破坏任何（文件的）程序，其唯一目的是复制自身造成资源匮乏
+蠕虫病毒（病毒的网络扩展）：利用网络管理机制，识别网络上的空闲机器，将蠕虫程序传递给其他机器
+病毒阶段：休眠、传播、触发、执行
+蠕虫阶段：休眠、传播、触发、执行
+（蠕虫反击：访问控制、入侵检测、防火墙）
+蠕虫和病毒的区别：蠕虫可以在网络上传播，其目标是感染尽可能多的主机，病毒希望感染文件（它也想四处移动），但正在寻找合适的“载体”从一台主机传播到另一台主机（例如，电子邮件、USB 记忆棒等）。只有应用程序代理才能检测病毒，因为只有应用程序代理才会查看通信的应用程序数据。
+针对恶意软件的防御措施：
+（1） use a firewall （2）keep your operating system up-to-date with patches
+（3） use an antivirus software（4）treat all attachments in email messages from
+unknown people as suspicious
+SSL安全套接字层（Secure Socket Layer）：
+One -way authentication、data confidentiality、authentication need not be mutual
+❑ SSL designed for use with HTTP 1.0   
+❑ HTTP 1.0 usually opens multiple simultaneous (parallel) connections
+❑ SSL session establishment is costly    o Due to public key operations 
+❑SSL 具有一个有效的协议，可以在给定现有会话的情况下打开新连接
+IPSec网络层安全Network Layer Security:
+IPSec工作在网络层，SSL在应用层和传输层之间，IPSec对applicationos透明
+IKE建立会话密钥
+基于公钥加密、签名、对称密钥、每种都有main code和aggressive mode
+基于签名：Aggressive与main的区别：A和B的ID不再是私密的（Not trying to protect identities）、无法协商g或是p、没有显式的密钥认证
+基于对称密钥：Aggressive与main的区别：Not trying to hide identities…As a result, does not have problems of main mode
+基于公钥加密：identities are hidden
+主模式优点： (1)主模式保护参与交换的两个实体的身份。窃听者无法得知交换中的身份。(2)g、p可以协商，无需预先共享参数。
+Aggressive 模式的优点： (1) main 模式显然需要两倍的消息才能完成。
+ESP AND AH：
+IPSec Transport Mode：在传输模式下，我们按原样发送原始 IP 标头。这意味着即使在 ESP 模式下，原始 IP 标头也不会加密，我们可以看到谁是实际的发送方和接收方。
+IPSec Tunnel Mode：
+❑ Tunnel mode for gateway to gateway VPN网关到网关VPN的隧道模式
+❑ Original IP packet encapsulated in IPSecIPSec封装的原始IP数据包
+❑ Original IP header not visible to attacker原始IP报头对攻击者不可见
+o New header from firewall to firewall从防火墙到防火墙的新标头
+o Attacker does not know which hosts are talkin攻击者不知道哪些主机正在通话
+1、Authentication Header (AH)
+• Provides message authentication• Next header: TCP, UDP, etc.
+2、 Encapsulating Security Payload (ESP)
+• Provides confidentiality and authentication. Either is optional.
+• Either encryption or authentication(or both) must be enabled
+GSM: Authentication
+AH Protocol：
+传输模式：主机到主机验证
+隧道模式：主机到主机、主机到路由器、路由器到路由器
+——两个主机有四种方法验证之间的数据包(AH 两种、ESP两种)
+——如果主机要加密消息，ESP两种
+——只需要身份验证：Transport mode has a slightly lower bandwidth overhead over tunnel mode.
+——传输模式下AH比ESP的身份验证稍好一些：AH provides somewhat stronger protection than ESP because it also protects the actual IP header fields
+——ESP填充的目的：expand the plaintext to a multiple of the block size、conceal the actual length of the payload by adding a certain amount of padding.
+——WEP提高连接的安全性：Make sure of TLS/SSL (https) connection 
+Use a Virtual Private Network using something like IPSec (safest)
+——第二代移动网络提供哪些基本安全服务
+– Authentication of mobile station (phone)
+– Encryption (only between phone and base station)
+Note: Uses proprietary cryptography A3/A5/A8
+——第三代移动网络提供哪些基本安全服务– Mutual authentication
+– Encryption (plus integrity check MAC)• Extends to base station controller
+Note: Uses standard cryptography based on AES
+Dos和Ddos：DoS 影响可用性安全服务。造成稀缺资源的消耗：网络连接、带宽消耗
+Key concept for DoS attacker is resource amplification
+DDos攻击者通过多个分布式设备（通常是被控制的僵尸网络）向目标系统发起大量恶意请求，造成目标系统资源耗尽或瘫痪。
+防御：部署防火墙和入侵检测系统（IDS）、实时监控网络流量，设置阈值警报。启用速率限制（Rate Limiting）以防止流量激增。 使用内容分发网络（CDN）分散流量。部署防御服务（如 Cloudflare、Akamai）（后2DDos高级措施）
+补充：
+抵御字典攻击：does the attacker need to build a dictionary larger than the number of possible passwords.分组密码采用固定大小的明文输入、流密码使用加密函数和密钥来生成与明文长度相同的密钥流
+It is based on the use of nonces (for freshness) and a data integrity mechanism (for origin and integrity checking). It provides unilateral authentication (B can check A’s identity, but not vice versa).When B sends the message M1, B stores the nonce RB. When B receives message M2, B first assembles the string RB||B and then computes MACKAB(RB||B), using the shared secret KAB. B checks one thing:
+• that the newly computed check value agrees with the one in message M2,If the check is correct, then B accepts A as valid
